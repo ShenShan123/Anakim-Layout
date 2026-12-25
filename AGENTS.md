@@ -10,7 +10,7 @@ The Python package is under `src/anakim_layout/`.
 
 - `cli.py` checks the circuit inventory and schedules builds. `build.py` selects released sizes and records results.
 - `circuit.py` reads the graphs and sizing tables. `config/representatives.json` picks one topology per class. `config/scope.json` documents individual passive exclusions.
-- `tech.py` holds layer assignments, process dimensions and passive models. `devices/` draws cells and `layout.py` places, routes and exports them. The gLayout-derived geometry lives here in the package.
+- `tech.py` holds layer assignments, process dimensions and passive models. `devices/` draws cells, `placement.py` searches floorplans, `routing.py` assigns tracks and `layout.py` exports GDS. The gLayout-derived geometry lives here in the package.
 - `reference.py` independently flattens the original `dut.sp` for comparison. Keep that source independent of placement and extraction.
 - `verification/klayout.py` runs the bundled DRC decks and passes process data to `verification/decks/anakim.lvs`. Keep layer assignments and passive coefficients in `tech.py`. `verification/controls.py` checks that deliberate faults fail. Record changes to third-party material in `licenses/NOTICE.txt`.
 
@@ -24,6 +24,8 @@ Use separate output directories under `build/` for experiments. Each CLI run rep
 .venv/bin/anakim-layout --out build/representatives
 .venv/bin/anakim-layout --all --jobs 6 --out build/full
 ```
+
+See [parameter coverage](docs/parameters.md) for the exhaustive sizing sweep. Use a fresh output directory for each run.
 
 For shared geometry or verification changes, check both processes. The representative and full sweeps run the negative controls. A single-topology run skips them. Inspect `summary.json`, `index.csv` and the failing block's `result.json` and KLayout logs. Missing reports, DRC markers, LVS mismatches and wrong finger counts are failures.
 

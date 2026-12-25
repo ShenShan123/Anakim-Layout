@@ -25,64 +25,83 @@
     "Esum": "behavioral source"
   },
   "gds": "lowpass_reference.gds",
-  "gds_sha256": "573471d724e22fa68c450f3f7b9bf37946b5aa7a26e9f4eea9897b2a889ce4cc",
+  "gds_sha256": "6679146a67a40f23b82f904798ee377d62b260571ce7b6cd5624ca08a8cb8736",
   "bounds_um": [
     [
-      -1.84,
-      -55.14
+      0.65,
+      -61.89
     ],
     [
-      76.525,
-      41.97
+      66.375,
+      17.86
     ]
   ],
+  "width_nm": 65725,
+  "height_nm": 79750,
+  "area_um2": 5241.56875,
+  "routing_tracks": 4,
+  "channel_nm": 2400,
   "ports_nm": {
-    "VSS": [
-      -1380,
+    "SUM": [
+      815,
       1120
     ],
-    "SUM": [
-      -1380,
-      4160
-    ],
-    "OUT": [
-      -1380,
-      3200
-    ],
     "VDD": [
-      -1380,
-      4800
+      815,
+      480
     ],
     "E1": [
-      -1380,
-      1760
+      815,
+      2080
     ],
     "E8": [
-      -1380,
-      2240
+      66210,
+      2080
+    ],
+    "OUT": [
+      66210,
+      1120
+    ],
+    "VSS": [
+      66210,
+      480
     ]
   },
   "instances": [
     {
       "name": "CFIRST",
-      "cell": "mimcap_3x3_16475x16480",
+      "cell": "mimcap_3x3_14340x18930",
       "x_nm": 0,
-      "y_nm": -54740,
+      "y_nm": -61490,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 16475,
-      "length": 16480,
+      "width": 14340,
+      "length": 18930,
       "units": 9,
       "nominal": 5e-12,
-      "drawn": 4.9998501000000004e-12
+      "drawn": 4.999995000000001e-12
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_1x3_17870x18270",
+      "x_nm": 46920,
+      "y_nm": -59510,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 17870,
+      "length": 18270,
+      "units": 3,
+      "nominal": 2e-12,
+      "drawn": 2.0001090000000003e-12
     },
     {
       "name": "RFIRST",
       "cell": "res_rhi_350_2x3965",
-      "x_nm": 55200,
-      "y_nm": -8425,
-      "mirrored": false,
+      "x_nm": 460,
+      "y_nm": 9225,
+      "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
@@ -94,9 +113,9 @@
     {
       "name": "ROUT",
       "cell": "res_rhi_350_2x3965",
-      "x_nm": 58880,
-      "y_nm": -8425,
-      "mirrored": false,
+      "x_nm": 3220,
+      "y_nm": 9225,
+      "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
@@ -107,59 +126,45 @@
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_10120_4590",
-      "x_nm": 460,
-      "y_nm": 11450,
+      "cell": "ring_n_9200_3490",
+      "x_nm": 7360,
+      "y_nm": 6830,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w1400_nf1",
-      "x_nm": 1380,
-      "y_nm": 9155,
+      "x_nm": 7820,
+      "y_nm": 5085,
       "mirrored": true
     },
     {
       "name": "2",
       "cell": "pmos_w600_nf1",
-      "x_nm": 4140,
-      "y_nm": 9155,
+      "x_nm": 10580,
+      "y_nm": 5085,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w600_nf1",
-      "x_nm": 6900,
-      "y_nm": 9155,
+      "x_nm": 13340,
+      "y_nm": 5085,
       "mirrored": true
     },
     {
-      "name": "COUT",
-      "cell": "mimcap_2x2_15620x15625",
-      "x_nm": 12420,
-      "y_nm": 41570,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 15620,
-      "length": 15625,
-      "units": 4,
-      "nominal": 2e-12,
-      "drawn": 1.9999924e-12
-    },
-    {
       "name": "RBIAS",
-      "cell": "res_rhi_350_22x24805",
-      "x_nm": 49220,
-      "y_nm": 35185,
+      "cell": "res_rhi_350_52x10190",
+      "x_nm": 17940,
+      "y_nm": 15450,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 22,
-      "length": 24805,
+      "strips": 52,
+      "length": 10190,
       "nominal": 620000.0,
-      "drawn": 620033.0411
+      "drawn": 620123.2908000001
     }
   ],
   "drc": {
@@ -176,8 +181,8 @@
     "unknown_resistors": 0,
     "pins": [
       "VSS",
-      "SUM",
       "OUT",
+      "SUM",
       "VDD",
       "E1",
       "E8"

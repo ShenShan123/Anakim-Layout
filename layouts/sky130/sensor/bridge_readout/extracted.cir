@@ -1,25 +1,25 @@
 * extracted
 
 * cell BRIDGE_READOUT
-* pin OM
 * pin OP
+* pin OM
+* pin VDD
 * pin IP
 * pin IM
-* pin VDD
 * pin VSS
-.SUBCKT BRIDGE_READOUT OM OP IP IM VDD VSS
-* device instance $1 r0 *1 2.3,-2.675 NMOS
-M$1 OM IP \$3 VSS NMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
-* device instance $2 r0 *1 5.06,-2.675 NMOS
-M$2 OP IM \$3 VSS NMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
-* device instance $3 r0 *1 21.48,-5.768 RHI
-R$3 VSS \$3 6997.8843 RHI
-* device instance $8 r0 *1 16.52,13.23 RHI
-R$8 OP VDD 31994.5624 RHI
-* device instance $12 r0 *1 22.96,13.23 RHI
-R$12 OM VDD 31994.5624 RHI
-* device instance $13 r0 *1 14.722,-7.013 CMIM
-C$13 OM VSS 9.999985e-14 CMIM
-* device instance $14 r0 *1 5.982,12.452 CMIM
-C$14 OP VSS 9.999985e-14 CMIM
+.SUBCKT BRIDGE_READOUT OP OM VDD IP IM VSS
+* device instance $1 r0 *1 4.6,5.175 NMOS
+M$1 OM IP \$7 VSS NMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
+* device instance $2 r0 *1 7.36,5.175 NMOS
+M$2 OP IM \$7 VSS NMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
+* device instance $3 r0 *1 0.945,-9.788 RHI
+R$3 OP VDD 32004.8611 RHI
+* device instance $6 r0 *1 4.575,-9.788 RHI
+R$6 VDD OM 32004.8611 RHI
+* device instance $7 r0 *1 11.525,7.367 RHI
+R$7 \$7 VSS 6997.8843 RHI
+* device instance $9 r0 *1 7.82,-11.903 CMIM
+C$9 OP VSS 1.000003e-13 CMIM
+* device instance $10 r0 *1 12.42,-11.903 CMIM
+C$10 OM VSS 1.000003e-13 CMIM
 .ENDS BRIDGE_READOUT

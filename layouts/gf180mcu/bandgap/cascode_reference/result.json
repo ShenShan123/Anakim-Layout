@@ -26,131 +26,136 @@
     "Esum": "behavioral source"
   },
   "gds": "cascode_reference.gds",
-  "gds_sha256": "26753b2f492ee2ea1e9f480a54c7413e75b2b0110c69a5986e10ca5afaaddaf7",
+  "gds_sha256": "5d4ab993d5ff27c8e119e9190a513b63c3b271e6472b8d5ce5771fc6a826abfc",
   "bounds_um": [
     [
-      -2.72,
-      -26.98
+      0.73,
+      -41.24
     ],
     [
-      48.97,
-      26.63
+      36.230000000000004,
+      12.43
     ]
   ],
+  "width_nm": 35500,
+  "height_nm": 53670,
+  "area_um2": 1905.285,
+  "routing_tracks": 6,
+  "channel_nm": 4900,
   "ports_nm": {
-    "OUT": [
-      -2040,
-      6300
-    ],
-    "VSS": [
-      -2040,
-      1200
-    ],
     "VDD": [
-      -2040,
-      7900
+      920,
+      1400
     ],
-    "BP": [
-      -2040,
-      3500
+    "OUT": [
+      920,
+      500
     ],
     "E1": [
-      -2040,
-      4200
+      920,
+      2300
+    ],
+    "BP": [
+      36040,
+      4400
     ],
     "E8": [
-      -2040,
-      4900
+      36040,
+      2300
     ],
     "SUM": [
-      -2040,
-      7000
+      36040,
+      3700
+    ],
+    "VSS": [
+      36040,
+      1400
     ]
   },
   "instances": [
     {
       "name": "COUT",
-      "cell": "mimcap_2x1_21980x22380",
+      "cell": "mimcap_1x2_27060x18170",
       "x_nm": 0,
-      "y_nm": -26280,
+      "y_nm": -40540,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 21980,
-      "length": 22380,
+      "width": 27060,
+      "length": 18170,
       "units": 2,
       "nominal": 2e-12,
-      "drawn": 2.000095304e-12
+      "drawn": 2.000000432e-12
+    },
+    {
+      "name": "RBIAS",
+      "cell": "res_rhi_800_4x26405",
+      "x_nm": 29920,
+      "y_nm": -28005,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 4,
+      "length": 26405,
+      "nominal": 50000.0,
+      "drawn": 49995.994659546064
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_23120_6490",
-      "x_nm": 680,
-      "y_nm": 16610,
+      "cell": "ring_n_21760_5490",
+      "x_nm": 2720,
+      "y_nm": 11410,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w2000_nf1",
-      "x_nm": 2040,
-      "y_nm": 13365,
+      "x_nm": 3400,
+      "y_nm": 8665,
       "mirrored": true
     },
     {
       "name": "2",
       "cell": "pmos_w1000_nf1",
-      "x_nm": 6120,
-      "y_nm": 13365,
+      "x_nm": 7480,
+      "y_nm": 8665,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w1000_nf1",
-      "x_nm": 10200,
-      "y_nm": 13365,
+      "x_nm": 11560,
+      "y_nm": 8665,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w1000_nf1",
-      "x_nm": 14280,
-      "y_nm": 13365,
+      "x_nm": 15640,
+      "y_nm": 8665,
       "mirrored": true
     },
     {
       "name": "5",
       "cell": "pmos_w1000_nf1",
-      "x_nm": 18360,
-      "y_nm": 13365,
+      "x_nm": 19720,
+      "y_nm": 8665,
       "mirrored": true
     },
     {
-      "name": "RBIAS",
-      "cell": "res_rhi_800_8x13030",
-      "x_nm": 26520,
-      "y_nm": 25330,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 8,
-      "length": 13030,
-      "nominal": 50000.0,
-      "drawn": 49991.98931909213
-    },
-    {
       "name": "ROUT",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 41480,
-      "y_nm": 22655,
+      "cell": "res_rhi_800_6x3225",
+      "x_nm": 26520,
+      "y_nm": 9725,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 2,
-      "length": 10355,
+      "strips": 6,
+      "length": 3225,
       "nominal": 10000.0,
-      "drawn": 9997.997329773032
+      "drawn": 10003.337783711617
     }
   ],
   "drc": {

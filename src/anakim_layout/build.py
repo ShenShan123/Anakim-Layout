@@ -64,6 +64,8 @@ def build(row: Design, out: Path) -> dict:
                 functional_corners=sum(x == "functional" for x in row.corners.values()),
                 mos=len(c.mos), fingers=sum(m.fingers for m in c.mos),
                 resistors=sum(p.kind == "R" for p in c.passives), capacitors=sum(p.kind == "C" for p in c.passives),
+                width_nm=geometry["width_nm"], height_nm=geometry["height_nm"], area_um2=geometry["area_um2"],
+                routing_tracks=geometry["routing_tracks"], channel_nm=geometry["channel_nm"],
                 drc_rules=drc.get("rules"), drc_violations=sum(drc["violations"].values()) if not drc["error"] else None,
                 drc_clean=drc["clean"], lvs_clean=lvs["clean"], passed=passed,
                 gds=str(gds.relative_to(out)), report=str(result.relative_to(out)))

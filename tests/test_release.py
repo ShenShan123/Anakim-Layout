@@ -23,12 +23,15 @@ def test_all_saved_layouts(tmp_path):
     with (ROOT / "index.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     assert summary["clean"] and summary["passed"] == summary["layouts"] == len(rows)
+    assert summary["topologies"] == len(circuit.topologies())
     assert len(rows) == len(TECHS) * len(circuit.topologies())
     assert {(r["pdk"], r["topology"]) for r in rows} == {(p, t) for p in TECHS for t in circuit.topologies()}
     assert len({r["design_id"] for r in rows}) == len(rows)
     benches = {phase: json.loads((circuit.ANAKIM / "data/releases" / phase / "manifest.json").read_text())["benches"]
                for phase in circuit.PHASES}
     for pdk in TECHS:
+        total = sum(float(r["area_um2"]) for r in rows if r["pdk"] == pdk)
+        assert summary["total_area_um2"][pdk] == round(total, 6)
         assert summary["decks"][pdk] == verify.deck_info(TECHS[pdk])
         assert summary["classes_passed"][pdk] == sorted(set(circuit.topologies().values()))
         examples = [r for r in rows if r["pdk"] == pdk and r["representative"] == "True"]
@@ -57,6 +60,13 @@ def test_all_saved_layouts(tmp_path):
         assert reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000) == (work / "reference.cir").read_text()
         lib = gdstk.read_gds(str(gds))
         top, = lib.top_level()
+        (x0, y0), (x1, y1) = top.bounding_box()
+        width, height = round((x1 - x0) * 1000), round((y1 - y0) * 1000)
+        assert width == record["width_nm"] == int(row["width_nm"])
+        assert height == record["height_nm"] == int(row["height_nm"])
+        assert width * height / 1e6 == record["area_um2"] == float(row["area_um2"])
+        assert record["routing_tracks"] == int(row["routing_tracks"])
+        assert record["channel_nm"] == int(row["channel_nm"])
         assert top.name == c.topology.upper()
         assert lib.precision == 1e-9
         assert all(round(v * 1000) % tech.grid == 0 for p in top.get_polygons() for v in p.points.flat), gds

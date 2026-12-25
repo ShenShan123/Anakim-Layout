@@ -23,151 +23,156 @@
   "source_sha256": "88bf24e1a656093928f58e956e222f4860d9529fe9a9f80c5c9068c760b6b9e3",
   "left_out": {},
   "gds": "lead_feedback.gds",
-  "gds_sha256": "2580c8d2b60db040175219299ad18226e912eb179bd18a5858bc4abfa19cb355",
+  "gds_sha256": "e42c27c83b11ac5f6c2a1228afe4d993e6b79cbce17e6de8a860599cb4b733a6",
   "bounds_um": [
     [
-      -1.84,
-      -21.32
+      0.67,
+      -42.98
     ],
     [
-      56.745,
-      33.035
+      35.585,
+      9.45
     ]
   ],
+  "width_nm": 34915,
+  "height_nm": 52430,
+  "area_um2": 1830.59345,
+  "routing_tracks": 6,
+  "channel_nm": 3680,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
-    "VREF": [
-      -1380,
-      4960
-    ],
-    "BIAS": [
-      -1380,
-      1760
+    "VDD": [
+      835,
+      2720
     ],
     "OUT": [
-      -1380,
+      835,
+      960
+    ],
+    "VSS": [
+      35420,
+      2720
+    ],
+    "VREF": [
+      35420,
       3360
     ],
-    "VDD": [
-      -1380,
-      5600
+    "BIAS": [
+      35420,
+      1600
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_10120_4590",
-      "x_nm": 0,
-      "y_nm": -5130,
-      "mirrored": false
-    },
-    {
-      "name": "1",
-      "cell": "nmos_w600_nf1",
-      "x_nm": 920,
-      "y_nm": -2835,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w600_nf1",
-      "x_nm": 3680,
-      "y_nm": -2835,
-      "mirrored": false
-    },
-    {
-      "name": "5",
-      "cell": "nmos_w1400_nf1",
-      "x_nm": 6440,
-      "y_nm": -2835,
-      "mirrored": false
-    },
-    {
       "name": "CLEAD",
-      "cell": "mimcap_2x1_15620x15625",
-      "x_nm": 11960,
-      "y_nm": -19125,
+      "cell": "mimcap_1x2_12580x19390",
+      "x_nm": 0,
+      "y_nm": -42580,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 15620,
-      "length": 15625,
+      "width": 12580,
+      "length": 19390,
       "units": 2,
       "nominal": 1e-12,
-      "drawn": 9.999962e-13
+      "drawn": 1.0000020000000001e-12
     },
     {
-      "name": "RTOP",
-      "cell": "res_rhi_350_6x14450",
-      "x_nm": 48760,
-      "y_nm": -18910,
+      "name": "RBOT",
+      "cell": "res_rhi_350_10x35430",
+      "x_nm": 14720,
+      "y_nm": -38290,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 6,
-      "length": 14450,
+      "strips": 10,
+      "length": 35430,
+      "nominal": 400000.0,
+      "drawn": 400026.763
+    },
+    {
+      "name": "CGATE",
+      "cell": "mimcap_1x2_4115x17240",
+      "x_nm": 24840,
+      "y_nm": -38280,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 4115,
+      "length": 17240,
+      "units": 2,
+      "nominal": 3e-13,
+      "drawn": 3.000002e-13
+    },
+    {
+      "name": "RTOP",
+      "cell": "res_rhi_350_4x21945",
+      "x_nm": 31280,
+      "y_nm": -24805,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 4,
+      "length": 21945,
       "nominal": 100000.0,
-      "drawn": 99985.88700000002
+      "drawn": 100007.30980000002
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_15640_4990",
-      "x_nm": 460,
-      "y_nm": 12650,
+      "cell": "ring_n_14720_3890",
+      "x_nm": 8280,
+      "y_nm": 8510,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w1800_nf1",
-      "x_nm": 1380,
-      "y_nm": 10155,
+      "x_nm": 8740,
+      "y_nm": 6565,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w1800_nf1",
-      "x_nm": 4140,
-      "y_nm": 10155,
+      "x_nm": 11500,
+      "y_nm": 6565,
       "mirrored": true
     },
     {
       "name": "6",
       "cell": "pmos_w1100_nf8",
-      "x_nm": 6900,
-      "y_nm": 10155,
+      "x_nm": 14260,
+      "y_nm": 6565,
       "mirrored": true
     },
     {
-      "name": "RBOT",
-      "cell": "res_rhi_350_18x19445",
-      "x_nm": 17940,
-      "y_nm": 30625,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 18,
-      "length": 19445,
-      "nominal": 400000.0,
-      "drawn": 399974.4441000001
+      "name": "VSS_TAP",
+      "cell": "ring_p_9200_3490",
+      "x_nm": 25760,
+      "y_nm": 7710,
+      "mirrored": true
     },
     {
-      "name": "CGATE",
-      "cell": "mimcap_1x1_11900x12220",
-      "x_nm": 40940,
-      "y_nm": 22440,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 11900,
-      "length": 12220,
-      "units": 1,
-      "nominal": 3e-13,
-      "drawn": 3.000016e-13
+      "name": "1",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 26220,
+      "y_nm": 5965,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 28980,
+      "y_nm": 5965,
+      "mirrored": true
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w1400_nf1",
+      "x_nm": 31740,
+      "y_nm": 5965,
+      "mirrored": true
     }
   ],
   "drc": {
@@ -184,9 +189,9 @@
     "unknown_resistors": 0,
     "pins": [
       "OUT",
+      "VDD",
       "VREF",
       "BIAS",
-      "VDD",
       "VSS"
     ],
     "fingers": [

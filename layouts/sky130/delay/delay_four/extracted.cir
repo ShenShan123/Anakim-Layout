@@ -2,30 +2,30 @@
 
 * cell DELAY_FOUR
 * pin OUT
-* pin VIN
 * pin VDD
+* pin VIN
 * pin VSS
-.SUBCKT DELAY_FOUR OUT VIN VDD VSS
-* device instance $1 r0 *1 2.3,-3.62 NMOS
-M$1 \$2 VIN VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
-* device instance $2 r0 *1 5.06,-3.62 NMOS
-M$2 \$3 \$2 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
-* device instance $3 r0 *1 7.82,-3.62 NMOS
-M$3 \$4 \$3 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
-* device instance $4 r0 *1 10.58,-3.62 NMOS
+.SUBCKT DELAY_FOUR OUT VDD VIN VSS
+* device instance $1 r0 *1 18.4,6.765 NMOS
+M$1 \$4 VIN VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $2 r0 *1 21.16,6.765 NMOS
+M$2 \$5 \$4 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $3 r0 *1 23.92,6.765 NMOS
+M$3 \$6 \$5 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $4 r0 *1 26.68,6.765 NMOS
 M$4 OUT \$7 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
-* device instance $5 r0 *1 2.805,9.94 PMOS
-M$5 \$2 VIN VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
-* device instance $7 r0 *1 6.485,9.94 PMOS
-M$7 \$3 \$2 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
-* device instance $9 r0 *1 10.165,9.94 PMOS
-M$9 \$4 \$3 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
-* device instance $11 r0 *1 13.845,9.94 PMOS
+* device instance $5 r0 *1 3.265,7.165 PMOS
+M$5 \$4 VIN VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $7 r0 *1 6.025,7.165 PMOS
+M$7 \$5 \$4 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $9 r0 *1 8.785,7.165 PMOS
+M$9 \$6 \$5 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $11 r0 *1 11.545,7.165 PMOS
 M$11 OUT \$7 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
-* device instance $13 r0 *1 32.19,10.907 RHI
-R$13 \$4 \$7 500.3316 RHI
-* device instance $15 r0 *1 25.757,-12.413 CMIM
-C$15 OUT VSS 6.4000075e-13 CMIM
-* device instance $16 r0 *1 24.382,12.505 CMIM
-C$16 \$7 VSS 8.00002e-14 CMIM
+* device instance $13 r0 *1 32.355,7.227 RHI
+R$13 \$6 \$7 500.3316 RHI
+* device instance $15 r0 *1 8.892,-7.953 CMIM
+C$15 OUT VSS 6.399987e-13 CMIM
+* device instance $17 r0 *1 36.802,-8.343 CMIM
+C$17 \$7 VSS 8.000005e-14 CMIM
 .ENDS DELAY_FOUR

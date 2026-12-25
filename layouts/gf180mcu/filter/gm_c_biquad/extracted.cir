@@ -2,31 +2,31 @@
 
 * cell GM_C_BIQUAD
 * pin CM
-* pin P
-* pin IP
-* pin M
-* pin IM
-* pin VDD
 * pin BP
-* pin BM
 * pin OM
 * pin OP
+* pin BM
+* pin M
+* pin P
+* pin VDD
+* pin IP
+* pin IM
 * pin VSS
-.SUBCKT GM_C_BIQUAD CM P IP M IM VDD BP BM OM OP VSS
-* device instance $1 r0 *1 3.09,-2.76 NMOS
+.SUBCKT GM_C_BIQUAD CM BP OM OP BM M P VDD IP IM VSS
+* device instance $1 r0 *1 3.77,10.46 NMOS
 M$1 IP VDD P VSS NMOS L=0.5U W=6.4U AS=2.048P AD=2.048P PS=12.32U PD=12.32U
-* device instance $9 r0 *1 13.97,-2.76 NMOS
+* device instance $9 r0 *1 14.65,10.46 NMOS
 M$9 IM VDD M VSS NMOS L=0.5U W=6.4U AS=2.048P AD=2.048P PS=12.32U PD=12.32U
-* device instance $17 r0 *1 3.77,14.66 PMOS
+* device instance $17 r0 *1 29.61,10.96 PMOS
 M$17 IP VSS P VDD PMOS L=0.5U W=6.4U AS=2.048P AD=2.048P PS=12.32U PD=12.32U
-* device instance $25 r0 *1 14.65,14.66 PMOS
+* device instance $25 r0 *1 40.49,10.96 PMOS
 M$25 IM VSS M VDD PMOS L=0.5U W=6.4U AS=2.048P AD=2.048P PS=12.32U PD=12.32U
-* device instance $33 r0 *1 44.072,-18.06 CMIM
-C$33 BP CM 3.200003346e-12 CMIM
-* device instance $35 r0 *1 106.632,-18.06 CMIM
-C$35 BM CM 3.200003346e-12 CMIM
-* device instance $37 r0 *1 44.752,29.46 CMIM
-C$37 OP CM 3.200003346e-12 CMIM
-* device instance $39 r0 *1 107.312,29.46 CMIM
-C$39 OM CM 3.200003346e-12 CMIM
+* device instance $33 r0 *1 9.522,-91.155 CMIM
+C$33 BP CM 3.200000562e-12 CMIM
+* device instance $34 r0 *1 28.562,-91.155 CMIM
+C$34 OP CM 3.200000562e-12 CMIM
+* device instance $35 r0 *1 47.602,-91.155 CMIM
+C$35 BM CM 3.200000562e-12 CMIM
+* device instance $36 r0 *1 66.642,-91.155 CMIM
+C$36 OM CM 3.200000562e-12 CMIM
 .ENDS GM_C_BIQUAD

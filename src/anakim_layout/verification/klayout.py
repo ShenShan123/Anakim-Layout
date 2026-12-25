@@ -102,7 +102,12 @@ def lvs(tech: Tech, gds: Path, reference: str, expected_fingers: list, ports: li
         error = "missing LVS database or extracted netlist"
     if error:
         return dict(clean=False, error=error, reasons=re.findall(r"^ERROR.*$", text, re.M)[:3])
-    result, reasons = json.loads(found[1]), []
+    return compare_result(json.loads(found[1]), expected_fingers, ports)
+
+
+def compare_result(result, expected_fingers, ports):
+    """Apply the same pin and finger checks to standalone and batched deck output."""
+    reasons = []
     if not result["matched"]:
         reasons.append("netlists differ")
     if result["unknown_resistors"]:

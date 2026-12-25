@@ -70,11 +70,24 @@ def check(tech: Tech) -> dict:
             pins = {label.text: label for label in top.labels}
             x, y = pins["IP"].origin
             if fault == "open":
+                # Only remove IP vias. Disjoint nets can share this track.
+                trunk, = [p for p in top.polygons if (p.layer, p.datatype) == tech.layers["met2"]
+                          and p.contain((x, y))]
                 top.remove(*[p for p in top.polygons if (p.layer, p.datatype) == tech.layers["via2"]
-                             and abs(p.points[:, 1].mean() - y) < .001])
+                             and trunk.contain(tuple(p.points.mean(axis=0)))])
             elif fault == "short":
-                layer, dtype = tech.layers["met2"]
-                top.add(gdstk.rectangle((x, y), (x + .3, pins["IM"].origin[1]), layer=layer, datatype=dtype))
+                # Cross under intervening tracks so only the two inputs short.
+                x2, y2 = pins["IM"].origin
+                layer, dtype = tech.layers["via1"]
+                half = tech.cut["via1"][0] / 2000
+                for px, py in ((x, y), (x2, y2)):
+                    top.add(gdstk.rectangle((px - half, py - half), (px + half, py + half),
+                                             layer=layer, datatype=dtype))
+                layer, dtype = tech.layers["met1"]
+                top.add(gdstk.rectangle((min(x, x2) - .1, y - .1), (max(x, x2) + .1, y + .1),
+                                         layer=layer, datatype=dtype))
+                top.add(gdstk.rectangle((x2 - .1, min(y, y2) - .1), (x2 + .1, max(y, y2) + .1),
+                                         layer=layer, datatype=dtype))
             else:
                 pins["IP"].text, pins["IM"].text = "IM", "IP"
             lib.write_gds(str(bad))

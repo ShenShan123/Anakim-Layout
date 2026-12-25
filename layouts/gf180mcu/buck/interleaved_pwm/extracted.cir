@@ -1,21 +1,21 @@
 * extracted
 
 * cell INTERLEAVED_PWM
+* pin VDD
 * pin SW
 * pin SWB
-* pin GN
-* pin GNB
-* pin VDD
 * pin GP
 * pin GPB
+* pin GN
+* pin GNB
 * pin VSS
-.SUBCKT INTERLEAVED_PWM SW SWB GN GNB VDD GP GPB VSS
-* device instance $1 r0 *1 2.93,-2.76 NMOS
+.SUBCKT INTERLEAVED_PWM VDD SW SWB GP GPB GN GNB VSS
+* device instance $1 r0 *1 2.25,4.88 NMOS
 M$1 SW GN VSS VSS NMOS L=0.5U W=12.8U AS=3.84P AD=3.84P PS=23.2U PD=23.2U
-* device instance $17 r0 *1 21.97,-2.76 NMOS
+* device instance $17 r0 *1 21.29,4.88 NMOS
 M$17 SWB GNB VSS VSS NMOS L=0.5U W=12.8U AS=3.84P AD=3.84P PS=23.2U PD=23.2U
-* device instance $33 r0 *1 3.61,12.16 PMOS
+* device instance $33 r0 *1 2.93,-3.06 PMOS
 M$33 SW GP VDD VDD PMOS L=0.5U W=25.6U AS=7.68P AD=7.68P PS=36.8U PD=36.8U
-* device instance $49 r0 *1 22.65,12.16 PMOS
+* device instance $49 r0 *1 21.97,-3.06 PMOS
 M$49 SWB GPB VDD VDD PMOS L=0.5U W=25.6U AS=7.68P AD=7.68P PS=36.8U PD=36.8U
 .ENDS INTERLEAVED_PWM

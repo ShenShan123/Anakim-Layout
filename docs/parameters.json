@@ -1,0 +1,609 @@
+{
+  "clean": true,
+  "topologies": 60,
+  "classes": 15,
+  "pdks": [
+    "sky130",
+    "gf180mcu"
+  ],
+  "totals": {
+    "design_ids": 491520,
+    "released": 315824,
+    "grid": 3782540,
+    "generated": 3782540,
+    "drc_clean": 3782540,
+    "lvs_clean": 3782540,
+    "deck_lvs": 353314,
+    "python_extractions": 3538944,
+    "failures": 0
+  },
+  "klayout": "KLayout 0.29.12",
+  "klayout_python": "0.28.17-1",
+  "decks": {
+    "gf180mcu": {
+      "drc": {
+        "file": "gf180mcu.drc",
+        "sha256": "8bfe72f17e9fcaafaa63481f4f3569dbb91c8beccf2544cb3c9adf31aaa65b25",
+        "options": {
+          "run_mode": "flat",
+          "metal_top": "9K",
+          "metal_level": "5LM",
+          "mim_option": "B",
+          "thr": 1
+        }
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "3df467a4eeb88030322b54b0344af882b01d8e3805e5e22def47edfcf3e8b473",
+        "process_data_sha256": "e6bc052cb566a05cbcb81b2c6d5586b202190058669af026c29eeedc514701b9"
+      }
+    },
+    "sky130": {
+      "drc": {
+        "file": "sky130.lydrc",
+        "sha256": "582eb9cc0a2bbd55eb93ebdedb478d1609c050f9ad8f9eb22bd84ccb170cec6a",
+        "options": {}
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "3df467a4eeb88030322b54b0344af882b01d8e3805e5e22def47edfcf3e8b473",
+        "process_data_sha256": "7e388debadf7da4f9e4bf4c4713f1328c311a36fe91ee0a62a41c2f84c7440b3"
+      }
+    }
+  },
+  "negative_controls": {
+    "gf180mcu": {
+      "drc": {
+        "M2.1": 1,
+        "M2.2a": 1,
+        "M2.3": 1,
+        "V2.3b": 1,
+        "metal2_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "sky130": {
+      "drc": {
+        "licon.7": 1,
+        "capm.3": 4,
+        "m1.1": 1,
+        "m1.2": 1,
+        "via.4a": 1,
+        "m1_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  },
+  "details": {
+    "sky130/flash_3b": {
+      "drc_reports": 1,
+      "sha256": "4ec997e886a2661d3ee0d1643f1340d164b4a9d33fd8d9f80612a5f6e62aecd2"
+    },
+    "sky130/interpolating_flash": {
+      "drc_reports": 1,
+      "sha256": "837c54d44c4447f172906c0bb8acd763f046e0aa8126de08cf4ac5c52edae624"
+    },
+    "sky130/subranging_3b": {
+      "drc_reports": 1,
+      "sha256": "e68b3386f94eaedb5132f76c82a4c3309c1eef9db2e105dac44e28f74f0fc7a8"
+    },
+    "sky130/cascode_reference": {
+      "drc_reports": 2,
+      "sha256": "8ae8279cd9f0bf024911e33d2fd67e38be98bbc7a2782932826a1790646c80d9"
+    },
+    "sky130/dual_pnp": {
+      "drc_reports": 2,
+      "sha256": "e561355805ea8d0c14ba819d6a5cff8f9b6ce4277acfc9c52bed71b133c21adb"
+    },
+    "sky130/emitter_ballast": {
+      "drc_reports": 2,
+      "sha256": "961300997b056b13151e61fede5d31d8ccb74799fc1184629ed1403652958a03"
+    },
+    "sky130/lowpass_reference": {
+      "drc_reports": 2,
+      "sha256": "22b325371de7b7f98db22fd83b459a9d0e3c3dc6e63d9563187fa17f98a2c48f"
+    },
+    "sky130/ptat_feedback": {
+      "drc_reports": 2,
+      "sha256": "1ef2cc25923d35fb480b1c0be27d6ad2803844e003dab3fb6ad9f9cddf0d7e93"
+    },
+    "sky130/shunt_trim": {
+      "drc_reports": 2,
+      "sha256": "895efd1f38ea0e6a3ffb1a091801479eabc712b0cbc286bf4f378782792a52ab"
+    },
+    "sky130/cmos_driver": {
+      "drc_reports": 1,
+      "sha256": "fc8d9a286920067cd1a1fe6b581fad072ccde1f2f7fc971117cdcf95c9472ff8"
+    },
+    "sky130/current_feedback": {
+      "drc_reports": 1,
+      "sha256": "02ccfd8a6c427e04b4cd90b08efcff14eff9edc011fdb7cacc1611d6515c2a96"
+    },
+    "sky130/interleaved_pwm": {
+      "drc_reports": 1,
+      "sha256": "941619f62f2fb4c09aad29cac4a16ce1035ec484e74e982135f9a5e3e0103f3a"
+    },
+    "sky130/snubber_pwm": {
+      "drc_reports": 1,
+      "sha256": "866cfe31229bd5861817914be35705286e2fc9d8d4c089265d9ae689da3d3dda"
+    },
+    "sky130/synchronous_pwm": {
+      "drc_reports": 1,
+      "sha256": "0beb6a1553614eb845e961babfc3c42e2d372a9526a7abead027ae6f38b974ef"
+    },
+    "sky130/two_section": {
+      "drc_reports": 1,
+      "sha256": "259e7d371399928c2453bc76279044255aad17747da77234f766d95dcb7741ba"
+    },
+    "sky130/equalized_latch": {
+      "drc_reports": 11,
+      "sha256": "0b106574ac895c8b535d8bad2c322bdc699689c72d684bb8911b27225368db58"
+    },
+    "sky130/n_latch": {
+      "drc_reports": 11,
+      "sha256": "c4e83a8c70b8a57e43610c6c25c318f817a12ad0aecd7adcd20d6eac33663741"
+    },
+    "sky130/p_latch": {
+      "drc_reports": 11,
+      "sha256": "57e1faa21189b4df51b12219eb20f497308545c61ced512ea4b900142df1160b"
+    },
+    "sky130/flying_cap_2to1": {
+      "drc_reports": 27,
+      "sha256": "48db4576f77de3bc1b5da540eaba874a38a587bd61153ad19b080e131f17e77b"
+    },
+    "sky130/interleaved_2to1": {
+      "drc_reports": 27,
+      "sha256": "4975962c91cfca89de9c9dda061d28fefc90225dc30311ed78cb142ee1a2e116"
+    },
+    "sky130/rail_switch_2to1": {
+      "drc_reports": 27,
+      "sha256": "40f15e340df2ad669c1cf2713cfcf1995cfb7a8bcb00f90fc33da89b6d083cf3"
+    },
+    "sky130/r2r_3b": {
+      "drc_reports": 14,
+      "sha256": "5be36cbadc82a2c8eb63b18bd66ee40d873b49291c6d266e304cef349484ea89"
+    },
+    "sky130/segmented_3b": {
+      "drc_reports": 14,
+      "sha256": "7bf6cd0ddd3eea80ecdec9eece0804c8b173506c908054d5c7e5ca512bef2f00"
+    },
+    "sky130/weighted_3b": {
+      "drc_reports": 14,
+      "sha256": "04efa2b779249e9afd517ccf31971170c2e5ba0de732196db929c7fc118df18a"
+    },
+    "sky130/delay_four": {
+      "drc_reports": 11,
+      "sha256": "4e781fe33faa71ed9af64450c2958609dcdf06bf6686ff4475640cbae5b587da"
+    },
+    "sky130/delay_pair": {
+      "drc_reports": 11,
+      "sha256": "d7069dde7ae29cc115573868ff00d1fe57d1b9f31fae60a0b57b458078ca399c"
+    },
+    "sky130/delay_six": {
+      "drc_reports": 11,
+      "sha256": "40b2bcce48d6c96dbe3c0dd622c2b8dcb9fb596ffad8d61d619cf01b7b47f241"
+    },
+    "sky130/cascode_chain": {
+      "drc_reports": 14,
+      "sha256": "e3150456250fd7c74045d33930dcb300c8d6d6208c3a2ce57bbd270701648f50"
+    },
+    "sky130/degenerated_chain": {
+      "drc_reports": 14,
+      "sha256": "1a51eec9de675e9c9d93ae45fa0c21325db3cdad248bf04138401ff4b01a1f0f"
+    },
+    "sky130/dual_stage": {
+      "drc_reports": 14,
+      "sha256": "40ded2531670e323da0c50e961bf339fe36e91ea5e57286a8d1d88c1aa116797"
+    },
+    "sky130/gm_c_biquad": {
+      "drc_reports": 1,
+      "sha256": "50a5da7d5107108262fbfeda725c3bce2a39ac5462e859db1af1f8fe9afbf262"
+    },
+    "sky130/gm_c_third_order": {
+      "drc_reports": 2,
+      "sha256": "978a070d91249525fc0cd8fd25329e15846f82cd5d7e0457a196199dbcb06959"
+    },
+    "sky130/sallen_key": {
+      "drc_reports": 11,
+      "sha256": "513bf5766f38d482a344fe9ee3bf86ab3c8dd6e8837ad4b9c87397ccf3139e7f"
+    },
+    "sky130/buffered_pass": {
+      "drc_reports": 76,
+      "sha256": "7f73dbad96c71116d487b239b13af225349c08731b7667c8c9f579e7189d22ed"
+    },
+    "sky130/lead_feedback": {
+      "drc_reports": 76,
+      "sha256": "35029b549040b17e82614659c3790c28225b611e3ffbbbbbb10582704de5a9d0"
+    },
+    "sky130/miller_pass": {
+      "drc_reports": 76,
+      "sha256": "f9a37513a274ad0562ce13dc94ef0344f2893d5698aa8c7ef9fe7a37d704654e"
+    },
+    "sky130/nmos_pass": {
+      "drc_reports": 76,
+      "sha256": "ba7622154462dc7b6dc66eb59108ff71ce2034b834f80deb2f24254c071e9c1d"
+    },
+    "sky130/pmos_feedback": {
+      "drc_reports": 76,
+      "sha256": "b9d46238c232edadf96a46f4c90028c4ecead95f120a2011ba1579512833b7ab"
+    },
+    "sky130/pmos_input": {
+      "drc_reports": 76,
+      "sha256": "2e6f9e75452b1475bb422c0790e301572e49563d2a93243b917b51d850aa33da"
+    },
+    "sky130/nmos_mux": {
+      "drc_reports": 11,
+      "sha256": "11f144c7a981ee12a6dbf17f923f0dedb97f1d0ed4e410bc24e6435ad6092a12"
+    },
+    "sky130/t_switch_mux": {
+      "drc_reports": 11,
+      "sha256": "14645a466fb9999d5ea3ccf9c418d81ccf74a75ac9ed0193121a637e26046f6d"
+    },
+    "sky130/tg_mux": {
+      "drc_reports": 11,
+      "sha256": "ab06d6c835385ac49d7721ea40930bcea1676ee46b1c608162514e5d9005924a"
+    },
+    "sky130/miller_2stage": {
+      "drc_reports": 268,
+      "sha256": "fe03b1387ec871fc706a8d409f0c56db781d0523a8c9663e105b01b9543be925"
+    },
+    "sky130/nested_miller": {
+      "drc_reports": 524,
+      "sha256": "2bf9597250c1fc6e2dda72d970a2d6fb42b9fd0a9af498fbc2c1cc9970a687b9"
+    },
+    "sky130/nulling_resistor": {
+      "drc_reports": 268,
+      "sha256": "bea146ee07c6506b89cbdc17a723cca50c5c044a3df25eff875902ce98c2f92e"
+    },
+    "sky130/push_pull": {
+      "drc_reports": 268,
+      "sha256": "72dd659957092e956b4bc7a13c8836073910750d6cb7912fd4e9d064706a3206"
+    },
+    "sky130/shunt_compensated": {
+      "drc_reports": 268,
+      "sha256": "4d3f1517e0f9a8e64469d31c961552cefa4707a5bc96584335cd3c4d6206ea61"
+    },
+    "sky130/split_source": {
+      "drc_reports": 268,
+      "sha256": "4ac34329e3d1aa5f986bc5507e52fd80ca6005b958919410bea04ed9c9146381"
+    },
+    "sky130/diode_load": {
+      "drc_reports": 13,
+      "sha256": "b8595e9bb8e110878ef098daee76f851c0e30898b839cf0332674328e8ebb47b"
+    },
+    "sky130/folded_cascode": {
+      "drc_reports": 13,
+      "sha256": "a8048fff3dd5b9ca689c2ed65856178ab65b24294a3058afb56351a4fbb81318"
+    },
+    "sky130/ota_5t": {
+      "drc_reports": 13,
+      "sha256": "fd9844ae87258c51f7797b82ba9460e9ad04623b9d598b5d862e4f6f719be9fc"
+    },
+    "sky130/source_degenerated": {
+      "drc_reports": 13,
+      "sha256": "d24fda7152cecdeb7f763132ffd42bb86e67b0737f852afe19680a69e77ca1a2"
+    },
+    "sky130/symmetric_mirror": {
+      "drc_reports": 13,
+      "sha256": "cc74e1647de3f5158781d7fe38c60a189a7e9ec5882eb389ab2834bcf0d13572"
+    },
+    "sky130/telescopic": {
+      "drc_reports": 13,
+      "sha256": "73fe329ce52b2c96aa263fa1ffe9e54cb8b82eab58bb82aa6663833c8dbd9ecb"
+    },
+    "sky130/dummy_hold": {
+      "drc_reports": 1,
+      "sha256": "5cf0c90da058460351dfb2c5abcdbf3a00ee14eacc5b26dcf38de277ec6d76d1"
+    },
+    "sky130/series_hold": {
+      "drc_reports": 1,
+      "sha256": "a615b706a26d2f4d0779db60a7c16c03ac1fd1b2581794fab99ab6acebdd1add"
+    },
+    "sky130/tg_hold": {
+      "drc_reports": 1,
+      "sha256": "7909860d9d1bb6753bcc9cba66f9b8f05176fd21527ef5eb8fe782043d2317d4"
+    },
+    "sky130/bridge_readout": {
+      "drc_reports": 2,
+      "sha256": "2712c6a4f7c10081a8ed61e6ec8c7148e406fa7ab1d203cdb50d686052585f29"
+    },
+    "sky130/half_bridge": {
+      "drc_reports": 2,
+      "sha256": "625f388ed9a13886131a42abf09883f67cadfb5a774ca09d76120d91b2a47549"
+    },
+    "sky130/pmos_bridge": {
+      "drc_reports": 2,
+      "sha256": "bf5ea6d2cbf9eddc85099f88304bef3cfe8dd86a301adb49d16deef7da61b522"
+    },
+    "gf180mcu/flash_3b": {
+      "drc_reports": 1,
+      "sha256": "559dba0307c01dd69f8961f4ad918975dc61699ef85a2cbe6159e80ebee5c390"
+    },
+    "gf180mcu/interpolating_flash": {
+      "drc_reports": 1,
+      "sha256": "b33815efdec4162ec0c96431fef5a401a0e6e44df6cdf6d4741939265885b3c9"
+    },
+    "gf180mcu/subranging_3b": {
+      "drc_reports": 1,
+      "sha256": "f6c31e915a4332a8e95ea644029b554cbb22f86541e1913e66b0c5dfc9078a0a"
+    },
+    "gf180mcu/cascode_reference": {
+      "drc_reports": 2,
+      "sha256": "52425109a2352e27a7003718e158365ddd478798e7e7e3477417034146eeda3d"
+    },
+    "gf180mcu/dual_pnp": {
+      "drc_reports": 2,
+      "sha256": "57ab1a1c5ac5d66f0ced71900d25694f4c5ba11c9cdc5beb609d03c173a66014"
+    },
+    "gf180mcu/emitter_ballast": {
+      "drc_reports": 2,
+      "sha256": "4121e5b325d2a7d5d519cfc073017c4ebfd5b584b90eb55c12f411c9089d70e9"
+    },
+    "gf180mcu/lowpass_reference": {
+      "drc_reports": 2,
+      "sha256": "fdd8d0d66120a6e468bb656a9fdc9480e5a5f826660532461cebb5d47e81a10b"
+    },
+    "gf180mcu/ptat_feedback": {
+      "drc_reports": 2,
+      "sha256": "5a3dd7e4728148b962de292069188940c51bccd311a0dd356588c35837ccf9d3"
+    },
+    "gf180mcu/shunt_trim": {
+      "drc_reports": 2,
+      "sha256": "36e56e2f9eb307a544d442ff934b6a2556ef85e6d2cadb004fa1cf56028c717f"
+    },
+    "gf180mcu/cmos_driver": {
+      "drc_reports": 1,
+      "sha256": "11dae4447f3993d395cea926493cc65515de7118b68b6ae10bead6ff8ab55df7"
+    },
+    "gf180mcu/current_feedback": {
+      "drc_reports": 1,
+      "sha256": "0be423940d1724372d980815040c777f2fa4113ba6740f803e19ec7d513f1868"
+    },
+    "gf180mcu/interleaved_pwm": {
+      "drc_reports": 1,
+      "sha256": "76b2ccb65969cf7385abcb93517814c33a8d9035384653fba22edb5bf9ed8522"
+    },
+    "gf180mcu/snubber_pwm": {
+      "drc_reports": 1,
+      "sha256": "2fa33bb64fbe384f719af02233d1054d01df45e8e12f7ec2cdd26ccdbcee570f"
+    },
+    "gf180mcu/synchronous_pwm": {
+      "drc_reports": 1,
+      "sha256": "0d50037dd455c502f3e3bec7a318c9f43cb9982e94a801dad214597dc9305331"
+    },
+    "gf180mcu/two_section": {
+      "drc_reports": 1,
+      "sha256": "b7b6f7addea8b975e03287fdfce5064d3ba0c1902b993222418bf436459d8eff"
+    },
+    "gf180mcu/equalized_latch": {
+      "drc_reports": 11,
+      "sha256": "7441a56d108e7017d69aca5a2540ef6af957b0cd18391da38672d45ef0220dd3"
+    },
+    "gf180mcu/n_latch": {
+      "drc_reports": 11,
+      "sha256": "054adeaa4b016ae6890d1393fbe0d136c9119c742eb11b8b411d7b84ffcdd7bc"
+    },
+    "gf180mcu/p_latch": {
+      "drc_reports": 11,
+      "sha256": "31d4dd9212de0ceb0ef3dc54f80a56470492ab2a1e1498efa8d8596b40694f2c"
+    },
+    "gf180mcu/flying_cap_2to1": {
+      "drc_reports": 27,
+      "sha256": "91c531914d089a0f1768183ddace18144342571172187b9f9255ee3fd3041195"
+    },
+    "gf180mcu/interleaved_2to1": {
+      "drc_reports": 27,
+      "sha256": "1c028968ff8a52a6b2e679b5b9cbd86076faf05cf4eddb3afc7b3cd1126be2da"
+    },
+    "gf180mcu/rail_switch_2to1": {
+      "drc_reports": 27,
+      "sha256": "e6b8e3fe3578feaac7ac03454d225a7b3b099ab42ba523753f45d090033afc3a"
+    },
+    "gf180mcu/r2r_3b": {
+      "drc_reports": 14,
+      "sha256": "9f21b6dfeb7a4cac6f6b7d01fd3f2fef970ef38299fef8b24c9bf2533832603e"
+    },
+    "gf180mcu/segmented_3b": {
+      "drc_reports": 14,
+      "sha256": "ffff67a6777741b3d01f0e2744ad450bf9fc484bcb98077198ad83ff4dd2bffa"
+    },
+    "gf180mcu/weighted_3b": {
+      "drc_reports": 14,
+      "sha256": "be077016f9c87cbc0938d613b7d846b674fc5eb4195a9ee1060b09205f9e64fb"
+    },
+    "gf180mcu/delay_four": {
+      "drc_reports": 11,
+      "sha256": "4016850e8eedcd06198ff950249df62863df2f638f6d949e29091ed26e0c158a"
+    },
+    "gf180mcu/delay_pair": {
+      "drc_reports": 11,
+      "sha256": "aae5a037630819c779e3a8f575df541edbc62ea95e7d6a69d02a3fda4a75b414"
+    },
+    "gf180mcu/delay_six": {
+      "drc_reports": 11,
+      "sha256": "4d9e32600183d365035c0e59914958a01ca079fd1478b676cb6cbc578013c7ed"
+    },
+    "gf180mcu/cascode_chain": {
+      "drc_reports": 14,
+      "sha256": "e2f2b45778fcb34e1fb105daf75b8af320ecae16935e5c821862a73ab6ae82d9"
+    },
+    "gf180mcu/degenerated_chain": {
+      "drc_reports": 14,
+      "sha256": "ac8e1282ec6744e193708162d1a8a07bd5abb02c3b8600b95ffb04509cb4b49c"
+    },
+    "gf180mcu/dual_stage": {
+      "drc_reports": 14,
+      "sha256": "77e7dc3fc1b17780b7a51fe7d69d2b9c55cff569d5059a7610923c5686130c22"
+    },
+    "gf180mcu/gm_c_biquad": {
+      "drc_reports": 1,
+      "sha256": "957b70893c4ca798306d9b0c99729cdc6188a2e219e716f0a2c9a0a30509d833"
+    },
+    "gf180mcu/gm_c_third_order": {
+      "drc_reports": 2,
+      "sha256": "33560a3dfdc4a58a1b5bb70d691cc96f0555cdbdaec14a66ad74f57180062385"
+    },
+    "gf180mcu/sallen_key": {
+      "drc_reports": 11,
+      "sha256": "afc485fa652c8cdf5e2b393f8dfd2f654eab9394d0f10dd2a8e5d2863063ff57"
+    },
+    "gf180mcu/buffered_pass": {
+      "drc_reports": 76,
+      "sha256": "1167311ee424d4f9fad10731f4ec7ae208ae5bdc2406f8e22dda4f46e192de24"
+    },
+    "gf180mcu/lead_feedback": {
+      "drc_reports": 76,
+      "sha256": "6417b2db522a6e5fcd6c28c0ecd6d5b1bbe51c991c70d2d4ee06ef9a8289f548"
+    },
+    "gf180mcu/miller_pass": {
+      "drc_reports": 76,
+      "sha256": "f914d21eb49bcdfc5ba5f43723f4a60e3dfdb1d89ea44f2289973cbf268a5353"
+    },
+    "gf180mcu/nmos_pass": {
+      "drc_reports": 76,
+      "sha256": "e7413427c6768b12a9df60f28663289659f48fd98e0fffe222bdb36222af1d36"
+    },
+    "gf180mcu/pmos_feedback": {
+      "drc_reports": 76,
+      "sha256": "d673da57837fef691de6eae66ad7f883aca679f81fddd3971ee8a8a555ea0a9a"
+    },
+    "gf180mcu/pmos_input": {
+      "drc_reports": 76,
+      "sha256": "184428e70c23e3e801be1429d6b0dfe59f4cb1e4762e9d59a135a5b0fead29d0"
+    },
+    "gf180mcu/nmos_mux": {
+      "drc_reports": 11,
+      "sha256": "4d14a05ca84b2a578cfb5761fa976ab8612b9d7d1faf797c2e016181eb8cf954"
+    },
+    "gf180mcu/t_switch_mux": {
+      "drc_reports": 11,
+      "sha256": "fd19a98daa3c54ec467a35e4ba563eaefef774264178f6137c52ffc3f1dc06d8"
+    },
+    "gf180mcu/tg_mux": {
+      "drc_reports": 11,
+      "sha256": "a2ca8b5efd77583c5441191c5ad45f6207fd1f1477727a730cd102b2a48ec6f8"
+    },
+    "gf180mcu/miller_2stage": {
+      "drc_reports": 268,
+      "sha256": "32e236a6a7a0184d22d699058f4f08e726ffb744d904ba31ee6b7821964d2946"
+    },
+    "gf180mcu/nested_miller": {
+      "drc_reports": 524,
+      "sha256": "3aa22c65928bc10b41ab6f3fddd31c0ca533699b5d1e3303d7d7df32d411bc56"
+    },
+    "gf180mcu/nulling_resistor": {
+      "drc_reports": 268,
+      "sha256": "12790d09fcb91bdedff14e8844ef53bc563e68316ad7b1261dc1f4c2253332af"
+    },
+    "gf180mcu/push_pull": {
+      "drc_reports": 268,
+      "sha256": "b6b6a6b3ab6b2c3c5617e7cc225511b0121f07127135a54b9becadf6f9e502e2"
+    },
+    "gf180mcu/shunt_compensated": {
+      "drc_reports": 268,
+      "sha256": "994bac93e3566592ff40808eefb0efab8c0e5266386eef5c8ce018eb98a6e7a1"
+    },
+    "gf180mcu/split_source": {
+      "drc_reports": 268,
+      "sha256": "ffeba732c4dadbea9db13e23c97ff2ecfc26f705de419615eee3108abf1b3b58"
+    },
+    "gf180mcu/diode_load": {
+      "drc_reports": 13,
+      "sha256": "359a02192933577331f7fa3049bd858af3928351e2e456cf58f32a78836f13a8"
+    },
+    "gf180mcu/folded_cascode": {
+      "drc_reports": 13,
+      "sha256": "7b467f226622eab2a6255d89f56e5a6486fd2b41f69669391a7a94e6ee907551"
+    },
+    "gf180mcu/ota_5t": {
+      "drc_reports": 13,
+      "sha256": "4b047633ac1b64bca168e6177b5e9989588d562d8d75a107c3d84c00b8a2ffbf"
+    },
+    "gf180mcu/source_degenerated": {
+      "drc_reports": 13,
+      "sha256": "ca1d6d597413c35a2788df095558d090618ebb1d34cd7f0b1d045ac7ac3c0c7a"
+    },
+    "gf180mcu/symmetric_mirror": {
+      "drc_reports": 13,
+      "sha256": "caadd2946b7db71fb2675dffac3d76839beb193ac99a12e9bea1e84343235347"
+    },
+    "gf180mcu/telescopic": {
+      "drc_reports": 13,
+      "sha256": "5b15661922b36dab44d769acfbb33394cecb0922ee24f629d384c6249d4867de"
+    },
+    "gf180mcu/dummy_hold": {
+      "drc_reports": 1,
+      "sha256": "598f3c8090cfdf0c56ae54fac4f76d7bb18805ffda0d94c8049ce9dccb628b7f"
+    },
+    "gf180mcu/series_hold": {
+      "drc_reports": 1,
+      "sha256": "408c191469a66e35e44244886f4695166419151dbf728fd2f4ecbe4f2df98276"
+    },
+    "gf180mcu/tg_hold": {
+      "drc_reports": 1,
+      "sha256": "1ee2d51428f4219f6a6dd9521503a12db38032d0a6ed64adabb43e46b945bc27"
+    },
+    "gf180mcu/bridge_readout": {
+      "drc_reports": 2,
+      "sha256": "93a9424b4f4540d545e1e8be63e58ba5efe7b51dab9dcdff3239ef5adf58a964"
+    },
+    "gf180mcu/half_bridge": {
+      "drc_reports": 2,
+      "sha256": "6b749f138c7e2635b8dbc38363a4c409a768272515c79d846a653779b977078e"
+    },
+    "gf180mcu/pmos_bridge": {
+      "drc_reports": 2,
+      "sha256": "589f1fef8108fa3f18c07c3839714f94f1bcb656a9acc557106a504f1f15237d"
+    }
+  }
+}

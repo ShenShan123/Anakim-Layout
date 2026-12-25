@@ -8,18 +8,18 @@
 * pin VDD
 * pin VSS
 .SUBCKT SOURCE_DEGENERATED OUT IP IM BIAS VDD VSS
-* device instance $1 r0 *1 28.06,-3.625 NMOS
+* device instance $1 r0 *1 28.06,-2.925 NMOS
 M$1 \$6 BIAS VSS VSS NMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
-* device instance $2 r0 *1 1.965,-3.62 NMOS
+* device instance $2 r0 *1 1.965,-2.925 NMOS
 M$2 \$3 IP \$2 VSS NMOS L=0.5U W=42U AS=7.605P AD=7.605P PS=50.07U PD=50.07U
-* device instance $16 r0 *1 14.845,-3.62 NMOS
+* device instance $16 r0 *1 14.845,-2.925 NMOS
 M$16 OUT IM \$4 VSS NMOS L=0.5U W=42U AS=7.605P AD=7.605P PS=50.07U PD=50.07U
-* device instance $30 r0 *1 2.705,12.18 PMOS
+* device instance $30 r0 *1 2.705,7.585 PMOS
 M$30 \$3 \$3 VDD VDD PMOS L=0.5U W=30U AS=5.625P AD=5.625P PS=36.75U PD=36.75U
-* device instance $40 r0 *1 12.825,12.18 PMOS
+* device instance $40 r0 *1 12.825,7.585 PMOS
 M$40 OUT \$3 VDD VDD PMOS L=0.5U W=30U AS=5.625P AD=5.625P PS=36.75U PD=36.75U
-* device instance $50 r0 *1 25.62,13.477 RHI
+* device instance $50 r0 *1 24.405,7.977 RHI
 R$50 \$2 \$6 4995.5463 RHI
-* device instance $53 r0 *1 30.5,13.477 RHI
+* device instance $53 r0 *1 28.035,7.977 RHI
 R$53 \$6 \$4 4995.5463 RHI
 .ENDS SOURCE_DEGENERATED

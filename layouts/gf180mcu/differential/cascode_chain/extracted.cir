@@ -1,53 +1,53 @@
 * extracted
 
 * cell CASCODE_CHAIN
-* pin B
-* pin A
-* pin OM
 * pin OP
+* pin A
+* pin VDD
+* pin B
+* pin OM
+* pin XFRONT_BIAS
+* pin XBACK_BIAS
 * pin IP
 * pin IM
-* pin XFRONT_BIAS
 * pin P
 * pin M
-* pin XBACK_BIAS
-* pin VDD
 * pin VSS
-.SUBCKT CASCODE_CHAIN B A OM OP IP IM XFRONT_BIAS P M XBACK_BIAS VDD VSS
-* device instance $1 r0 *1 3.4,-3.66 NMOS
-M$1 \$4 IP \$12 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $2 r0 *1 7.48,-3.66 NMOS
-M$2 \$5 IM \$12 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $3 r0 *1 11.56,-3.66 NMOS
-M$3 B XFRONT_BIAS \$4 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $4 r0 *1 15.64,-3.66 NMOS
-M$4 A XFRONT_BIAS \$5 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $5 r0 *1 19.72,-3.66 NMOS
-M$5 \$8 P \$13 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $6 r0 *1 23.8,-3.66 NMOS
-M$6 \$9 M \$13 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $7 r0 *1 27.88,-3.66 NMOS
-M$7 OM XBACK_BIAS \$8 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $8 r0 *1 31.96,-3.66 NMOS
-M$8 OP XBACK_BIAS \$9 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $9 r0 *1 56.975,-9.77 RHI
-R$9 OM VDD 12600.8010681 RHI
-* device instance $11 r0 *1 52.895,-6.4 RHI
-R$11 VSS \$13 6301.73564753 RHI
-* device instance $14 r0 *1 44.345,21.1 RHI
-R$14 VSS \$12 6301.73564753 RHI
-* device instance $15 r0 *1 46.775,24.47 RHI
-R$15 VDD A 12600.8010681 RHI
-* device instance $18 r0 *1 52.505,24.47 RHI
-R$18 B VDD 12600.8010681 RHI
-* device instance $20 r0 *1 56.585,24.47 RHI
-R$20 OP VDD 12600.8010681 RHI
-* device instance $21 r0 *1 44.88,-7.405 CMIM
-C$21 OM VSS 9.9998516e-14 CMIM
-* device instance $22 r0 *1 7.48,22.105 CMIM
-C$22 A VSS 9.9998516e-14 CMIM
-* device instance $23 r0 *1 21.08,22.105 CMIM
-C$23 B VSS 9.9998516e-14 CMIM
-* device instance $24 r0 *1 34.68,22.105 CMIM
-C$24 OP VSS 9.9998516e-14 CMIM
+.SUBCKT CASCODE_CHAIN OP A VDD B OM XFRONT_BIAS XBACK_BIAS IP IM P M VSS
+* device instance $1 r0 *1 2.72,9.76 NMOS
+M$1 \$28 IP \$11 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $2 r0 *1 6.8,9.76 NMOS
+M$2 \$29 IM \$11 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $3 r0 *1 10.88,9.76 NMOS
+M$3 B XFRONT_BIAS \$28 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $4 r0 *1 14.96,9.76 NMOS
+M$4 A XFRONT_BIAS \$29 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $5 r0 *1 19.04,9.76 NMOS
+M$5 \$30 P \$12 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $6 r0 *1 23.12,9.76 NMOS
+M$6 \$31 M \$12 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $7 r0 *1 27.2,9.76 NMOS
+M$7 OM XBACK_BIAS \$30 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $8 r0 *1 31.28,9.76 NMOS
+M$8 OP XBACK_BIAS \$31 VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $9 r0 *1 1.44,-4.8 RHI
+R$9 VSS \$11 6301.73564753 RHI
+* device instance $11 r0 *1 5.52,-4.8 RHI
+R$11 VSS \$12 6301.73564753 RHI
+* device instance $17 r0 *1 14.04,-3.675 RHI
+R$17 A VDD 12596.7957276 RHI
+* device instance $24 r0 *1 41.76,10.375 RHI
+R$24 B VDD 12596.7957276 RHI
+* device instance $30 r0 *1 49.92,10.375 RHI
+R$30 OP VDD 12596.7957276 RHI
+* device instance $36 r0 *1 58.08,10.375 RHI
+R$36 OM VDD 12596.7957276 RHI
+* device instance $37 r0 *1 21.762,-6.145 CMIM
+C$37 A VSS 1.000003805e-13 CMIM
+* device instance $38 r0 *1 32.642,-6.145 CMIM
+C$38 B VSS 1.000003805e-13 CMIM
+* device instance $39 r0 *1 43.522,-6.145 CMIM
+C$39 OP VSS 1.000003805e-13 CMIM
+* device instance $40 r0 *1 54.402,-6.145 CMIM
+C$40 OM VSS 1.000003805e-13 CMIM
 .ENDS CASCODE_CHAIN

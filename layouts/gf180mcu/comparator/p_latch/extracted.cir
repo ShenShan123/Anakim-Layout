@@ -2,35 +2,35 @@
 
 * cell P_LATCH
 * pin OP
+* pin VDD
 * pin OM
 * pin RST
-* pin IM
-* pin VDD
 * pin IP
+* pin IM
 * pin VSS
-.SUBCKT P_LATCH OP OM RST IM VDD IP VSS
-* device instance $1 r0 *1 3.4,-3.36 NMOS
+.SUBCKT P_LATCH OP VDD OM RST IP IM VSS
+* device instance $1 r0 *1 13.6,8.06 NMOS
 M$1 OP OM VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $2 r0 *1 7.48,-3.36 NMOS
+* device instance $2 r0 *1 17.68,8.06 NMOS
 M$2 OM OP VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $3 r0 *1 11.03,-3.36 NMOS
+* device instance $3 r0 *1 21.23,8.06 NMOS
 M$3 OP RST VSS VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $5 r0 *1 15.11,-3.36 NMOS
+* device instance $5 r0 *1 25.31,8.06 NMOS
 M$5 OM RST VSS VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $7 r0 *1 3.85,12.26 PMOS
-M$7 \$16 RST \$17 VDD PMOS L=0.5U W=8U AS=2.88P AD=2.88P PS=12.88U PD=12.88U
-* device instance $11 r0 *1 10.35,12.26 PMOS
-M$11 OM IP \$16 VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $13 r0 *1 14.43,12.26 PMOS
-M$13 OP IM \$16 VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $23 r0 *1 36.375,-11.588 RHI
-R$23 VSS OM 79989.9866489 RHI
-* device instance $34 r0 *1 37.345,19.987 RHI
-R$34 VSS OP 79989.9866489 RHI
-* device instance $35 r0 *1 51.435,19.347 RLO
-R$35 VDD \$17 249.976649746 RLO
-* device instance $37 r0 *1 44.877,-6.67 CMIM
-C$37 OM VSS 6.3999266e-14 CMIM
-* device instance $38 r0 *1 44.197,15.07 CMIM
-C$38 OP VSS 6.3999266e-14 CMIM
+* device instance $7 r0 *1 33.77,8.56 PMOS
+M$7 \$28 RST \$33 VDD PMOS L=0.5U W=8U AS=2.88P AD=2.88P PS=12.88U PD=12.88U
+* device instance $11 r0 *1 40.27,8.56 PMOS
+M$11 OM IP \$28 VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $13 r0 *1 44.35,8.56 PMOS
+M$13 OP IM \$28 VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $25 r0 *1 13.56,-8.563 RHI
+R$25 VSS OP 80006.6755674 RHI
+* device instance $37 r0 *1 29.88,-8.563 RHI
+R$37 VSS OM 80006.6755674 RHI
+* device instance $44 r0 *1 8.94,9.025 RLO
+R$44 \$33 VDD 249.898477157 RLO
+* device instance $45 r0 *1 36.717,-6.07 CMIM
+C$45 OP VSS 6.3999266e-14 CMIM
+* device instance $46 r0 *1 44.877,-6.07 CMIM
+C$46 OM VSS 6.3999266e-14 CMIM
 .ENDS P_LATCH

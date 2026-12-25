@@ -27,127 +27,132 @@
     "Ebn": "behavioral source"
   },
   "gds": "folded_cascode.gds",
-  "gds_sha256": "0f4a0739d27a50b7b92540534d58e871373a2be575230c211fbd9e413b77a502",
+  "gds_sha256": "a64d0d010a033ab883382b138e4df9617317fd77c05ce9a8bdcedb29e4796292",
   "bounds_um": [
     [
-      -1.84,
-      -7.2700000000000005
+      -0.48,
+      -6.970000000000001
     ],
     [
-      26.240000000000002,
-      15.91
+      23.48,
+      9.010000000000002
     ]
   ],
+  "width_nm": 23960,
+  "height_nm": 15980,
+  "area_um2": 382.8808,
+  "routing_tracks": 8,
+  "channel_nm": 2840,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
+    "IP": [
+      -315,
+      980
     ],
     "BIAS": [
-      -1380,
-      1760
-    ],
-    "BN": [
-      -1380,
-      2240
-    ],
-    "OUT": [
-      -1380,
-      4640
-    ],
-    "VDD": [
-      -1380,
-      6720
-    ],
-    "IP": [
-      -1380,
-      3680
+      -315,
+      1460
     ],
     "IM": [
-      -1380,
-      3200
+      -315,
+      1940
+    ],
+    "VDD": [
+      23315,
+      -620
+    ],
+    "VSS": [
+      23315,
+      3060
     ],
     "BP": [
-      -1380,
-      2720
+      23315,
+      500
+    ],
+    "BN": [
+      23315,
+      1940
+    ],
+    "OUT": [
+      23315,
+      20
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_18400_6190",
-      "x_nm": 0,
-      "y_nm": -6730,
-      "mirrored": false
-    },
-    {
-      "name": "3",
-      "cell": "nmos_w1400_nf1",
-      "x_nm": 920,
-      "y_nm": -3635,
-      "mirrored": false
-    },
-    {
-      "name": "4",
-      "cell": "nmos_w1400_nf1",
-      "x_nm": 3680,
-      "y_nm": -3635,
-      "mirrored": false
-    },
-    {
-      "name": "6",
-      "cell": "nmos_w3000_nf5",
-      "x_nm": 6440,
-      "y_nm": -3635,
-      "mirrored": false
-    },
-    {
-      "name": "7",
-      "cell": "nmos_w3000_nf5",
-      "x_nm": 11960,
-      "y_nm": -3635,
-      "mirrored": false
-    },
-    {
       "name": "VDD_TAP",
-      "cell": "ring_n_24840_6190",
+      "cell": "ring_n_22080_5090",
       "x_nm": 460,
-      "y_nm": 14970,
-      "mirrored": true
+      "y_nm": -6030,
+      "mirrored": false
     },
     {
       "name": "1",
       "cell": "pmos_w3000_nf5",
-      "x_nm": 1380,
-      "y_nm": 11875,
-      "mirrored": true
+      "x_nm": 920,
+      "y_nm": -3490,
+      "mirrored": false
     },
     {
       "name": "2",
       "cell": "pmos_w3000_nf5",
-      "x_nm": 6900,
-      "y_nm": 11875,
-      "mirrored": true
+      "x_nm": 6440,
+      "y_nm": -3490,
+      "mirrored": false
     },
     {
       "name": "5",
       "cell": "pmos_w1400_nf1",
-      "x_nm": 12420,
-      "y_nm": 11875,
-      "mirrored": true
+      "x_nm": 11960,
+      "y_nm": -3490,
+      "mirrored": false
     },
     {
       "name": "8",
       "cell": "pmos_w3000_nf3",
-      "x_nm": 15180,
-      "y_nm": 11875,
-      "mirrored": true
+      "x_nm": 14720,
+      "y_nm": -3490,
+      "mirrored": false
     },
     {
       "name": "9",
       "cell": "pmos_w3000_nf3",
-      "x_nm": 19780,
-      "y_nm": 11875,
+      "x_nm": 18400,
+      "y_nm": -3490,
+      "mirrored": false
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_17480_5090",
+      "x_nm": 2760,
+      "y_nm": 8470,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "nmos_w1400_nf1",
+      "x_nm": 3220,
+      "y_nm": 5930,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "nmos_w1400_nf1",
+      "x_nm": 5980,
+      "y_nm": 5930,
+      "mirrored": true
+    },
+    {
+      "name": "6",
+      "cell": "nmos_w3000_nf5",
+      "x_nm": 8740,
+      "y_nm": 5930,
+      "mirrored": true
+    },
+    {
+      "name": "7",
+      "cell": "nmos_w3000_nf5",
+      "x_nm": 14260,
+      "y_nm": 5930,
       "mirrored": true
     }
   ],
@@ -164,13 +169,13 @@
     "matched": true,
     "unknown_resistors": 0,
     "pins": [
-      "OUT",
-      "BIAS",
-      "BN",
       "VDD",
+      "OUT",
       "IP",
       "IM",
       "BP",
+      "BN",
+      "BIAS",
       "VSS"
     ],
     "fingers": [

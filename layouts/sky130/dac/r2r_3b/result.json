@@ -20,197 +20,202 @@
   "source_sha256": "5138c2eb41d6bbb45ed01a2ed76ff60b84ff00ef7a27999e61936f0b71866f30",
   "left_out": {},
   "gds": "r2r_3b.gds",
-  "gds_sha256": "1e080fa8f754494e0ba7ad7bd73e0d2f210785fa1e68c89bf80052e78227cc9e",
+  "gds_sha256": "dcf38aa038ac39bd7ed4a82f46ecf76c0e376b5b929b887b9ba099cbdfe60e05",
   "bounds_um": [
     [
-      -1.84,
-      -37.58
+      0.94,
+      -27.81
     ],
     [
-      48.83,
-      21.79
+      49.665,
+      14.865
     ]
   ],
+  "width_nm": 48725,
+  "height_nm": 42675,
+  "area_um2": 2079.339375,
+  "routing_tracks": 11,
+  "channel_nm": 6080,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
     "B2": [
-      -1380,
-      3680
-    ],
-    "B1": [
-      -1380,
-      3200
-    ],
-    "B0": [
-      -1380,
-      2720
+      1105,
+      1600
     ],
     "OUT": [
-      -1380,
-      5600
+      1105,
+      320
+    ],
+    "B1": [
+      1105,
+      2080
+    ],
+    "B0": [
+      1105,
+      2560
     ],
     "VDD": [
-      -1380,
-      6240
+      1105,
+      3200
+    ],
+    "VSS": [
+      49500,
+      960
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_10120_5490",
+      "name": "COUT",
+      "cell": "mimcap_3x2_15375x11805",
       "x_nm": 0,
-      "y_nm": -6030,
-      "mirrored": false
+      "y_nm": -27410,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 15375,
+      "length": 11805,
+      "units": 6,
+      "nominal": 2.24e-12,
+      "drawn": 2.2399929000000005e-12
+    },
+    {
+      "name": "RA",
+      "cell": "res_rhi_350_2x3515",
+      "x_nm": 1380,
+      "y_nm": 12455,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 3515,
+      "nominal": 9000.0,
+      "drawn": 9000.222300000001
+    },
+    {
+      "name": "RB",
+      "cell": "res_rhi_350_2x3515",
+      "x_nm": 4140,
+      "y_nm": 12455,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 3515,
+      "nominal": 9000.0,
+      "drawn": 9000.222300000001
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_9200_4390",
+      "x_nm": 8280,
+      "y_nm": 11010,
+      "mirrored": true
     },
     {
       "name": "XMSB_1",
       "cell": "nmos_w2300_nf1",
-      "x_nm": 920,
-      "y_nm": -3285,
-      "mirrored": false
+      "x_nm": 8740,
+      "y_nm": 8815,
+      "mirrored": true
     },
     {
       "name": "XMID_1",
       "cell": "nmos_w2300_nf1",
-      "x_nm": 3680,
-      "y_nm": -3285,
-      "mirrored": false
+      "x_nm": 11500,
+      "y_nm": 8815,
+      "mirrored": true
     },
     {
       "name": "XLSB_1",
       "cell": "nmos_w2300_nf1",
-      "x_nm": 6440,
-      "y_nm": -3285,
-      "mirrored": false
-    },
-    {
-      "name": "COUT",
-      "cell": "mimcap_2x2_16700x16390",
-      "x_nm": 11960,
-      "y_nm": -37180,
-      "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 16700,
-      "length": 16390,
-      "units": 4,
-      "nominal": 2.24e-12,
-      "drawn": 2.2400008000000002e-12
+      "x_nm": 14260,
+      "y_nm": 8815,
+      "mirrored": true
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_12880_5490",
-      "x_nm": 460,
-      "y_nm": 13790,
+      "cell": "ring_n_9200_4390",
+      "x_nm": 20240,
+      "y_nm": 11410,
       "mirrored": true
     },
     {
       "name": "XMSB_2",
       "cell": "pmos_w2300_nf2",
-      "x_nm": 1380,
-      "y_nm": 11045,
+      "x_nm": 20700,
+      "y_nm": 9215,
       "mirrored": true
     },
     {
       "name": "XMID_2",
       "cell": "pmos_w2300_nf2",
-      "x_nm": 5060,
-      "y_nm": 11045,
+      "x_nm": 23460,
+      "y_nm": 9215,
       "mirrored": true
     },
     {
       "name": "XLSB_2",
       "cell": "pmos_w2300_nf2",
-      "x_nm": 8740,
-      "y_nm": 11045,
+      "x_nm": 26220,
+      "y_nm": 9215,
       "mirrored": true
     },
     {
       "name": "R2",
-      "cell": "res_rhi_350_2x7560",
-      "x_nm": 15180,
-      "y_nm": 19380,
+      "cell": "res_rhi_350_4x3515",
+      "x_nm": 30820,
+      "y_nm": 12455,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 7560,
-      "nominal": 18000.0,
-      "drawn": 17999.6192
-    },
-    {
-      "name": "RA",
-      "cell": "res_rhi_350_2x3515",
-      "x_nm": 18860,
-      "y_nm": 15335,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 2,
+      "strips": 4,
       "length": 3515,
-      "nominal": 9000.0,
-      "drawn": 9000.222300000001
+      "nominal": 18000.0,
+      "drawn": 18000.444600000003
     },
     {
       "name": "R1",
-      "cell": "res_rhi_350_2x7560",
-      "x_nm": 22540,
-      "y_nm": 19380,
+      "cell": "res_rhi_350_4x3515",
+      "x_nm": 35420,
+      "y_nm": 12455,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 7560,
-      "nominal": 18000.0,
-      "drawn": 17999.6192
-    },
-    {
-      "name": "RB",
-      "cell": "res_rhi_350_2x3515",
-      "x_nm": 26220,
-      "y_nm": 15335,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 2,
+      "strips": 4,
       "length": 3515,
-      "nominal": 9000.0,
-      "drawn": 9000.222300000001
+      "nominal": 18000.0,
+      "drawn": 18000.444600000003
     },
     {
       "name": "R0",
-      "cell": "res_rhi_350_2x7560",
-      "x_nm": 29900,
-      "y_nm": 19380,
+      "cell": "res_rhi_350_4x3515",
+      "x_nm": 40020,
+      "y_nm": 12455,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 7560,
+      "strips": 4,
+      "length": 3515,
       "nominal": 18000.0,
-      "drawn": 17999.6192
+      "drawn": 18000.444600000003
     },
     {
       "name": "RT",
-      "cell": "res_rhi_350_2x7560",
-      "x_nm": 33580,
-      "y_nm": 19380,
+      "cell": "res_rhi_350_4x3515",
+      "x_nm": 44620,
+      "y_nm": 12455,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 7560,
+      "strips": 4,
+      "length": 3515,
       "nominal": 18000.0,
-      "drawn": 17999.6192
+      "drawn": 18000.444600000003
     }
   ],
   "drc": {
@@ -227,10 +232,10 @@
     "unknown_resistors": 0,
     "pins": [
       "OUT",
+      "VDD",
       "B2",
       "B1",
       "B0",
-      "VDD",
       "VSS"
     ],
     "fingers": [

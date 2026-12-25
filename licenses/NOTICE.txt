@@ -9,6 +9,9 @@ Planar MOS, cut arrays and guard rings
   and guardring.py. The SKY130 and GF180 mapping data are under src/glayout/pdk/.
   Anakim-Layout adapted this geometry to integer nanometres and gdstk in
   src/anakim_layout/devices/mos.py and src/anakim_layout/tech.py.
+  The compact placer uses shorter gate leads, tighter implant and tap
+  clearances, and cached guard rings. It can widen the channel-facing
+  tap bar into a supply rail. Gate lengths and finger widths are unchanged.
   Copyright (c) 2024 OpenFASOC Team. See gLayout-MIT.txt.
 
 KLayout DRC decks under src/anakim_layout/verification/decks/

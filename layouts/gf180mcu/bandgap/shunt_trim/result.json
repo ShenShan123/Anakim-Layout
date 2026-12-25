@@ -25,127 +25,132 @@
     "Esum": "behavioral source"
   },
   "gds": "shunt_trim.gds",
-  "gds_sha256": "a605899ebf3f2bbdb397e922dde866e11b4e81d683da4487c1b10796c236b906",
+  "gds_sha256": "323335d35e9f9f6bf4952b4d090499ed6cc3dcb22561ae148e1a5e86f58c4e0a",
   "bounds_um": [
     [
-      -2.72,
-      -38.93
+      0.24,
+      -62.169999999999995
     ],
     [
-      91.99000000000001,
-      52.309999999999995
+      62.07,
+      10.629999999999999
     ]
   ],
+  "width_nm": 61830,
+  "height_nm": 72800,
+  "area_um2": 4501.224,
+  "routing_tracks": 4,
+  "channel_nm": 3500,
   "ports_nm": {
-    "OUT": [
-      -2040,
-      4200
-    ],
-    "VSS": [
-      -2040,
-      1200
-    ],
     "VDD": [
-      -2040,
-      5800
-    ],
-    "E1": [
-      -2040,
-      2100
+      430,
+      1400
     ],
     "E8": [
-      -2040,
-      2800
+      430,
+      2300
     ],
     "SUM": [
-      -2040,
-      4900
+      61880,
+      2300
+    ],
+    "OUT": [
+      61880,
+      3000
+    ],
+    "E1": [
+      61880,
+      500
+    ],
+    "VSS": [
+      61880,
+      1400
     ]
   },
   "instances": [
     {
-      "name": "COUT",
-      "cell": "mimcap_2x1_21980x22380",
-      "x_nm": 0,
-      "y_nm": -26280,
-      "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 21980,
-      "length": 22380,
-      "units": 2,
-      "nominal": 2e-12,
-      "drawn": 2.000095304e-12
-    },
-    {
       "name": "RBIAS",
-      "cell": "res_rhi_800_24x34430",
-      "x_nm": 51680,
-      "y_nm": -37630,
+      "cell": "res_rhi_800_14x59270",
+      "x_nm": 0,
+      "y_nm": -60870,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 24,
-      "length": 34430,
+      "strips": 14,
+      "length": 59270,
       "nominal": 390000.0,
-      "drawn": 389975.9679572764
+      "drawn": 389990.6542056075
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_1x2_17960x27375",
+      "x_nm": 17680,
+      "y_nm": -58950,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 17960,
+      "length": 27375,
+      "units": 2,
+      "nominal": 2e-12,
+      "drawn": 2.000000222e-12
+    },
+    {
+      "name": "RTRIM",
+      "cell": "res_rhi_800_18x59100",
+      "x_nm": 39440,
+      "y_nm": -60700,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 18,
+      "length": 59100,
+      "nominal": 500000.0,
+      "drawn": 499986.6488651536
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_14960_6090",
-      "x_nm": 680,
-      "y_nm": 14110,
+      "cell": "ring_n_13600_5090",
+      "x_nm": 1360,
+      "y_nm": 9610,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w1600_nf1",
       "x_nm": 2040,
-      "y_nm": 11065,
+      "y_nm": 7065,
       "mirrored": true
     },
     {
       "name": "2",
       "cell": "pmos_w1000_nf1",
       "x_nm": 6120,
-      "y_nm": 11065,
+      "y_nm": 7065,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w1000_nf1",
       "x_nm": 10200,
-      "y_nm": 11065,
+      "y_nm": 7065,
       "mirrored": true
     },
     {
-      "name": "RTRIM",
-      "cell": "res_rhi_800_26x40810",
-      "x_nm": 18360,
-      "y_nm": 51010,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 26,
-      "length": 40810,
-      "nominal": 500000.0,
-      "drawn": 499987.9839786382
-    },
-    {
       "name": "ROUT",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 63240,
-      "y_nm": 20555,
+      "cell": "res_rhi_800_6x3225",
+      "x_nm": 17000,
+      "y_nm": 8325,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 2,
-      "length": 10355,
+      "strips": 6,
+      "length": 3225,
       "nominal": 10000.0,
-      "drawn": 9997.997329773032
+      "drawn": 10003.337783711617
     }
   ],
   "drc": {
@@ -163,9 +168,9 @@
     "pins": [
       "VSS",
       "OUT",
-      "SUM",
       "VDD",
       "E1",
+      "SUM",
       "E8"
     ],
     "fingers": [

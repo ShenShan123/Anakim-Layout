@@ -33,66 +33,71 @@
     "Cfilter": "off-chip output filter"
   },
   "gds": "current_feedback.gds",
-  "gds_sha256": "2739a689e177150f91438e0874d6abb5d96adc54dbcadc66104ba78e11bb0969",
+  "gds_sha256": "7967f6038810a11670ff2fe4bb20d46b057de282b00e121b734b7c2e9589f5df",
   "bounds_um": [
     [
-      -1.84,
-      -4.87
+      -0.48,
+      -6.970000000000001
     ],
     [
-      31.76,
-      12.87
+      30.900000000000002,
+      5.49
     ]
   ],
+  "width_nm": 31380,
+  "height_nm": 12460,
+  "area_um2": 390.9948,
+  "routing_tracks": 5,
+  "channel_nm": 1720,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
-    "GN": [
-      -1380,
-      1760
-    ],
-    "SW": [
-      -1380,
-      2880
+    "GP": [
+      -315,
+      20
     ],
     "VDD": [
-      -1380,
-      3680
+      -315,
+      -620
     ],
-    "GP": [
-      -1380,
-      2240
+    "GN": [
+      30735,
+      1300
+    ],
+    "VSS": [
+      30735,
+      1940
+    ],
+    "SW": [
+      30735,
+      660
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_30360_3790",
-      "x_nm": 0,
-      "y_nm": -4330,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w600_nf32",
-      "x_nm": 920,
-      "y_nm": -2435,
-      "mirrored": false
-    },
-    {
       "name": "VDD_TAP",
-      "cell": "ring_n_30360_6190",
+      "cell": "ring_n_29440_5090",
       "x_nm": 460,
-      "y_nm": 11930,
-      "mirrored": true
+      "y_nm": -6030,
+      "mirrored": false
     },
     {
       "name": "1",
       "cell": "pmos_w3000_nf32",
+      "x_nm": 920,
+      "y_nm": -3490,
+      "mirrored": false
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_29440_2690",
+      "x_nm": 920,
+      "y_nm": 4950,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w600_nf32",
       "x_nm": 1380,
-      "y_nm": 8835,
+      "y_nm": 3610,
       "mirrored": true
     }
   ],
@@ -109,10 +114,10 @@
     "matched": true,
     "unknown_resistors": 0,
     "pins": [
-      "SW",
-      "GN",
       "VDD",
+      "SW",
       "GP",
+      "GN",
       "VSS"
     ],
     "fingers": [

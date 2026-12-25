@@ -5,83 +5,83 @@
 * pin T2
 * pin T3
 * pin T4
+* pin T7
+* pin R1
+* pin R2
+* pin R3
+* pin R4
 * pin T5
 * pin T6
-* pin T7
-* pin R4
-* pin R5
-* pin R6
-* pin R7
-* pin XC1_RAW
 * pin XC2_RAW
 * pin XC3_RAW
 * pin XC4_RAW
+* pin XC1_RAW
 * pin XC5_RAW
 * pin XC6_RAW
 * pin XC7_RAW
-* pin R3
-* pin R2
-* pin R1
+* pin R5
 * pin VDD
+* pin R6
+* pin R7
 * pin VSS
-.SUBCKT FLASH_3B T1 T2 T3 T4 T5 T6 T7 R4 R5 R6 R7 XC1_RAW XC2_RAW XC3_RAW
-+ XC4_RAW XC5_RAW XC6_RAW XC7_RAW R3 R2 R1 VDD VSS
-* device instance $1 r0 *1 3.4,-3.01 NMOS
+.SUBCKT FLASH_3B T1 T2 T3 T4 T7 R1 R2 R3 R4 T5 T6 XC2_RAW XC3_RAW XC4_RAW
++ XC1_RAW XC5_RAW XC6_RAW XC7_RAW R5 VDD R6 R7 VSS
+* device instance $1 r0 *1 38.08,14.71 NMOS
 M$1 T1 XC1_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $2 r0 *1 7.48,-3.01 NMOS
+* device instance $2 r0 *1 42.16,14.71 NMOS
 M$2 T2 XC2_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $3 r0 *1 11.56,-3.01 NMOS
+* device instance $3 r0 *1 46.24,14.71 NMOS
 M$3 T3 XC3_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $4 r0 *1 15.64,-3.01 NMOS
+* device instance $4 r0 *1 50.32,14.71 NMOS
 M$4 T4 XC4_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $5 r0 *1 19.72,-3.01 NMOS
+* device instance $5 r0 *1 54.4,14.71 NMOS
 M$5 T5 XC5_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $6 r0 *1 23.8,-3.01 NMOS
+* device instance $6 r0 *1 58.48,14.71 NMOS
 M$6 T6 XC6_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $7 r0 *1 27.88,-3.01 NMOS
+* device instance $7 r0 *1 62.56,14.71 NMOS
 M$7 T7 XC7_RAW VSS VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $8 r0 *1 3.55,21.71 PMOS
+* device instance $8 r0 *1 4.91,15.21 PMOS
 M$8 T1 XC1_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $10 r0 *1 7.63,21.71 PMOS
+* device instance $10 r0 *1 8.99,15.21 PMOS
 M$10 T2 XC2_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $12 r0 *1 11.71,21.71 PMOS
+* device instance $12 r0 *1 13.07,15.21 PMOS
 M$12 T3 XC3_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $14 r0 *1 15.79,21.71 PMOS
+* device instance $14 r0 *1 17.15,15.21 PMOS
 M$14 T4 XC4_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $16 r0 *1 19.87,21.71 PMOS
+* device instance $16 r0 *1 21.23,15.21 PMOS
 M$16 T5 XC5_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $18 r0 *1 23.95,21.71 PMOS
+* device instance $18 r0 *1 25.31,15.21 PMOS
 M$18 T6 XC6_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $20 r0 *1 28.03,21.71 PMOS
+* device instance $20 r0 *1 29.39,15.21 PMOS
 M$20 T7 XC7_RAW VDD VDD PMOS L=0.5U W=2.6U AS=1.144P AD=1.144P PS=5.66U PD=5.66U
-* device instance $22 r0 *1 89.615,-3.628 RHI
-R$22 R5 R4 1119.49265688 RHI
-* device instance $24 r0 *1 93.695,-3.628 RHI
-R$24 R7 R6 1119.49265688 RHI
-* device instance $26 r0 *1 76.695,21.827 RHI
-R$26 VSS R1 1119.49265688 RHI
-* device instance $28 r0 *1 80.775,21.827 RHI
-R$28 R1 R2 1119.49265688 RHI
-* device instance $30 r0 *1 84.855,21.827 RHI
-R$30 R2 R3 1119.49265688 RHI
-* device instance $32 r0 *1 88.935,21.827 RHI
-R$32 R3 R4 1119.49265688 RHI
-* device instance $34 r0 *1 93.015,21.827 RHI
-R$34 R5 R6 1119.49265688 RHI
-* device instance $36 r0 *1 97.095,21.827 RHI
+* device instance $22 r0 *1 68.08,-2.028 RHI
+R$22 R1 VSS 1119.49265688 RHI
+* device instance $24 r0 *1 72.16,-2.028 RHI
+R$24 R2 R1 1119.49265688 RHI
+* device instance $26 r0 *1 76.24,-2.028 RHI
+R$26 R3 R2 1119.49265688 RHI
+* device instance $28 r0 *1 80.32,-2.028 RHI
+R$28 R4 R3 1119.49265688 RHI
+* device instance $30 r0 *1 67.4,14.327 RHI
+R$30 R4 R5 1119.49265688 RHI
+* device instance $32 r0 *1 71.48,14.327 RHI
+R$32 R5 R6 1119.49265688 RHI
+* device instance $34 r0 *1 75.56,14.327 RHI
+R$34 R6 R7 1119.49265688 RHI
+* device instance $36 r0 *1 79.64,14.327 RHI
 R$36 R7 VDD 1119.49265688 RHI
-* device instance $38 r0 *1 40.8,-7.405 CMIM
+* device instance $38 r0 *1 4.76,-6.805 CMIM
 C$38 T1 VSS 9.9998516e-14 CMIM
-* device instance $39 r0 *1 54.4,-7.405 CMIM
-C$39 T3 VSS 9.9998516e-14 CMIM
-* device instance $40 r0 *1 68,-7.405 CMIM
-C$40 T5 VSS 9.9998516e-14 CMIM
-* device instance $41 r0 *1 81.6,-7.405 CMIM
-C$41 T7 VSS 9.9998516e-14 CMIM
-* device instance $42 r0 *1 41.48,25.605 CMIM
-C$42 T2 VSS 9.9998516e-14 CMIM
-* device instance $43 r0 *1 55.08,25.605 CMIM
-C$43 T4 VSS 9.9998516e-14 CMIM
-* device instance $44 r0 *1 68.68,25.605 CMIM
-C$44 T6 VSS 9.9998516e-14 CMIM
+* device instance $39 r0 *1 14.28,-6.805 CMIM
+C$39 T2 VSS 9.9998516e-14 CMIM
+* device instance $40 r0 *1 23.8,-6.805 CMIM
+C$40 T3 VSS 9.9998516e-14 CMIM
+* device instance $41 r0 *1 33.32,-6.805 CMIM
+C$41 T4 VSS 9.9998516e-14 CMIM
+* device instance $42 r0 *1 42.84,-6.805 CMIM
+C$42 T5 VSS 9.9998516e-14 CMIM
+* device instance $43 r0 *1 52.36,-6.805 CMIM
+C$43 T6 VSS 9.9998516e-14 CMIM
+* device instance $44 r0 *1 61.88,-6.805 CMIM
+C$44 T7 VSS 9.9998516e-14 CMIM
 .ENDS FLASH_3B

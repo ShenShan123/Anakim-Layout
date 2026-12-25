@@ -2,30 +2,30 @@
 
 * cell SPLIT_SOURCE
 * pin OUT
+* pin VDD
 * pin IM
 * pin IP
 * pin BIAS
-* pin VDD
 * pin VSS
-.SUBCKT SPLIT_SOURCE OUT IM IP BIAS VDD VSS
-* device instance $1 r0 *1 7.82,-3.025 NMOS
-M$1 \$8 BIAS VSS VSS NMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
-* device instance $2 r0 *1 10.58,-3.025 NMOS
+.SUBCKT SPLIT_SOURCE OUT VDD IM IP BIAS VSS
+* device instance $1 r0 *1 8.28,5.2 NMOS
+M$1 \$5 BIAS VSS VSS NMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $2 r0 *1 11.04,5.205 NMOS
 M$2 OUT BIAS VSS VSS NMOS L=0.5U W=0.9U AS=0.351P AD=0.351P PS=2.58U PD=2.58U
-* device instance $3 r0 *1 2.3,-3.025 NMOS
-M$3 \$5 IM \$4 VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
-* device instance $4 r0 *1 5.06,-3.025 NMOS
+* device instance $3 r0 *1 2.76,5.205 NMOS
+M$3 \$8 IM \$4 VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
+* device instance $4 r0 *1 5.52,5.205 NMOS
 M$4 \$7 IP \$6 VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
-* device instance $5 r0 *1 2.76,10.785 PMOS
-M$5 \$5 \$5 VDD VDD PMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
-* device instance $6 r0 *1 5.52,10.785 PMOS
-M$6 \$7 \$5 VDD VDD PMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
-* device instance $7 r0 *1 8.28,10.785 PMOS
+* device instance $5 r0 *1 17.48,5.605 PMOS
+M$5 \$8 \$8 VDD VDD PMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $6 r0 *1 20.24,5.605 PMOS
+M$6 \$7 \$8 VDD VDD PMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $7 r0 *1 23,5.605 PMOS
 M$7 OUT \$7 VDD VDD PMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
-* device instance $8 r0 *1 16.25,-5.08 RHI
-R$8 \$8 \$4 1998.3728 RHI
-* device instance $11 r0 *1 22.39,-5.08 RHI
-R$11 \$6 \$8 1998.3728 RHI
-* device instance $12 r0 *1 18.862,15.587 CMIM
-C$12 \$7 OUT 1.7999995e-13 CMIM
+* device instance $8 r0 *1 1.235,-3.48 RHI
+R$8 \$5 \$4 1998.3728 RHI
+* device instance $11 r0 *1 6.125,-3.48 RHI
+R$11 \$6 \$5 1998.3728 RHI
+* device instance $12 r0 *1 16.56,-5.55 CMIM
+C$12 \$7 OUT 1.799998e-13 CMIM
 .ENDS SPLIT_SOURCE

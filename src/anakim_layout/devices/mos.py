@@ -117,6 +117,7 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int) -> Cell:
     return cell
 
 
+@lru_cache(maxsize=256)
 def guard_ring(tech: Tech, width: int, height: int, well: bool) -> Cell:
     """Shared tap around an opening with lower left at (0, 0). Connect all four corners."""
     r, layers = tech.mos, tech.layers

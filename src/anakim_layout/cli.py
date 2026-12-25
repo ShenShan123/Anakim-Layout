@@ -15,9 +15,11 @@ from anakim_layout.tech import TECHS
 
 def inventory():
     """Require agreement between the actual DUT tree and the graph releases."""
-    tree = {p.parent.name: p.parent.parent.name for p in (ANAKIM / "circuits").glob("*/*/dut.sp")}
-    if not tree or tree != circuit.topologies():
-        raise ValueError("circuit inventory differs from phase1 and phase5 graphs.json")
+    duts = {(p.parent.name, p.parent.parent.name) for p in (ANAKIM / "circuits").glob("*/*/dut.sp")}
+    tree = circuit.topologies()
+    if not duts or duts != tree.items():
+        raise ValueError(f"circuit inventory differs from release graphs: "
+                         f"only in circuits {sorted(duts - tree.items())}, only in graphs {sorted(tree.items() - duts)}")
     representatives = json.loads((CONFIG / "representatives.json").read_text())
     if set(representatives) != set(tree.values()) or any(tree.get(t) != c for c, t in representatives.items()):
         raise ValueError("representatives.json must cover every circuit class")
@@ -73,7 +75,7 @@ def main():
             row["representative"] = row["topology"] == representatives[row["category"]]
             rows.append(row)
             print(f"{len(rows):3}/{len(tasks)} {row['pdk']} {row['category']}/{row['topology']} "
-                  f"DRC={row['drc_clean']} LVS={row['lvs_clean']}", flush=True)
+                  f"{row['area_um2']:.2f} um² DRC={row['drc_clean']} LVS={row['lvs_clean']}", flush=True)
     rows.sort(key=lambda r: (r["pdk"], r["category"], r["topology"]))
     with index.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
@@ -81,8 +83,12 @@ def main():
         writer.writerows(rows)
     passed = [r for r in rows if r["passed"]]
     coverage = {p: sorted({r["category"] for r in passed if r["pdk"] == p}) for p in sorted(pdks)}
-    ok = len(passed) == len(names) * len(pdks) and all(c == categories for c in coverage.values())
+    expected = {(p, t, tree[t]) for p in pdks for t in names}
+    actual = {(r["pdk"], r["topology"], r["category"]) for r in passed}
+    ok = len(rows) == len(expected) and actual == expected
+    areas = {p: round(sum(r["area_um2"] for r in rows if r["pdk"] == p), 6) for p in sorted(pdks)}
     summary.write_text(json.dumps(dict(klayout=version, layouts=len(rows), passed=len(passed), clean=ok,
+                                       topologies=len(names), total_area_um2=areas,
                                        classes_passed=coverage, decks=decks, negative_controls=evidence), indent=2) + "\n")
     print(f"{len(passed)}/{len(rows)} passed. See {index}")
     return 0 if ok else 1

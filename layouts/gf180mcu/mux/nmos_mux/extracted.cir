@@ -2,26 +2,26 @@
 
 * cell NMOS_MUX
 * pin OUT
-* pin B
 * pin A
+* pin B
 * pin SEL
 * pin VDD
 * pin VSS
-.SUBCKT NMOS_MUX OUT B A SEL VDD VSS
-* device instance $1 r0 *1 3.4,-3.36 NMOS
-M$1 \$17 SEL VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $2 r0 *1 6.95,-3.36 NMOS
-M$2 \$18 \$17 OUT VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $4 r0 *1 11.03,-3.36 NMOS
-M$4 \$19 SEL OUT VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $6 r0 *1 3.55,12.26 PMOS
-M$6 \$17 SEL VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $37 r0 *1 66.765,-25.855 RHI
-R$37 OUT VSS 639993.324433 RHI
-* device instance $39 r0 *1 72.625,-3.913 RHI
-R$39 A \$18 798.902517753 RHI
-* device instance $41 r0 *1 77.385,12.312 RHI
-R$41 \$19 B 798.902517753 RHI
-* device instance $42 r0 *1 27.072,26.46 CMIM
-C$42 OUT VSS 3.200003346e-12 CMIM
+.SUBCKT NMOS_MUX OUT A B SEL VDD VSS
+* device instance $1 r0 *1 24.48,8.76 NMOS
+M$1 \$22 SEL VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $2 r0 *1 28.03,8.76 NMOS
+M$2 \$19 \$22 OUT VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $4 r0 *1 32.11,8.76 NMOS
+M$4 \$20 SEL OUT VSS NMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $6 r0 *1 15.79,9.26 PMOS
+M$6 \$22 SEL VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $20 r0 *1 34.48,-50.343 RHI
+R$20 VSS OUT 639995.327103 RHI
+* device instance $22 r0 *1 2.4,8.312 RHI
+R$22 A \$19 798.902517753 RHI
+* device instance $25 r0 *1 9.84,8.312 RHI
+R$25 \$20 B 798.902517753 RHI
+* device instance $26 r0 *1 9.522,-91.155 CMIM
+C$26 OUT VSS 3.200000562e-12 CMIM
 .ENDS NMOS_MUX

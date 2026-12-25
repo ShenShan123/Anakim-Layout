@@ -2,37 +2,37 @@
 
 * cell EQUALIZED_LATCH
 * pin OP
+* pin VDD
 * pin OM
 * pin RST
-* pin VDD
 * pin IP
 * pin IM
 * pin VSS
-.SUBCKT EQUALIZED_LATCH OP OM RST VDD IP IM VSS
-* device instance $1 r0 *1 3.4,-2.86 NMOS
+.SUBCKT EQUALIZED_LATCH OP VDD OM RST IP IM VSS
+* device instance $1 r0 *1 34,6.46 NMOS
 M$1 OP OM VSS VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
-* device instance $2 r0 *1 7.48,-2.86 NMOS
+* device instance $2 r0 *1 38.08,6.46 NMOS
 M$2 OM OP VSS VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
-* device instance $3 r0 *1 11.03,-2.86 NMOS
+* device instance $3 r0 *1 41.63,6.46 NMOS
 M$3 OP RST VSS VSS NMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
-* device instance $5 r0 *1 15.11,-2.86 NMOS
+* device instance $5 r0 *1 45.71,6.46 NMOS
 M$5 OM RST VSS VSS NMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
-* device instance $7 r0 *1 19.72,-2.86 NMOS
+* device instance $7 r0 *1 50.32,6.46 NMOS
 M$7 OP RST OM VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
-* device instance $8 r0 *1 3.85,11.76 PMOS
-M$8 \$47 RST \$48 VDD PMOS L=0.5U W=4U AS=1.44P AD=1.44P PS=7.88U PD=7.88U
-* device instance $12 r0 *1 10.35,11.76 PMOS
-M$12 OM IP \$47 VDD PMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
-* device instance $14 r0 *1 14.43,11.76 PMOS
-M$14 OP IM \$47 VDD PMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
-* device instance $56 r0 *1 93.375,-35.638 RHI
-R$56 VSS OM 1279976.63551 RHI
-* device instance $99 r0 *1 90.265,44.037 RHI
-R$99 VSS OP 1279976.63551 RHI
-* device instance $100 r0 *1 107.195,19.347 RLO
-R$100 VDD \$48 249.976649746 RLO
-* device instance $102 r0 *1 103.36,-7.85 CMIM
-C$102 OM VSS 1.28000732e-13 CMIM
-* device instance $103 r0 *1 98.6,16.25 CMIM
-C$103 OP VSS 1.28000732e-13 CMIM
+* device instance $8 r0 *1 14.73,6.96 PMOS
+M$8 \$44 RST \$72 VDD PMOS L=0.5U W=4U AS=1.44P AD=1.44P PS=7.88U PD=7.88U
+* device instance $12 r0 *1 21.23,6.96 PMOS
+M$12 OM IP \$44 VDD PMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
+* device instance $14 r0 *1 25.31,6.96 PMOS
+M$14 OP IM \$44 VDD PMOS L=0.5U W=2U AS=0.88P AD=0.88P PS=4.76U PD=4.76U
+* device instance $48 r0 *1 39.68,-41.71 RHI
+R$48 VSS OP 1279970.6275 RHI
+* device instance $82 r0 *1 81.84,-41.71 RHI
+R$82 VSS OM 1279970.6275 RHI
+* device instance $89 r0 *1 8.94,7.925 RLO
+R$89 \$72 VDD 249.898477157 RLO
+* device instance $90 r0 *1 61.2,10.027 CMIM
+C$90 OP VSS 1.27998929e-13 CMIM
+* device instance $91 r0 *1 76.16,10.027 CMIM
+C$91 OM VSS 1.27998929e-13 CMIM
 .ENDS EQUALIZED_LATCH

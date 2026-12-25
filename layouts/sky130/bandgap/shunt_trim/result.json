@@ -25,119 +25,82 @@
     "Esum": "behavioral source"
   },
   "gds": "shunt_trim.gds",
-  "gds_sha256": "7f44e3126bd7271442525e7c61035c7f7c8e96f1f5b2a4008015fdfae2ac50b2",
+  "gds_sha256": "1c6a15a0773dbc4cce5f435af5796b099e1d5a7a99d5f9559a5bcae10754927d",
   "bounds_um": [
     [
-      -1.84,
-      -36.05
+      0.785,
+      -60.925
     ],
     [
-      42.945,
-      34.254999999999995
+      28.225,
+      11.635
     ]
   ],
+  "width_nm": 27440,
+  "height_nm": 72560,
+  "area_um2": 1991.0464,
+  "routing_tracks": 4,
+  "channel_nm": 2400,
   "ports_nm": {
-    "OUT": [
-      -1380,
-      3200
+    "SUM": [
+      950,
+      2080
     ],
-    "VSS": [
-      -1380,
-      1120
+    "OUT": [
+      950,
+      320
     ],
     "VDD": [
-      -1380,
-      4320
-    ],
-    "E1": [
-      -1380,
-      1760
+      950,
+      1440
     ],
     "E8": [
-      -1380,
-      2240
+      950,
+      800
     ],
-    "SUM": [
-      -1380,
-      3680
+    "E1": [
+      28060,
+      320
+    ],
+    "VSS": [
+      28060,
+      1440
     ]
   },
   "instances": [
     {
       "name": "COUT",
-      "cell": "mimcap_2x2_15620x15625",
+      "cell": "mimcap_1x3_17870x18270",
       "x_nm": 0,
-      "y_nm": -35650,
+      "y_nm": -59510,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 15620,
-      "length": 15625,
-      "units": 4,
+      "width": 17870,
+      "length": 18270,
+      "units": 3,
       "nominal": 2e-12,
-      "drawn": 1.9999924e-12
+      "drawn": 2.0001090000000003e-12
     },
     {
-      "name": "RBIAS",
-      "cell": "res_rhi_350_4x10705",
-      "x_nm": 36800,
-      "y_nm": -15165,
+      "name": "RTRIM",
+      "cell": "res_rhi_350_8x55655",
+      "x_nm": 20240,
+      "y_nm": -58515,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 4,
-      "length": 10705,
-      "nominal": 50000.0,
-      "drawn": 49993.3562
-    },
-    {
-      "name": "VDD_TAP",
-      "cell": "ring_n_10120_3790",
-      "x_nm": 460,
-      "y_nm": 10170,
-      "mirrored": true
-    },
-    {
-      "name": "1",
-      "cell": "pmos_w600_nf1",
-      "x_nm": 1380,
-      "y_nm": 8275,
-      "mirrored": true
-    },
-    {
-      "name": "2",
-      "cell": "pmos_w600_nf1",
-      "x_nm": 4140,
-      "y_nm": 8275,
-      "mirrored": true
-    },
-    {
-      "name": "3",
-      "cell": "pmos_w600_nf1",
-      "x_nm": 6900,
-      "y_nm": 8275,
-      "mirrored": true
-    },
-    {
-      "name": "RTRIM",
-      "cell": "res_rhi_350_20x21945",
-      "x_nm": 12420,
-      "y_nm": 31845,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 20,
-      "length": 21945,
+      "strips": 8,
+      "length": 55655,
       "nominal": 500000.0,
-      "drawn": 500036.5490000001
+      "drawn": 500009.3484
     },
     {
       "name": "ROUT",
       "cell": "res_rhi_350_2x3965",
-      "x_nm": 37260,
-      "y_nm": 13865,
+      "x_nm": 1380,
+      "y_nm": 9225,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
@@ -146,6 +109,48 @@
       "length": 3965,
       "nominal": 10000.0,
       "drawn": 10001.391300000001
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_9200_2690",
+      "x_nm": 5520,
+      "y_nm": 6030,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 5980,
+      "y_nm": 4690,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 8740,
+      "y_nm": 4690,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 11500,
+      "y_nm": 4690,
+      "mirrored": true
+    },
+    {
+      "name": "RBIAS",
+      "cell": "res_rhi_350_12x3215",
+      "x_nm": 16100,
+      "y_nm": 8475,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 12,
+      "length": 3215,
+      "nominal": 50000.0,
+      "drawn": 49996.65780000001
     }
   ],
   "drc": {

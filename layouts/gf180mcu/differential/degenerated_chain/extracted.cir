@@ -1,51 +1,51 @@
 * extracted
 
 * cell DEGENERATED_CHAIN
-* pin B
 * pin A
-* pin OM
+* pin B
 * pin OP
-* pin IP
-* pin IM
-* pin P
-* pin M
+* pin OM
 * pin VDD
+* pin IM
+* pin M
+* pin P
+* pin IP
 * pin VSS
-.SUBCKT DEGENERATED_CHAIN B A OM OP IP IM P M VDD VSS
-* device instance $1 r0 *1 3.4,-3.01 NMOS
-M$1 B IP \$12 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $2 r0 *1 7.48,-3.01 NMOS
-M$2 A IM \$13 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $3 r0 *1 11.56,-3.01 NMOS
-M$3 OM P \$14 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $4 r0 *1 15.64,-3.01 NMOS
+.SUBCKT DEGENERATED_CHAIN A B OP OM VDD IM M P IP VSS
+* device instance $1 r0 *1 4.08,9.81 NMOS
+M$1 B IP \$17 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $2 r0 *1 8.16,9.81 NMOS
+M$2 A IM \$18 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $3 r0 *1 12.24,9.81 NMOS
+M$3 OM P \$12 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $4 r0 *1 16.32,9.81 NMOS
 M$4 OP M \$15 VSS NMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
-* device instance $5 r0 *1 54.255,-8.378 RHI
+* device instance $5 r0 *1 34.08,-6.778 RHI
 R$5 A VDD 9997.99732977 RHI
-* device instance $8 r0 *1 64.065,-8.378 RHI
-R$8 VDD OM 9997.99732977 RHI
-* device instance $9 r0 *1 50.175,-4.365 RHI
-R$9 VSS \$20 2497.99732977 RHI
-* device instance $11 r0 *1 58.335,-4.365 RHI
-R$11 VSS \$21 2497.99732977 RHI
-* device instance $13 r0 *1 37.535,-3.583 RHI
-R$13 \$20 \$12 500.645577792 RHI
-* device instance $16 r0 *1 46.785,-3.583 RHI
-R$16 \$14 \$21 500.645577792 RHI
-* device instance $17 r0 *1 43.655,16.882 RHI
-R$17 \$13 \$20 500.645577792 RHI
-* device instance $19 r0 *1 50.455,16.882 RHI
-R$19 \$15 \$21 500.645577792 RHI
-* device instance $22 r0 *1 57.945,21.677 RHI
-R$22 B VDD 9997.99732977 RHI
-* device instance $24 r0 *1 62.025,21.677 RHI
-R$24 OP VDD 9997.99732977 RHI
-* device instance $25 r0 *1 28.56,-7.405 CMIM
-C$25 OP VSS 9.9998516e-14 CMIM
-* device instance $26 r0 *1 7.48,20.705 CMIM
-C$26 A VSS 9.9998516e-14 CMIM
-* device instance $27 r0 *1 21.08,20.705 CMIM
-C$27 B VSS 9.9998516e-14 CMIM
-* device instance $28 r0 *1 34.68,20.705 CMIM
-C$28 OM VSS 9.9998516e-14 CMIM
+* device instance $8 r0 *1 39.36,-6.778 RHI
+R$8 VDD B 9997.99732977 RHI
+* device instance $10 r0 *1 43.44,-6.778 RHI
+R$10 VDD OP 9997.99732977 RHI
+* device instance $12 r0 *1 47.52,-6.778 RHI
+R$12 VDD OM 9997.99732977 RHI
+* device instance $13 r0 *1 21.44,9.382 RHI
+R$13 \$17 \$19 500.645577792 RHI
+* device instance $16 r0 *1 28.88,9.382 RHI
+R$16 \$19 \$18 500.645577792 RHI
+* device instance $17 r0 *1 32.32,9.382 RHI
+R$17 \$12 \$20 500.645577792 RHI
+* device instance $19 r0 *1 37.76,9.382 RHI
+R$19 \$15 \$20 500.645577792 RHI
+* device instance $21 r0 *1 42.92,10.165 RHI
+R$21 \$19 VSS 2497.99732977 RHI
+* device instance $24 r0 *1 48.2,10.165 RHI
+R$24 VSS \$20 2497.99732977 RHI
+* device instance $25 r0 *1 4.08,-7.848 CMIM
+C$25 A VSS 9.99992745e-14 CMIM
+* device instance $26 r0 *1 12.24,-7.848 CMIM
+C$26 B VSS 9.99992745e-14 CMIM
+* device instance $27 r0 *1 20.4,-7.848 CMIM
+C$27 OP VSS 9.99992745e-14 CMIM
+* device instance $28 r0 *1 28.56,-7.848 CMIM
+C$28 OM VSS 9.99992745e-14 CMIM
 .ENDS DEGENERATED_CHAIN

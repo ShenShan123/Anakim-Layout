@@ -1,14 +1,14 @@
 * extracted
 
 * cell TWO_SECTION
-* pin SW
-* pin GN
-* pin GP
 * pin VDD
+* pin SW
+* pin GP
+* pin GN
 * pin VSS
-.SUBCKT TWO_SECTION SW GN GP VDD VSS
-* device instance $1 r0 *1 2.315,-2.675 NMOS
+.SUBCKT TWO_SECTION VDD SW GP GN VSS
+* device instance $1 r0 *1 2.775,3.695 NMOS
 M$1 SW GN VSS VSS NMOS L=0.5U W=35.2U AS=6.0555P AD=6.0555P PS=47.31U PD=47.31U
-* device instance $33 r0 *1 2.775,8.225 PMOS
+* device instance $33 r0 *1 2.315,-2.725 PMOS
 M$33 SW GP VDD VDD PMOS L=0.5U W=57.6U AS=9.909P AD=9.909P PS=70.41U PD=70.41U
 .ENDS TWO_SECTION

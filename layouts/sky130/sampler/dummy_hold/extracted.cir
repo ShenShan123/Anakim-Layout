@@ -7,18 +7,18 @@
 * pin VDD
 * pin VSS
 .SUBCKT DUMMY_HOLD MEM SRC TRACK VDD VSS
-* device instance $1 r0 *1 2.3,-2.825 NMOS
+* device instance $1 r0 *1 9.66,-2.125 NMOS
 M$1 \$2 TRACK VSS VSS NMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
-* device instance $2 r0 *1 5.105,-2.825 NMOS
+* device instance $2 r0 *1 12.005,-2.125 NMOS
 M$2 SRC TRACK MEM VSS NMOS L=0.5U W=2.8U AS=0.777P AD=0.777P PS=5.31U PD=5.31U
-* device instance $4 r0 *1 8.74,-2.825 NMOS
+* device instance $4 r0 *1 15.18,-2.125 NMOS
 M$4 MEM \$2 MEM VSS NMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
-* device instance $5 r0 *1 2.805,8.185 PMOS
+* device instance $5 r0 *1 8.785,5.105 PMOS
 M$5 \$2 TRACK VDD VDD PMOS L=0.5U W=2.8U AS=0.777P AD=0.777P PS=5.31U PD=5.31U
-* device instance $7 r0 *1 6.485,8.185 PMOS
+* device instance $7 r0 *1 11.545,5.105 PMOS
 M$7 SRC \$2 MEM VDD PMOS L=0.5U W=2.8U AS=0.777P AD=0.777P PS=5.31U PD=5.31U
-* device instance $9 r0 *1 10.12,8.185 PMOS
+* device instance $9 r0 *1 14.72,5.105 PMOS
 M$9 MEM TRACK MEM VDD PMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
-* device instance $10 r0 *1 17.477,-5.81 CMIM
+* device instance $10 r0 *1 3.677,-5.21 CMIM
 C$10 MEM VSS 4.99999e-14 CMIM
 .ENDS DUMMY_HOLD

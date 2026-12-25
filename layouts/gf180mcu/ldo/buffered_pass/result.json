@@ -26,145 +26,150 @@
     "Rbuf": "output resistance of the ideal gate buffer"
   },
   "gds": "buffered_pass.gds",
-  "gds_sha256": "4fcb915ca33d858bc943b7fc7e0e35629e1dd1f4a89b334d47fe284daf994d83",
+  "gds_sha256": "72f53d0d9cf5713a28ea04419cad97178f22d3d3c1ad4c0bb45ba4846847ec24",
   "bounds_um": [
     [
-      -2.72,
-      -39.824999999999996
+      0.44,
+      -29.305
     ],
     [
-      57.99,
-      31.490000000000002
+      52.56,
+      14.315
     ]
   ],
+  "width_nm": 52120,
+  "height_nm": 43620,
+  "area_um2": 2273.4744,
+  "routing_tracks": 6,
+  "channel_nm": 5300,
   "ports_nm": {
-    "VSS": [
-      -2040,
-      1200
-    ],
-    "VREF": [
-      -2040,
-      7400
-    ],
-    "GATE": [
-      -2040,
-      4200
-    ],
-    "BIAS": [
-      -2040,
-      2100
+    "OUT": [
+      630,
+      1400
     ],
     "VDD": [
-      -2040,
-      8300
+      630,
+      3200
     ],
     "BUF": [
-      -2040,
-      2800
+      630,
+      4100
     ],
-    "OUT": [
-      -2040,
-      5100
+    "GATE": [
+      52370,
+      2300
+    ],
+    "VSS": [
+      52370,
+      1400
+    ],
+    "VREF": [
+      52370,
+      4800
+    ],
+    "BIAS": [
+      52370,
+      500
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_14960_6090",
+      "name": "RTOP",
+      "cell": "res_rhi_800_8x26405",
       "x_nm": 0,
-      "y_nm": -6610,
-      "mirrored": false
-    },
-    {
-      "name": "1",
-      "cell": "nmos_w1600_nf1",
-      "x_nm": 1360,
-      "y_nm": -3565,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w1600_nf1",
-      "x_nm": 5440,
-      "y_nm": -3565,
-      "mirrored": false
-    },
-    {
-      "name": "5",
-      "cell": "nmos_w1600_nf1",
-      "x_nm": 9520,
-      "y_nm": -3565,
-      "mirrored": false
-    },
-    {
-      "name": "RBOT",
-      "cell": "res_rhi_800_24x35325",
-      "x_nm": 17680,
-      "y_nm": -38525,
+      "y_nm": -28005,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 24,
-      "length": 35325,
+      "strips": 8,
+      "length": 26405,
+      "nominal": 100000.0,
+      "drawn": 99991.98931909213
+    },
+    {
+      "name": "RBOT",
+      "cell": "res_rhi_800_34x24835",
+      "x_nm": 10880,
+      "y_nm": -26435,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 34,
+      "length": 24835,
       "nominal": 400000.0,
-      "drawn": 400013.35113484645
+      "drawn": 400022.02937249665
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_21760_7890",
-      "x_nm": 680,
-      "y_nm": 18410,
+      "cell": "ring_n_20400_6890",
+      "x_nm": 4080,
+      "y_nm": 13210,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w1300_nf1",
-      "x_nm": 2040,
-      "y_nm": 14465,
+      "x_nm": 4760,
+      "y_nm": 9765,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w1300_nf1",
-      "x_nm": 6120,
-      "y_nm": 14465,
+      "x_nm": 8840,
+      "y_nm": 9765,
       "mirrored": true
     },
     {
       "name": "6",
       "cell": "pmos_w3400_nf8",
-      "x_nm": 10200,
-      "y_nm": 14465,
+      "x_nm": 12920,
+      "y_nm": 9765,
       "mirrored": true
     },
     {
-      "name": "RTOP",
-      "cell": "res_rhi_800_12x17490",
-      "x_nm": 25160,
-      "y_nm": 30190,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 12,
-      "length": 17490,
-      "nominal": 100000.0,
-      "drawn": 99997.32977303071
-    },
-    {
       "name": "CGATE",
-      "cell": "mimcap_1x1_6700x7010",
-      "x_nm": 46920,
-      "y_nm": 20410,
+      "cell": "mimcap_1x1_9335x5015",
+      "x_nm": 25160,
+      "y_nm": 13615,
       "mirrored": true,
       "kind": "C",
       "style": "CMIM",
-      "width": 6700,
-      "length": 7010,
+      "width": 9335,
+      "length": 5015,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.9998516e-14
+      "drawn": 1.0000110975e-13
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_13600_5090",
+      "x_nm": 38080,
+      "y_nm": 10910,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w1600_nf1",
+      "x_nm": 38760,
+      "y_nm": 8365,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1600_nf1",
+      "x_nm": 42840,
+      "y_nm": 8365,
+      "mirrored": true
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w1600_nf1",
+      "x_nm": 46920,
+      "y_nm": 8365,
+      "mirrored": true
     }
   ],
   "drc": {
@@ -180,11 +185,11 @@
     "matched": true,
     "unknown_resistors": 0,
     "pins": [
-      "GATE",
-      "VREF",
       "BIAS",
       "VDD",
+      "GATE",
       "BUF",
+      "VREF",
       "OUT",
       "VSS"
     ],

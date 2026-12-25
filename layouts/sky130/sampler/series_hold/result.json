@@ -28,77 +28,54 @@
     "Rout": "output resistance of the ideal readout"
   },
   "gds": "series_hold.gds",
-  "gds_sha256": "9391d166e6efba0c9c36ff5918e5e0784a4a27f812526c7baa094d3cf909054e",
+  "gds_sha256": "9ef582ce22423cfa2a3e94242541353803b4ef59309ecd8b543c4e0130a66000",
   "bounds_um": [
     [
-      -1.84,
-      -8.52
+      0.77,
+      -7.92
     ],
     [
-      21.305,
-      11.26
+      17.560000000000002,
+      7.779999999999999
     ]
   ],
+  "width_nm": 16790,
+  "height_nm": 15700,
+  "area_um2": 263.603,
+  "routing_tracks": 7,
+  "channel_nm": 3060,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
-    "TRACK": [
-      -1380,
-      3680
-    ],
-    "MID": [
-      -1380,
-      2720
-    ],
-    "SRC": [
-      -1380,
-      3200
-    ],
     "MEM": [
-      -1380,
-      2240
+      935,
+      1600
+    ],
+    "VSS": [
+      17395,
+      480
     ],
     "VDD": [
-      -1380,
-      4320
+      17395,
+      3680
+    ],
+    "TRACK": [
+      17395,
+      1120
+    ],
+    "SRC": [
+      17395,
+      2560
+    ],
+    "MID": [
+      17395,
+      2080
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_11960_3940",
-      "x_nm": 0,
-      "y_nm": -4480,
-      "mirrored": false
-    },
-    {
-      "name": "XCLOCK_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 920,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XFIRST_1",
-      "cell": "nmos_w750_nf2",
-      "x_nm": 3680,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XSECOND_1",
-      "cell": "nmos_w750_nf2",
-      "x_nm": 7360,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
       "name": "CHOLD",
       "cell": "mimcap_1x1_5015x4620",
-      "x_nm": 13800,
-      "y_nm": -8120,
+      "x_nm": 0,
+      "y_nm": -7520,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
@@ -109,31 +86,59 @@
       "drawn": 4.999990000000001e-14
     },
     {
+      "name": "VSS_TAP",
+      "cell": "ring_p_9200_2840",
+      "x_nm": 7820,
+      "y_nm": -3380,
+      "mirrored": false
+    },
+    {
+      "name": "XCLOCK_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 8280,
+      "y_nm": -1960,
+      "mirrored": false
+    },
+    {
+      "name": "XFIRST_1",
+      "cell": "nmos_w750_nf2",
+      "x_nm": 11040,
+      "y_nm": -1960,
+      "mirrored": false
+    },
+    {
+      "name": "XSECOND_1",
+      "cell": "nmos_w750_nf2",
+      "x_nm": 13800,
+      "y_nm": -1960,
+      "mirrored": false
+    },
+    {
       "name": "VDD_TAP",
-      "cell": "ring_n_12880_3940",
-      "x_nm": 460,
-      "y_nm": 10320,
+      "cell": "ring_n_9200_2840",
+      "x_nm": 7360,
+      "y_nm": 6840,
       "mirrored": true
     },
     {
       "name": "XCLOCK_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 1380,
-      "y_nm": 8350,
+      "x_nm": 7820,
+      "y_nm": 5420,
       "mirrored": true
     },
     {
       "name": "XFIRST_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 5060,
-      "y_nm": 8350,
+      "x_nm": 10580,
+      "y_nm": 5420,
       "mirrored": true
     },
     {
       "name": "XSECOND_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 8740,
-      "y_nm": 8350,
+      "x_nm": 13340,
+      "y_nm": 5420,
       "mirrored": true
     }
   ],

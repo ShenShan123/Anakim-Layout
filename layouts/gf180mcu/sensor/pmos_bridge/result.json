@@ -28,99 +28,83 @@
     "Rout": "output resistance of the ideal readout"
   },
   "gds": "pmos_bridge.gds",
-  "gds_sha256": "48ade0b74aa9c8a86c2a4dfadc1dd729f8f984f8b3d0f0b1138a3eca6329fcb4",
+  "gds_sha256": "520f777f320ef2b27785a17b27dac67ac652043fd414b89852fe36b026b6c78a",
   "bounds_um": [
     [
-      -2.72,
-      -11.61
+      0.34,
+      -9.69
     ],
     [
-      26.105,
-      21.855
+      26.03,
+      12.73
     ]
   ],
+  "width_nm": 25690,
+  "height_nm": 22420,
+  "area_um2": 575.9698,
+  "routing_tracks": 5,
+  "channel_nm": 4600,
   "ports_nm": {
-    "OP": [
-      -2040,
-      4200
-    ],
-    "VSS": [
-      -2040,
-      1200
-    ],
-    "OM": [
-      -2040,
-      3500
-    ],
-    "VDD": [
-      -2040,
-      5800
-    ],
     "IP": [
-      -2040,
-      2800
+      530,
+      4100
     ],
     "IM": [
-      -2040,
-      2100
+      530,
+      700
+    ],
+    "OP": [
+      530,
+      2700
+    ],
+    "VDD": [
+      25840,
+      1800
+    ],
+    "VSS": [
+      25840,
+      700
+    ],
+    "OM": [
+      25840,
+      4100
     ]
   },
   "instances": [
     {
       "name": "XPRE_CP",
-      "cell": "mimcap_1x1_6700x7010",
+      "cell": "mimcap_1x1_8245x5690",
       "x_nm": 0,
-      "y_nm": -10910,
+      "y_nm": -8990,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6700,
-      "length": 7010,
+      "width": 8245,
+      "length": 5690,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.9998516e-14
+      "drawn": 1.000003805e-13
     },
     {
       "name": "XPRE_CM",
-      "cell": "mimcap_1x1_6700x7010",
-      "x_nm": 13600,
-      "y_nm": -10910,
+      "cell": "mimcap_1x1_8245x5690",
+      "x_nm": 10880,
+      "y_nm": -8990,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6700,
-      "length": 7010,
+      "width": 8245,
+      "length": 5690,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.9998516e-14
-    },
-    {
-      "name": "VDD_TAP",
-      "cell": "ring_n_10880_7090",
-      "x_nm": 680,
-      "y_nm": 15110,
-      "mirrored": true
-    },
-    {
-      "name": "XPRE_1",
-      "cell": "pmos_w2600_nf1",
-      "x_nm": 2040,
-      "y_nm": 11565,
-      "mirrored": true
-    },
-    {
-      "name": "XPRE_2",
-      "cell": "pmos_w2600_nf1",
-      "x_nm": 6120,
-      "y_nm": 11565,
-      "mirrored": true
+      "drawn": 1.000003805e-13
     },
     {
       "name": "XPRE_RTAIL",
       "cell": "res_rhi_800_2x5005",
-      "x_nm": 14280,
-      "y_nm": 15205,
-      "mirrored": true,
+      "x_nm": 21760,
+      "y_nm": -6605,
+      "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 800,
@@ -130,32 +114,53 @@
       "drawn": 4997.99732977303
     },
     {
+      "name": "VDD_TAP",
+      "cell": "ring_n_9520_6090",
+      "x_nm": 1360,
+      "y_nm": 11710,
+      "mirrored": true
+    },
+    {
+      "name": "XPRE_1",
+      "cell": "pmos_w2600_nf1",
+      "x_nm": 2040,
+      "y_nm": 8665,
+      "mirrored": true
+    },
+    {
+      "name": "XPRE_2",
+      "cell": "pmos_w2600_nf1",
+      "x_nm": 6120,
+      "y_nm": 8665,
+      "mirrored": true
+    },
+    {
       "name": "XPRE_RP",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 18360,
-      "y_nm": 20555,
+      "cell": "res_rhi_800_4x5005",
+      "x_nm": 12920,
+      "y_nm": 11205,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 2,
-      "length": 10355,
+      "strips": 4,
+      "length": 5005,
       "nominal": 10000.0,
-      "drawn": 9997.997329773032
+      "drawn": 9995.99465954606
     },
     {
       "name": "XPRE_RM",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 22440,
-      "y_nm": 20555,
+      "cell": "res_rhi_800_4x5005",
+      "x_nm": 19720,
+      "y_nm": 11205,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 2,
-      "length": 10355,
+      "strips": 4,
+      "length": 5005,
       "nominal": 10000.0,
-      "drawn": 9997.997329773032
+      "drawn": 9995.99465954606
     }
   ],
   "drc": {

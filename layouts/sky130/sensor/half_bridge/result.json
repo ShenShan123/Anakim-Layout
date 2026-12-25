@@ -28,70 +28,68 @@
     "Rout": "output resistance of the ideal readout"
   },
   "gds": "half_bridge.gds",
-  "gds_sha256": "91d1db652d8c878c90a8ac4981e0f679905833bd6cd2a514d27523eb71ed64d9",
+  "gds_sha256": "2db0a98631a91ad8b5e87cc1b6e88448264ec25c2f31099c1fa667be74772cb6",
   "bounds_um": [
     [
-      -1.84,
-      -10.925
+      0.83,
+      -10.325000000000001
     ],
     [
-      30.985,
-      17.325
+      26.385,
+      9.685
     ]
   ],
+  "width_nm": 25555,
+  "height_nm": 20010,
+  "area_um2": 511.35555,
+  "routing_tracks": 6,
+  "channel_nm": 3360,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
     "IP": [
-      -1380,
-      2240
-    ],
-    "OM": [
-      -1380,
-      2720
+      995,
+      1600
     ],
     "IM": [
-      -1380,
-      1760
+      995,
+      2080
+    ],
+    "VSS": [
+      995,
+      480
     ],
     "OP": [
-      -1380,
-      3200
+      995,
+      1120
+    ],
+    "OM": [
+      26220,
+      1600
     ],
     "VDD": [
-      -1380,
-      5280
+      26220,
+      480
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_7360_3790",
+      "name": "XPRE_CP",
+      "cell": "mimcap_1x1_6745x7025",
       "x_nm": 0,
-      "y_nm": -4330,
-      "mirrored": false
-    },
-    {
-      "name": "XPRE_1",
-      "cell": "nmos_w600_nf1",
-      "x_nm": 920,
-      "y_nm": -2435,
-      "mirrored": false
-    },
-    {
-      "name": "XPRE_2",
-      "cell": "nmos_w600_nf1",
-      "x_nm": 3680,
-      "y_nm": -2435,
-      "mirrored": false
+      "y_nm": -9925,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6745,
+      "length": 7025,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.999985000000002e-14
     },
     {
       "name": "XPRE_CM",
       "cell": "mimcap_1x1_6745x7025",
       "x_nm": 9200,
-      "y_nm": -10525,
+      "y_nm": -9925,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
@@ -104,8 +102,8 @@
     {
       "name": "XPRE_RTAIL",
       "cell": "res_rhi_350_2x1715",
-      "x_nm": 20240,
-      "y_nm": -6175,
+      "x_nm": 18400,
+      "y_nm": -4575,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -118,8 +116,8 @@
     {
       "name": "XPRE_RP",
       "cell": "res_rhi_350_2x1715",
-      "x_nm": 23920,
-      "y_nm": -6175,
+      "x_nm": 21160,
+      "y_nm": -4575,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -132,8 +130,8 @@
     {
       "name": "XPRE_RM",
       "cell": "res_rhi_350_2x1715",
-      "x_nm": 27600,
-      "y_nm": -6175,
+      "x_nm": 23920,
+      "y_nm": -4575,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -144,24 +142,31 @@
       "drawn": 4995.5463
     },
     {
-      "name": "XPRE_CP",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 460,
-      "y_nm": 16925,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "name": "VSS_TAP",
+      "cell": "ring_p_6440_2690",
+      "x_nm": 1840,
+      "y_nm": 6590,
+      "mirrored": true
+    },
+    {
+      "name": "XPRE_1",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 2300,
+      "y_nm": 5250,
+      "mirrored": true
+    },
+    {
+      "name": "XPRE_2",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 5060,
+      "y_nm": 5250,
+      "mirrored": true
     },
     {
       "name": "XPRE_RDP",
       "cell": "res_rhi_2850_2x1055",
-      "x_nm": 11500,
-      "y_nm": 11915,
+      "x_nm": 9660,
+      "y_nm": 7275,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
@@ -174,8 +179,8 @@
     {
       "name": "XPRE_RDM",
       "cell": "res_rhi_2850_2x1055",
-      "x_nm": 19780,
-      "y_nm": 11915,
+      "x_nm": 17940,
+      "y_nm": 7275,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
@@ -201,9 +206,9 @@
     "pins": [
       "OM",
       "OP",
+      "VDD",
       "IP",
       "IM",
-      "VDD",
       "VSS"
     ],
     "fingers": [

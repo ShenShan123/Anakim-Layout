@@ -33,87 +33,92 @@
     "Cfilter": "off-chip output filter"
   },
   "gds": "snubber_pwm.gds",
-  "gds_sha256": "130647ae4d0bb5cbece566bfaae2320409efe474d915179e6da96aa8c70c3877",
+  "gds_sha256": "dd4986964b9e88e322d056c8e490d851248e8f5cf94386a7b0dd1765f72c0ad1",
   "bounds_um": [
     [
-      -1.84,
-      -41.339999999999996
+      -0.94,
+      -35.44
     ],
     [
-      90.665,
-      13.35
+      67.325,
+      9.69
     ]
   ],
+  "width_nm": 68265,
+  "height_nm": 45130,
+  "area_um2": 3080.79945,
+  "routing_tracks": 4,
+  "channel_nm": 2720,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
-    "GN": [
-      -1380,
-      1760
-    ],
-    "SW": [
-      -1380,
-      3360
+    "GP": [
+      -775,
+      800
     ],
     "VDD": [
-      -1380,
-      4160
+      -775,
+      1440
     ],
-    "GP": [
-      -1380,
+    "SW": [
+      -775,
       2240
+    ],
+    "GN": [
+      67160,
+      800
+    ],
+    "VSS": [
+      67160,
+      1440
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_30360_6190",
-      "x_nm": 0,
-      "y_nm": -6730,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w3000_nf32",
-      "x_nm": 920,
-      "y_nm": -3635,
-      "mirrored": false
-    },
-    {
       "name": "CSNUB",
-      "cell": "mimcap_3x2_17870x18270",
-      "x_nm": 32200,
-      "y_nm": -40940,
+      "cell": "mimcap_4x2_15625x15620",
+      "x_nm": 0,
+      "y_nm": -35040,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 17870,
-      "length": 18270,
-      "units": 6,
+      "width": 15625,
+      "length": 15620,
+      "units": 8,
       "nominal": 4e-12,
-      "drawn": 4.0002180000000006e-12
+      "drawn": 3.9999848e-12
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_30360_6190",
-      "x_nm": 460,
-      "y_nm": 12410,
+      "cell": "ring_n_29440_5090",
+      "x_nm": 0,
+      "y_nm": 8750,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w3000_nf32",
-      "x_nm": 1380,
-      "y_nm": 9315,
+      "x_nm": 460,
+      "y_nm": 6210,
+      "mirrored": true
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_29440_5090",
+      "x_nm": 32200,
+      "y_nm": 8350,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w3000_nf32",
+      "x_nm": 32660,
+      "y_nm": 5810,
       "mirrored": true
     },
     {
       "name": "RSNUB",
       "cell": "res_rlo_1000_2x3725",
-      "x_nm": 32660,
-      "y_nm": 12305,
+      "x_nm": 63020,
+      "y_nm": 8145,
       "mirrored": true,
       "kind": "R",
       "style": "RLO",
@@ -137,10 +142,10 @@
     "matched": true,
     "unknown_resistors": 0,
     "pins": [
-      "SW",
-      "GN",
       "VDD",
+      "SW",
       "GP",
+      "GN",
       "VSS"
     ],
     "fingers": [

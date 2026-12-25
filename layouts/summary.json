@@ -3,6 +3,11 @@
   "layouts": 120,
   "passed": 120,
   "clean": true,
+  "topologies": 60,
+  "total_area_um2": {
+    "gf180mcu": 151218.44135,
+    "sky130": 104984.480675
+  },
   "classes_passed": {
     "gf180mcu": [
       "adc",

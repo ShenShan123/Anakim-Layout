@@ -2,24 +2,24 @@
 
 * cell PMOS_BRIDGE
 * pin VSS
-* pin OM
 * pin OP
+* pin OM
 * pin VDD
 * pin IP
 * pin IM
-.SUBCKT PMOS_BRIDGE VSS OM OP VDD IP IM
-* device instance $1 r0 *1 2.76,8.265 PMOS
-M$1 OM IP \$10 VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
-* device instance $2 r0 *1 5.52,8.265 PMOS
-M$2 OP IM \$10 VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
-* device instance $3 r0 *1 12.46,-8.69 RHI
-R$3 OP VSS 40003.9144 RHI
-* device instance $8 r0 *1 20.1,-8.69 RHI
-R$8 VSS OM 40003.9144 RHI
-* device instance $11 r0 *1 21.94,11.207 RHI
-R$11 \$10 VDD 6997.8843 RHI
-* device instance $13 r0 *1 5.522,-7.013 CMIM
-C$13 OP VSS 9.999985e-14 CMIM
-* device instance $14 r0 *1 15.182,12.452 CMIM
-C$14 OM VSS 9.999985e-14 CMIM
+.SUBCKT PMOS_BRIDGE VSS OP OM VDD IP IM
+* device instance $1 r0 *1 6.44,5.805 PMOS
+M$1 OM IP \$6 VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $2 r0 *1 9.2,5.805 PMOS
+M$2 OP IM \$6 VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $3 r0 *1 10.145,-11.585 RHI
+R$3 OP VSS 40003.089 RHI
+* device instance $6 r0 *1 13.775,-11.585 RHI
+R$6 VSS OM 40003.089 RHI
+* device instance $7 r0 *1 1.405,7.847 RHI
+R$7 \$6 VDD 6997.8843 RHI
+* device instance $9 r0 *1 2.3,-11.903 CMIM
+C$9 OP VSS 1.000003e-13 CMIM
+* device instance $10 r0 *1 6.9,-11.903 CMIM
+C$10 OM VSS 1.000003e-13 CMIM
 .ENDS PMOS_BRIDGE

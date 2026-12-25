@@ -25,113 +25,118 @@
     "Esum": "behavioral source"
   },
   "gds": "dual_pnp.gds",
-  "gds_sha256": "5b85c42ad6711b69bd15f2942527b2146943b3818361a5e8b69f3081a2548ef2",
+  "gds_sha256": "bb12481c7d8a60766fb20456257580d4fdfa8c59eb54f3d405b8faa69f3d7daf",
   "bounds_um": [
     [
-      -2.72,
-      -26.98
+      0.24,
+      -97.33
     ],
     [
-      68.245,
-      55.385
+      31.415,
+      9.83
     ]
   ],
+  "width_nm": 31175,
+  "height_nm": 107160,
+  "area_um2": 3340.713,
+  "routing_tracks": 4,
+  "channel_nm": 3500,
   "ports_nm": {
-    "OUT": [
-      -2040,
-      4200
-    ],
-    "VSS": [
-      -2040,
-      1200
-    ],
-    "SUM": [
-      -2040,
-      4900
-    ],
     "VDD": [
-      -2040,
-      5800
+      430,
+      1400
     ],
     "E1": [
-      -2040,
-      2100
+      430,
+      2300
     ],
     "E8": [
-      -2040,
-      2800
+      430,
+      500
+    ],
+    "SUM": [
+      31225,
+      2300
+    ],
+    "OUT": [
+      31225,
+      500
+    ],
+    "VSS": [
+      31225,
+      1400
     ]
   },
   "instances": [
     {
-      "name": "COUT",
-      "cell": "mimcap_2x1_21980x22380",
+      "name": "RBIAS",
+      "cell": "res_rhi_800_14x94430",
       "x_nm": 0,
-      "y_nm": -26280,
-      "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 21980,
-      "length": 22380,
-      "units": 2,
-      "nominal": 2e-12,
-      "drawn": 2.000095304e-12
-    },
-    {
-      "name": "ROUT",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 51680,
-      "y_nm": -13555,
+      "y_nm": -96030,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 2,
-      "length": 10355,
-      "nominal": 10000.0,
-      "drawn": 9997.997329773032
+      "strips": 14,
+      "length": 94430,
+      "nominal": 620000.0,
+      "drawn": 620009.3457943925
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_1x3_11115x29270",
+      "x_nm": 17680,
+      "y_nm": -92910,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 11115,
+      "length": 29270,
+      "units": 3,
+      "nominal": 2e-12,
+      "drawn": 1.9999986915e-12
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_14960_5290",
-      "x_nm": 680,
-      "y_nm": 13310,
+      "cell": "ring_n_13600_4290",
+      "x_nm": 1360,
+      "y_nm": 8810,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w800_nf1",
       "x_nm": 2040,
-      "y_nm": 10665,
+      "y_nm": 6665,
       "mirrored": true
     },
     {
       "name": "2",
       "cell": "pmos_w800_nf1",
       "x_nm": 6120,
-      "y_nm": 10665,
+      "y_nm": 6665,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w800_nf1",
       "x_nm": 10200,
-      "y_nm": 10665,
+      "y_nm": 6665,
       "mirrored": true
     },
     {
-      "name": "RBIAS",
-      "cell": "res_rhi_800_30x43885",
-      "x_nm": 18360,
-      "y_nm": 54085,
+      "name": "ROUT",
+      "cell": "res_rhi_800_6x3225",
+      "x_nm": 17000,
+      "y_nm": 8325,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 30,
-      "length": 43885,
-      "nominal": 620000.0,
-      "drawn": 620016.6889185581
+      "strips": 6,
+      "length": 3225,
+      "nominal": 10000.0,
+      "drawn": 10003.337783711617
     }
   ],
   "drc": {
@@ -148,9 +153,9 @@
     "unknown_resistors": 0,
     "pins": [
       "VSS",
+      "VDD",
       "OUT",
       "SUM",
-      "VDD",
       "E1",
       "E8"
     ],

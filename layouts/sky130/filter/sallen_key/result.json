@@ -31,225 +31,230 @@
     "Xm.Ebuf": "behavioral source"
   },
   "gds": "sallen_key.gds",
-  "gds_sha256": "89e4d9a9f7320f013aebe99e2bd9524b0104d2283e211a80b500aeff63ce4364",
+  "gds_sha256": "e19016cd229bd97f34e7356d8c1618b7ccea1bc97a0b2b3ec235a249ae504abe",
   "bounds_um": [
     [
-      -1.84,
-      -42.72
+      0.91,
+      -99.7
     ],
     [
-      108.72500000000001,
-      52.32
+      63.615,
+      15.155
     ]
   ],
+  "width_nm": 62705,
+  "height_nm": 114855,
+  "area_um2": 7201.982775,
+  "routing_tracks": 8,
+  "channel_nm": 5920,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
-    "P": [
-      -1380,
-      5760
-    ],
-    "VDD": [
-      -1380,
-      8480
+    "OP": [
+      1075,
+      800
     ],
     "IP": [
-      -1380,
-      3200
+      1075,
+      1440
     ],
-    "M": [
-      -1380,
-      4000
+    "VSS": [
+      1075,
+      2240
     ],
-    "IM": [
-      -1380,
-      2400
+    "P": [
+      1075,
+      5440
+    ],
+    "VDD": [
+      1075,
+      3840
     ],
     "XP_JUNCTION": [
-      -1380,
-      7360
+      1075,
+      320
     ],
-    "OP": [
-      -1380,
-      5120
+    "IM": [
+      1075,
+      3040
     ],
-    "XP_X": [
-      -1380,
-      7840
-    ],
-    "CM": [
-      -1380,
-      1760
-    ],
-    "XM_JUNCTION": [
-      -1380,
-      6400
-    ],
-    "OM": [
-      -1380,
+    "M": [
+      1075,
       4640
     ],
+    "OM": [
+      63450,
+      1440
+    ],
+    "XM_JUNCTION": [
+      63450,
+      800
+    ],
+    "XP_X": [
+      63450,
+      2240
+    ],
     "XM_X": [
-      -1380,
-      6880
+      63450,
+      4640
+    ],
+    "CM": [
+      63450,
+      320
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_18400_4290",
+      "name": "XP_C1",
+      "cell": "mimcap_1x5_15780x18560",
       "x_nm": 0,
-      "y_nm": -4830,
-      "mirrored": false
+      "y_nm": -99300,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 15780,
+      "length": 18560,
+      "units": 5,
+      "nominal": 2.994011976047904e-12,
+      "drawn": 2.9940140000000004e-12
+    },
+    {
+      "name": "XM_C1",
+      "cell": "mimcap_1x5_15780x18560",
+      "x_nm": 18400,
+      "y_nm": -99300,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 15780,
+      "length": 18560,
+      "units": 5,
+      "nominal": 2.994011976047904e-12,
+      "drawn": 2.9940140000000004e-12
+    },
+    {
+      "name": "XP_C2",
+      "cell": "mimcap_1x5_11435x17770",
+      "x_nm": 36800,
+      "y_nm": -95350,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 11435,
+      "length": 17770,
+      "units": 5,
+      "nominal": 2.0874999999999997e-12,
+      "drawn": 2.087489e-12
+    },
+    {
+      "name": "XM_C2",
+      "cell": "mimcap_1x5_11435x17770",
+      "x_nm": 50600,
+      "y_nm": -95350,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 11435,
+      "length": 17770,
+      "units": 5,
+      "nominal": 2.0874999999999997e-12,
+      "drawn": 2.087489e-12
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_17480_3190",
+      "x_nm": 1840,
+      "y_nm": 9650,
+      "mirrored": true
     },
     {
       "name": "XGP_1",
       "cell": "nmos_w1100_nf8",
-      "x_nm": 920,
-      "y_nm": -2685,
-      "mirrored": false
+      "x_nm": 2300,
+      "y_nm": 8060,
+      "mirrored": true
     },
     {
       "name": "XGM_1",
       "cell": "nmos_w1100_nf8",
-      "x_nm": 9200,
-      "y_nm": -2685,
-      "mirrored": false
-    },
-    {
-      "name": "XP_C1",
-      "cell": "mimcap_2x2_19355x18960",
-      "x_nm": 20240,
-      "y_nm": -42320,
-      "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 19355,
-      "length": 18960,
-      "units": 4,
-      "nominal": 2.994011976047904e-12,
-      "drawn": 2.9940052e-12
-    },
-    {
-      "name": "XP_C2",
-      "cell": "mimcap_2x2_15865x16065",
-      "x_nm": 64400,
-      "y_nm": -36530,
-      "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 15865,
-      "length": 16065,
-      "units": 4,
-      "nominal": 2.0874999999999997e-12,
-      "drawn": 2.0875034e-12
-    },
-    {
-      "name": "XP_R1",
-      "cell": "res_rhi_350_2x8460",
-      "x_nm": 101200,
-      "y_nm": -12920,
-      "mirrored": false,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 2,
-      "length": 8460,
-      "nominal": 20000.0,
-      "drawn": 20001.9572
-    },
-    {
-      "name": "XM_R1",
-      "cell": "res_rhi_350_2x8460",
-      "x_nm": 104880,
-      "y_nm": -12920,
-      "mirrored": false,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 2,
-      "length": 8460,
-      "nominal": 20000.0,
-      "drawn": 20001.9572
+      "x_nm": 10580,
+      "y_nm": 8060,
+      "mirrored": true
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_18400_4290",
-      "x_nm": 460,
-      "y_nm": 14830,
+      "cell": "ring_n_17480_3190",
+      "x_nm": 22080,
+      "y_nm": 10050,
       "mirrored": true
     },
     {
       "name": "XGP_2",
       "cell": "pmos_w1100_nf8",
-      "x_nm": 1380,
-      "y_nm": 12685,
+      "x_nm": 22540,
+      "y_nm": 8460,
       "mirrored": true
     },
     {
       "name": "XGM_2",
       "cell": "pmos_w1100_nf8",
-      "x_nm": 9660,
-      "y_nm": 12685,
+      "x_nm": 30820,
+      "y_nm": 8460,
       "mirrored": true
     },
     {
-      "name": "XM_C1",
-      "cell": "mimcap_2x2_19355x18960",
-      "x_nm": 20700,
-      "y_nm": 51920,
+      "name": "XP_R1",
+      "cell": "res_rhi_350_4x3965",
+      "x_nm": 40940,
+      "y_nm": 12745,
       "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 19355,
-      "length": 18960,
-      "units": 4,
-      "nominal": 2.994011976047904e-12,
-      "drawn": 2.9940052e-12
-    },
-    {
-      "name": "XM_C2",
-      "cell": "mimcap_2x2_15865x16065",
-      "x_nm": 64860,
-      "y_nm": 46130,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 15865,
-      "length": 16065,
-      "units": 4,
-      "nominal": 2.0874999999999997e-12,
-      "drawn": 2.0875034e-12
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 4,
+      "length": 3965,
+      "nominal": 20000.0,
+      "drawn": 20002.782600000002
     },
     {
       "name": "XP_R2",
-      "cell": "res_rhi_350_2x8460",
-      "x_nm": 101660,
-      "y_nm": 22520,
+      "cell": "res_rhi_350_4x3965",
+      "x_nm": 45540,
+      "y_nm": 12745,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 8460,
+      "strips": 4,
+      "length": 3965,
       "nominal": 20000.0,
-      "drawn": 20001.9572
+      "drawn": 20002.782600000002
+    },
+    {
+      "name": "XM_R1",
+      "cell": "res_rhi_350_4x3965",
+      "x_nm": 50140,
+      "y_nm": 12745,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 4,
+      "length": 3965,
+      "nominal": 20000.0,
+      "drawn": 20002.782600000002
     },
     {
       "name": "XM_R2",
-      "cell": "res_rhi_350_2x8460",
-      "x_nm": 105340,
-      "y_nm": 22520,
+      "cell": "res_rhi_350_4x3965",
+      "x_nm": 54740,
+      "y_nm": 12745,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 350,
-      "strips": 2,
-      "length": 8460,
+      "strips": 4,
+      "length": 3965,
       "nominal": 20000.0,
-      "drawn": 20001.9572
+      "drawn": 20002.782600000002
     }
   ],
   "drc": {
@@ -266,17 +271,17 @@
     "unknown_resistors": 0,
     "pins": [
       "OP",
+      "OM",
       "CM",
+      "XP_JUNCTION",
+      "XM_JUNCTION",
+      "XP_X",
+      "XM_X",
+      "VDD",
+      "M",
+      "P",
       "IP",
       "IM",
-      "P",
-      "M",
-      "XP_JUNCTION",
-      "XP_X",
-      "VDD",
-      "XM_JUNCTION",
-      "OM",
-      "XM_X",
       "VSS"
     ],
     "fingers": [

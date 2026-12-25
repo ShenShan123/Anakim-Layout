@@ -24,91 +24,96 @@
   "source_sha256": "d4d7bb226bfeed9dc9ca5701afc0316bbc838686c3b3ed2e1fd6c96755d63669",
   "left_out": {},
   "gds": "diode_load.gds",
-  "gds_sha256": "0b5990c66659032919959261b17a10161c6331c2468300664bcb556e39399115",
+  "gds_sha256": "03aec961750ef6ce8f7af045e869a8842922f5935654c2fc861844e156ba22e6",
   "bounds_um": [
     [
-      -1.84,
-      -7.2700000000000005
+      -0.08000000000000002,
+      -6.17
     ],
     [
-      18.02,
-      14.309999999999999
+      17.560000000000002,
+      8.69
     ]
   ],
+  "width_nm": 17640,
+  "height_nm": 14860,
+  "area_um2": 262.1304,
+  "routing_tracks": 5,
+  "channel_nm": 1720,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
     "IP": [
-      -1380,
-      2720
+      85,
+      1220
     ],
     "IM": [
-      -1380,
-      2240
+      85,
+      1700
     ],
     "OUT": [
-      -1380,
-      3200
-    ],
-    "BIAS": [
-      -1380,
-      1760
+      17395,
+      1700
     ],
     "VDD": [
-      -1380,
-      5120
+      17395,
+      2340
+    ],
+    "VSS": [
+      17395,
+      -220
+    ],
+    "BIAS": [
+      17395,
+      1220
     ]
   },
   "instances": [
     {
       "name": "VSS_TAP",
-      "cell": "ring_p_17480_6190",
-      "x_nm": 0,
-      "y_nm": -6730,
+      "cell": "ring_p_16560_5090",
+      "x_nm": 460,
+      "y_nm": -5630,
       "mirrored": false
     },
     {
       "name": "1",
       "cell": "nmos_w750_nf1",
       "x_nm": 920,
-      "y_nm": -3635,
+      "y_nm": -3090,
       "mirrored": false
     },
     {
       "name": "2",
       "cell": "nmos_w750_nf1",
       "x_nm": 3680,
-      "y_nm": -3635,
+      "y_nm": -3090,
       "mirrored": false
     },
     {
       "name": "5",
       "cell": "nmos_w3000_nf10",
       "x_nm": 6440,
-      "y_nm": -3635,
+      "y_nm": -3090,
       "mirrored": false
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_7360_6190",
-      "x_nm": 460,
-      "y_nm": 13370,
+      "cell": "ring_n_6440_5090",
+      "x_nm": 5520,
+      "y_nm": 7750,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w3000_nf1",
-      "x_nm": 1380,
-      "y_nm": 10275,
+      "x_nm": 5980,
+      "y_nm": 5210,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w3000_nf1",
-      "x_nm": 4140,
-      "y_nm": 10275,
+      "x_nm": 8740,
+      "y_nm": 5210,
       "mirrored": true
     }
   ],

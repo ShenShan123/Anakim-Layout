@@ -23,94 +23,64 @@
   "source_sha256": "a6c8f68a99fa1482f931915b470839babda496c750c35bbe6cc3fb48bbba6525",
   "left_out": {},
   "gds": "nmos_pass.gds",
-  "gds_sha256": "d1e29d082fb7f9e8df9f55042cfa2d9625b0c482a5b39a1bd806e8bb2bc72bd0",
+  "gds_sha256": "d493d49c84efc21e34c65062ab76dabe52076c281be554a73253fd378c03b5c5",
   "bounds_um": [
     [
-      -1.84,
-      -21.32
+      0.295,
+      -22.72
     ],
     [
-      39.265,
-      33.035
+      28.82,
+      10.969999999999999
     ]
   ],
+  "width_nm": 28525,
+  "height_nm": 33690,
+  "area_um2": 961.00725,
+  "routing_tracks": 6,
+  "channel_nm": 4000,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
-    ],
     "VREF": [
-      -1380,
-      4960
+      460,
+      3680
     ],
     "BIAS": [
-      -1380,
-      1760
+      460,
+      3040
     ],
     "OUT": [
-      -1380,
-      3360
+      28655,
+      2240
+    ],
+    "VSS": [
+      28655,
+      960
     ],
     "VDD": [
-      -1380,
-      5600
+      28655,
+      3040
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_18400_5490",
+      "name": "RBOT",
+      "cell": "res_rhi_350_20x17450",
       "x_nm": 0,
-      "y_nm": -6030,
-      "mirrored": false
-    },
-    {
-      "name": "1",
-      "cell": "nmos_w900_nf1",
-      "x_nm": 920,
-      "y_nm": -3285,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w900_nf1",
-      "x_nm": 3680,
-      "y_nm": -3285,
-      "mirrored": false
-    },
-    {
-      "name": "5",
-      "cell": "nmos_w2300_nf1",
-      "x_nm": 6440,
-      "y_nm": -3285,
-      "mirrored": false
-    },
-    {
-      "name": "6",
-      "cell": "nmos_w1800_nf8",
-      "x_nm": 9200,
-      "y_nm": -3285,
-      "mirrored": false
-    },
-    {
-      "name": "CGATE",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 20240,
-      "y_nm": -10525,
+      "y_nm": -20310,
       "mirrored": false,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 20,
+      "length": 17450,
+      "nominal": 400000.0,
+      "drawn": 400030.89
     },
     {
       "name": "RTOP",
       "cell": "res_rhi_350_6x14450",
-      "x_nm": 31280,
-      "y_nm": -18910,
+      "x_nm": 18400,
+      "y_nm": -17310,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -121,39 +91,74 @@
       "drawn": 99985.88700000002
     },
     {
+      "name": "CGATE",
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 24840,
+      "y_nm": -20905,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 2560,
+      "length": 18005,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 1.0000030000000002e-13
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_17480_4390",
+      "x_nm": 920,
+      "y_nm": 8930,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w900_nf1",
+      "x_nm": 1380,
+      "y_nm": 6735,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w900_nf1",
+      "x_nm": 4140,
+      "y_nm": 6735,
+      "mirrored": true
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w2300_nf1",
+      "x_nm": 6900,
+      "y_nm": 6735,
+      "mirrored": true
+    },
+    {
+      "name": "6",
+      "cell": "nmos_w1800_nf8",
+      "x_nm": 9660,
+      "y_nm": 6735,
+      "mirrored": true
+    },
+    {
       "name": "VDD_TAP",
-      "cell": "ring_n_7360_6190",
-      "x_nm": 460,
-      "y_nm": 13850,
+      "cell": "ring_n_6440_5090",
+      "x_nm": 21160,
+      "y_nm": 10030,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w3000_nf1",
-      "x_nm": 1380,
-      "y_nm": 10755,
+      "x_nm": 21620,
+      "y_nm": 7490,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w3000_nf1",
-      "x_nm": 4140,
-      "y_nm": 10755,
+      "x_nm": 24380,
+      "y_nm": 7490,
       "mirrored": true
-    },
-    {
-      "name": "RBOT",
-      "cell": "res_rhi_350_18x19445",
-      "x_nm": 9660,
-      "y_nm": 30625,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 18,
-      "length": 19445,
-      "nominal": 400000.0,
-      "drawn": 399974.4441000001
     }
   ],
   "drc": {
@@ -171,8 +176,8 @@
     "pins": [
       "OUT",
       "VDD",
-      "VREF",
       "BIAS",
+      "VREF",
       "VSS"
     ],
     "fingers": [

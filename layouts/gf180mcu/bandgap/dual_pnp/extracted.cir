@@ -2,22 +2,22 @@
 
 * cell DUAL_PNP
 * pin VSS
+* pin VDD
 * pin OUT
 * pin SUM
-* pin VDD
 * pin E1
 * pin E8
-.SUBCKT DUAL_PNP VSS OUT SUM VDD E1 E8
-* device instance $1 r0 *1 4.08,10.26 PMOS
-M$1 \$6 \$6 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
-* device instance $2 r0 *1 8.16,10.26 PMOS
-M$2 E1 \$6 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
-* device instance $3 r0 *1 12.24,10.26 PMOS
-M$3 E8 \$6 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
-* device instance $4 r0 *1 52.895,-8.378 RHI
-R$4 OUT SUM 9997.99732977 RHI
-* device instance $35 r0 *1 67.445,32.142 RHI
-R$35 VSS \$6 620016.688919 RHI
-* device instance $36 r0 *1 14.4,-15.09 CMIM
-C$36 OUT VSS 2.000095304e-12 CMIM
+.SUBCKT DUAL_PNP VSS VDD OUT SUM E1 E8
+* device instance $1 r0 *1 4.08,6.16 PMOS
+M$1 \$15 \$15 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $2 r0 *1 8.16,6.16 PMOS
+M$2 E1 \$15 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $3 r0 *1 12.24,6.16 PMOS
+M$3 E8 \$15 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $16 r0 *1 15.44,-48.815 RHI
+R$16 VSS \$15 620009.345794 RHI
+* device instance $23 r0 *1 24.08,6.712 RHI
+R$23 OUT SUM 10003.3377837 RHI
+* device instance $24 r0 *1 25.157,-78.275 CMIM
+C$24 OUT VSS 1.9999986915e-12 CMIM
 .ENDS DUAL_PNP

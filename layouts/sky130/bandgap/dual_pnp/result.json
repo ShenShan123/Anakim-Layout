@@ -25,105 +25,68 @@
     "Esum": "behavioral source"
   },
   "gds": "dual_pnp.gds",
-  "gds_sha256": "fbdd46dde948d32a5aa27531f2cbcd4d101243a609481c885ee3b511f4d71738",
+  "gds_sha256": "114825d362e5e1bcd53b0f0140ff29bd3631e048b9a18822c2d8e2255fe53f5b",
   "bounds_um": [
     [
-      -1.84,
-      -36.05
+      0.755,
+      -40.589999999999996
     ],
     [
-      34.87,
-      25.265
+      29.44,
+      14.845
     ]
   ],
+  "width_nm": 28685,
+  "height_nm": 55435,
+  "area_um2": 1590.152975,
+  "routing_tracks": 4,
+  "channel_nm": 2400,
   "ports_nm": {
-    "OUT": [
-      -1380,
-      3200
+    "SUM": [
+      920,
+      2080
     ],
-    "VSS": [
-      -1380,
-      1120
+    "OUT": [
+      920,
+      320
     ],
     "VDD": [
-      -1380,
-      4320
+      920,
+      960
     ],
     "E1": [
-      -1380,
-      1760
+      920,
+      1600
     ],
     "E8": [
-      -1380,
-      2240
+      29275,
+      320
     ],
-    "SUM": [
-      -1380,
-      3680
+    "VSS": [
+      29275,
+      960
     ]
   },
   "instances": [
     {
       "name": "COUT",
-      "cell": "mimcap_2x2_15620x15625",
+      "cell": "mimcap_2x2_13410x18195",
       "x_nm": 0,
-      "y_nm": -35650,
+      "y_nm": -40190,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 15620,
-      "length": 15625,
+      "width": 13410,
+      "length": 18195,
       "units": 4,
       "nominal": 2e-12,
-      "drawn": 1.9999924e-12
-    },
-    {
-      "name": "VDD_TAP",
-      "cell": "ring_n_10120_5490",
-      "x_nm": 460,
-      "y_nm": 11870,
-      "mirrored": true
-    },
-    {
-      "name": "1",
-      "cell": "pmos_w2300_nf1",
-      "x_nm": 1380,
-      "y_nm": 9125,
-      "mirrored": true
-    },
-    {
-      "name": "2",
-      "cell": "pmos_w1100_nf1",
-      "x_nm": 4140,
-      "y_nm": 9125,
-      "mirrored": true
-    },
-    {
-      "name": "3",
-      "cell": "pmos_w1100_nf1",
-      "x_nm": 6900,
-      "y_nm": 9125,
-      "mirrored": true
-    },
-    {
-      "name": "RBIAS",
-      "cell": "res_rhi_350_8x12955",
-      "x_nm": 12420,
-      "y_nm": 22855,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 8,
-      "length": 12955,
-      "nominal": 120000.0,
-      "drawn": 120010.09240000001
+      "drawn": 1.9999992e-12
     },
     {
       "name": "ROUT",
       "cell": "res_rhi_350_2x3965",
-      "x_nm": 23460,
-      "y_nm": 13865,
+      "x_nm": 460,
+      "y_nm": 9225,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
@@ -132,6 +95,48 @@
       "length": 3965,
       "nominal": 10000.0,
       "drawn": 10001.391300000001
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_9200_4390",
+      "x_nm": 4600,
+      "y_nm": 7730,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w2300_nf1",
+      "x_nm": 5060,
+      "y_nm": 5535,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "pmos_w1100_nf1",
+      "x_nm": 7820,
+      "y_nm": 5535,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w1100_nf1",
+      "x_nm": 10580,
+      "y_nm": 5535,
+      "mirrored": true
+    },
+    {
+      "name": "RBIAS",
+      "cell": "res_rhi_350_14x7175",
+      "x_nm": 15180,
+      "y_nm": 12435,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 14,
+      "length": 7175,
+      "nominal": 120000.0,
+      "drawn": 120001.44450000003
     }
   ],
   "drc": {

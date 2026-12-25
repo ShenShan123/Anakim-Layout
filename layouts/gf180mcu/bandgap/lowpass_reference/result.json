@@ -25,141 +25,146 @@
     "Esum": "behavioral source"
   },
   "gds": "lowpass_reference.gds",
-  "gds_sha256": "b4359423cd50e8e1dcfe68673e3de5e99faee91afdc704790582717d7c28b78c",
+  "gds_sha256": "611c11230508d2a571e2982cc3e9ea089db1b8aa71c0633566adbf1d64d47ffc",
   "bounds_um": [
     [
-      -2.72,
-      -55.5
+      0.69,
+      -97.33
     ],
     [
-      107.005,
-      34.68
+      62.695,
+      12.03
     ]
   ],
+  "width_nm": 62005,
+  "height_nm": 109360,
+  "area_um2": 6780.8668,
+  "routing_tracks": 4,
+  "channel_nm": 3900,
   "ports_nm": {
+    "SUM": [
+      880,
+      3400
+    ],
     "VSS": [
-      -2040,
-      1200
-    ],
-    "VDD": [
-      -2040,
-      6500
-    ],
-    "E1": [
-      -2040,
-      2100
-    ],
-    "E8": [
-      -2040,
-      2800
+      880,
+      700
     ],
     "OUT": [
-      -2040,
-      4200
+      880,
+      1600
     ],
-    "SUM": [
-      -2040,
-      5600
+    "VDD": [
+      62505,
+      2500
+    ],
+    "E1": [
+      62505,
+      1600
+    ],
+    "E8": [
+      62505,
+      3400
     ]
   },
   "instances": [
     {
       "name": "CFIRST",
-      "cell": "mimcap_2x2_24650x25000",
+      "cell": "mimcap_1x3_28500x28905",
       "x_nm": 0,
-      "y_nm": -54800,
+      "y_nm": -91815,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 24650,
-      "length": 25000,
-      "units": 4,
+      "width": 28500,
+      "length": 28905,
+      "units": 3,
       "nominal": 5e-12,
-      "drawn": 5.000002759999999e-12
+      "drawn": 5.000118894e-12
     },
     {
       "name": "RBIAS",
-      "cell": "res_rhi_800_30x43885",
-      "x_nm": 57120,
-      "y_nm": -47085,
+      "cell": "res_rhi_800_14x94430",
+      "x_nm": 31280,
+      "y_nm": -96030,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 30,
-      "length": 43885,
+      "strips": 14,
+      "length": 94430,
       "nominal": 620000.0,
-      "drawn": 620016.6889185581
+      "drawn": 620009.3457943925
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_1x3_11115x29270",
+      "x_nm": 48960,
+      "y_nm": -92910,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 11115,
+      "length": 29270,
+      "units": 3,
+      "nominal": 2e-12,
+      "drawn": 1.9999986915e-12
+    },
+    {
+      "name": "RFIRST",
+      "cell": "res_rhi_800_12x1440",
+      "x_nm": 12920,
+      "y_nm": 6940,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 12,
+      "length": 1440,
+      "nominal": 10000.0,
+      "drawn": 9997.329773030706
+    },
+    {
+      "name": "ROUT",
+      "cell": "res_rhi_800_12x1440",
+      "x_nm": 29240,
+      "y_nm": 6940,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 12,
+      "length": 1440,
+      "nominal": 10000.0,
+      "drawn": 9997.329773030706
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_14960_7090",
-      "x_nm": 680,
-      "y_nm": 15810,
+      "cell": "ring_n_13600_6090",
+      "x_nm": 47600,
+      "y_nm": 11010,
       "mirrored": true
     },
     {
       "name": "1",
       "cell": "pmos_w600_nf1",
-      "x_nm": 2040,
-      "y_nm": 12265,
+      "x_nm": 48280,
+      "y_nm": 7965,
       "mirrored": true
     },
     {
       "name": "2",
       "cell": "pmos_w2600_nf1",
-      "x_nm": 6120,
-      "y_nm": 12265,
+      "x_nm": 52360,
+      "y_nm": 7965,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w2600_nf1",
-      "x_nm": 10200,
-      "y_nm": 12265,
+      "x_nm": 56440,
+      "y_nm": 7965,
       "mirrored": true
-    },
-    {
-      "name": "COUT",
-      "cell": "mimcap_2x1_21980x22380",
-      "x_nm": 18360,
-      "y_nm": 33980,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 21980,
-      "length": 22380,
-      "units": 2,
-      "nominal": 2e-12,
-      "drawn": 2.000095304e-12
-    },
-    {
-      "name": "RFIRST",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 70040,
-      "y_nm": 21255,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 2,
-      "length": 10355,
-      "nominal": 10000.0,
-      "drawn": 9997.997329773032
-    },
-    {
-      "name": "ROUT",
-      "cell": "res_rhi_800_2x10355",
-      "x_nm": 74120,
-      "y_nm": 21255,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 2,
-      "length": 10355,
-      "nominal": 10000.0,
-      "drawn": 9997.997329773032
     }
   ],
   "drc": {
@@ -176,8 +181,8 @@
     "unknown_resistors": 0,
     "pins": [
       "VSS",
-      "SUM",
       "OUT",
+      "SUM",
       "VDD",
       "E1",
       "E8"

@@ -2,41 +2,41 @@
 
 * cell GM_C_THIRD_ORDER
 * pin CM
-* pin P
-* pin IP
-* pin M
-* pin IM
 * pin XP_PRE
-* pin OP
-* pin BM
-* pin VDD
 * pin BP
+* pin OP
 * pin XM_PRE
+* pin BM
 * pin OM
+* pin P
+* pin M
+* pin VDD
+* pin IP
+* pin IM
 * pin VSS
-.SUBCKT GM_C_THIRD_ORDER CM P IP M IM XP_PRE OP BM VDD BP XM_PRE OM VSS
-* device instance $1 r0 *1 2.155,-3.275 NMOS
+.SUBCKT GM_C_THIRD_ORDER CM XP_PRE BP OP XM_PRE BM OM P M VDD IP IM VSS
+* device instance $1 r0 *1 28.375,8.495 NMOS
 M$1 IP VDD P VSS NMOS L=0.5U W=18.4U AS=3.5535P AD=3.5535P PS=23.79U PD=23.79U
-* device instance $9 r0 *1 10.435,-3.275 NMOS
+* device instance $9 r0 *1 36.655,8.495 NMOS
 M$9 IM VDD M VSS NMOS L=0.5U W=18.4U AS=3.5535P AD=3.5535P PS=23.79U PD=23.79U
-* device instance $17 r0 *1 2.615,13.275 PMOS
+* device instance $17 r0 *1 48.615,8.895 PMOS
 M$17 IP VSS P VDD PMOS L=0.5U W=18.4U AS=3.5535P AD=3.5535P PS=23.79U PD=23.79U
-* device instance $25 r0 *1 10.895,13.275 PMOS
+* device instance $25 r0 *1 56.895,8.895 PMOS
 M$25 IM VSS M VDD PMOS L=0.5U W=18.4U AS=3.5535P AD=3.5535P PS=23.79U PD=23.79U
-* device instance $33 r0 *1 131.88,-5.978 RHI
-R$33 XP_PRE P 7932.3087 RHI
-* device instance $35 r0 *1 132.34,15.577 RHI
-R$35 M XM_PRE 7932.3087 RHI
-* device instance $37 r0 *1 30.38,-11.313 CMIM
-C$37 XP_PRE CM 9.999962e-13 CMIM
-* device instance $39 r0 *1 67.18,-11.313 CMIM
-C$39 OP CM 9.999962e-13 CMIM
-* device instance $41 r0 *1 103.98,-11.313 CMIM
-C$41 BM CM 9.999962e-13 CMIM
-* device instance $43 r0 *1 30.84,20.912 CMIM
-C$43 BP CM 9.999962e-13 CMIM
-* device instance $45 r0 *1 67.64,20.912 CMIM
-C$45 XM_PRE CM 9.999962e-13 CMIM
-* device instance $47 r0 *1 104.44,20.912 CMIM
-C$47 OM CM 9.999962e-13 CMIM
+* device instance $36 r0 *1 19.705,9.407 RHI
+R$36 XP_PRE P 7944.2582 RHI
+* device instance $40 r0 *1 24.305,9.407 RHI
+R$40 XM_PRE M 7944.2582 RHI
+* device instance $41 r0 *1 5.522,-50.25 CMIM
+C$41 XP_PRE CM 9.999987e-13 CMIM
+* device instance $42 r0 *1 16.562,-50.25 CMIM
+C$42 BP CM 9.999987e-13 CMIM
+* device instance $43 r0 *1 27.602,-50.25 CMIM
+C$43 OP CM 9.999987e-13 CMIM
+* device instance $44 r0 *1 38.642,-50.25 CMIM
+C$44 XM_PRE CM 9.999987e-13 CMIM
+* device instance $45 r0 *1 49.682,-50.25 CMIM
+C$45 BM CM 9.999987e-13 CMIM
+* device instance $46 r0 *1 60.722,-50.25 CMIM
+C$46 OM CM 9.999987e-13 CMIM
 .ENDS GM_C_THIRD_ORDER

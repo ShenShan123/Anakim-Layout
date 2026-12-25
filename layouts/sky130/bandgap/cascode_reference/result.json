@@ -26,123 +26,72 @@
     "Esum": "behavioral source"
   },
   "gds": "cascode_reference.gds",
-  "gds_sha256": "35b8c807780d2bbbeb7fcf38ebc8a036ef146373f3dea626029f2e92cc937f71",
+  "gds_sha256": "bb163184c7e6be9fc849124d55b8d274ca26b2a6abf553cf8db59b77b4093641",
   "bounds_um": [
     [
-      -1.84,
-      -36.05
+      0.92,
+      -40.589999999999996
     ],
     [
-      34.87,
-      24.455000000000002
+      29.46,
+      13.56
     ]
   ],
+  "width_nm": 28540,
+  "height_nm": 54150,
+  "area_um2": 1545.441,
+  "routing_tracks": 5,
+  "channel_nm": 3200,
   "ports_nm": {
+    "SUM": [
+      1085,
+      2880
+    ],
     "OUT": [
-      -1380,
-      4640
+      1085,
+      480
     ],
     "VSS": [
-      -1380,
-      1120
+      29295,
+      480
     ],
     "VDD": [
-      -1380,
-      5760
-    ],
-    "BP": [
-      -1380,
-      2720
+      29295,
+      1760
     ],
     "E1": [
-      -1380,
-      3200
+      29295,
+      1120
+    ],
+    "BP": [
+      29295,
+      2400
     ],
     "E8": [
-      -1380,
-      3680
-    ],
-    "SUM": [
-      -1380,
-      5120
+      29295,
+      2880
     ]
   },
   "instances": [
     {
       "name": "COUT",
-      "cell": "mimcap_2x2_15620x15625",
+      "cell": "mimcap_2x2_13410x18195",
       "x_nm": 0,
-      "y_nm": -35650,
+      "y_nm": -40190,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 15620,
-      "length": 15625,
+      "width": 13410,
+      "length": 18195,
       "units": 4,
       "nominal": 2e-12,
-      "drawn": 1.9999924e-12
-    },
-    {
-      "name": "VDD_TAP",
-      "cell": "ring_n_15640_6190",
-      "x_nm": 460,
-      "y_nm": 14010,
-      "mirrored": true
-    },
-    {
-      "name": "1",
-      "cell": "pmos_w3000_nf1",
-      "x_nm": 1380,
-      "y_nm": 10915,
-      "mirrored": true
-    },
-    {
-      "name": "2",
-      "cell": "pmos_w2300_nf1",
-      "x_nm": 4140,
-      "y_nm": 10915,
-      "mirrored": true
-    },
-    {
-      "name": "3",
-      "cell": "pmos_w2300_nf1",
-      "x_nm": 6900,
-      "y_nm": 10915,
-      "mirrored": true
-    },
-    {
-      "name": "4",
-      "cell": "pmos_w2300_nf1",
-      "x_nm": 9660,
-      "y_nm": 10915,
-      "mirrored": true
-    },
-    {
-      "name": "5",
-      "cell": "pmos_w2300_nf1",
-      "x_nm": 12420,
-      "y_nm": 10915,
-      "mirrored": true
-    },
-    {
-      "name": "RBIAS",
-      "cell": "res_rhi_350_4x10705",
-      "x_nm": 17940,
-      "y_nm": 22045,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 350,
-      "strips": 4,
-      "length": 10705,
-      "nominal": 50000.0,
-      "drawn": 49993.3562
+      "drawn": 1.9999992e-12
     },
     {
       "name": "ROUT",
       "cell": "res_rhi_350_2x3965",
-      "x_nm": 24380,
-      "y_nm": 15305,
+      "x_nm": 1380,
+      "y_nm": 10025,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
@@ -151,6 +100,62 @@
       "length": 3965,
       "nominal": 10000.0,
       "drawn": 10001.391300000001
+    },
+    {
+      "name": "RBIAS",
+      "cell": "res_rhi_350_8x5090",
+      "x_nm": 4140,
+      "y_nm": 11150,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 8,
+      "length": 5090,
+      "nominal": 50000.0,
+      "drawn": 50017.2552
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_14720_5090",
+      "x_nm": 13800,
+      "y_nm": 9230,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w3000_nf1",
+      "x_nm": 14260,
+      "y_nm": 6690,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "pmos_w2300_nf1",
+      "x_nm": 17020,
+      "y_nm": 6690,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w2300_nf1",
+      "x_nm": 19780,
+      "y_nm": 6690,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "pmos_w2300_nf1",
+      "x_nm": 22540,
+      "y_nm": 6690,
+      "mirrored": true
+    },
+    {
+      "name": "5",
+      "cell": "pmos_w2300_nf1",
+      "x_nm": 25300,
+      "y_nm": 6690,
+      "mirrored": true
     }
   ],
   "drc": {

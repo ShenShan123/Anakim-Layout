@@ -31,225 +31,230 @@
     "Xm.Ebuf": "behavioral source"
   },
   "gds": "sallen_key.gds",
-  "gds_sha256": "d9094138c00b4c35bc69235e6ee908b4c852843dc0db94b4d1119ebacca28b2f",
+  "gds_sha256": "bb6fdf4d466603a1c08d7abe36b8dc811061975da7c8cfc8c0d9cd26983dc217",
   "bounds_um": [
     [
-      -2.72,
-      -30.884999999999998
+      -0.19000000000000006,
+      -42.120000000000005
     ],
     [
-      133.47,
-      43.685
+      105.255,
+      17.8
     ]
   ],
+  "width_nm": 105445,
+  "height_nm": 59920,
+  "area_um2": 6318.2644,
+  "routing_tracks": 7,
+  "channel_nm": 7600,
   "ports_nm": {
-    "VSS": [
-      -2040,
-      1200
-    ],
-    "P": [
-      -2040,
-      7700
-    ],
-    "VDD": [
-      -2040,
-      11600
-    ],
-    "IP": [
-      -2040,
-      4100
-    ],
-    "M": [
-      -2040,
-      5200
-    ],
-    "IM": [
-      -2040,
-      3000
-    ],
-    "XP_JUNCTION": [
-      -2040,
-      10000
-    ],
-    "OP": [
-      -2040,
-      6800
-    ],
     "XP_X": [
-      -2040,
-      10700
+      0,
+      5800
     ],
     "CM": [
-      -2040,
-      2100
+      0,
+      3600
     ],
-    "XM_JUNCTION": [
-      -2040,
-      8600
-    ],
-    "OM": [
-      -2040,
-      6100
+    "XP_JUNCTION": [
+      0,
+      2500
     ],
     "XM_X": [
-      -2040,
-      9300
+      0,
+      4700
+    ],
+    "P": [
+      0,
+      6900
+    ],
+    "XM_JUNCTION": [
+      0,
+      500
+    ],
+    "OP": [
+      0,
+      1400
+    ],
+    "M": [
+      105065,
+      5800
+    ],
+    "IP": [
+      105065,
+      2500
+    ],
+    "VDD": [
+      105065,
+      4700
+    ],
+    "VSS": [
+      105065,
+      3600
+    ],
+    "IM": [
+      105065,
+      1400
+    ],
+    "OM": [
+      105065,
+      500
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_24480_6490",
+      "name": "XP_C2",
+      "cell": "mimcap_1x2_9235x18330",
       "x_nm": 0,
-      "y_nm": -7010,
-      "mirrored": false
-    },
-    {
-      "name": "XGP_1",
-      "cell": "nmos_w2000_nf8",
-      "x_nm": 1360,
-      "y_nm": -3765,
-      "mirrored": false
-    },
-    {
-      "name": "XGM_1",
-      "cell": "nmos_w2000_nf8",
-      "x_nm": 12240,
-      "y_nm": -3765,
-      "mirrored": false
-    },
-    {
-      "name": "XP_C1",
-      "cell": "mimcap_2x1_26285x26285",
-      "x_nm": 27200,
-      "y_nm": -30185,
+      "y_nm": -40860,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 26285,
-      "length": 26285,
+      "width": 9235,
+      "length": 18330,
       "units": 2,
-      "nominal": 2.7999999999999998e-12,
-      "drawn": 2.7998965995e-12
+      "nominal": 6.999999999999999e-13,
+      "drawn": 6.999996069999999e-13
     },
     {
-      "name": "XP_C2",
-      "cell": "mimcap_1x1_18425x18610",
-      "x_nm": 87040,
-      "y_nm": -22510,
+      "name": "XM_C2",
+      "cell": "mimcap_1x2_9235x18330",
+      "x_nm": 12240,
+      "y_nm": -40860,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 9235,
+      "length": 18330,
+      "units": 2,
+      "nominal": 6.999999999999999e-13,
+      "drawn": 6.999996069999999e-13
+    },
+    {
+      "name": "XP_C1",
+      "cell": "mimcap_2x2_18425x18610",
+      "x_nm": 24480,
+      "y_nm": -41420,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
       "width": 18425,
       "length": 18610,
-      "units": 1,
-      "nominal": 6.999999999999999e-13,
-      "drawn": 7.000004884999999e-13
+      "units": 4,
+      "nominal": 2.7999999999999998e-12,
+      "drawn": 2.8000019539999996e-12
+    },
+    {
+      "name": "XM_C1",
+      "cell": "mimcap_2x2_18425x18610",
+      "x_nm": 65280,
+      "y_nm": -41420,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 18425,
+      "length": 18610,
+      "units": 4,
+      "nominal": 2.7999999999999998e-12,
+      "drawn": 2.8000019539999996e-12
     },
     {
       "name": "XP_R1",
-      "cell": "res_rhi_800_6x12395",
-      "x_nm": 111520,
-      "y_nm": -15595,
-      "mirrored": false,
+      "cell": "res_rhi_800_10x7300",
+      "x_nm": -680,
+      "y_nm": 16500,
+      "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 6,
-      "length": 12395,
+      "strips": 10,
+      "length": 7300,
       "nominal": 35714.28571428572,
-      "drawn": 35713.61815754339
+      "drawn": 35714.28571428572
+    },
+    {
+      "name": "XP_R2",
+      "cell": "res_rhi_800_10x7300",
+      "x_nm": 12920,
+      "y_nm": 16500,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 10,
+      "length": 7300,
+      "nominal": 35714.28571428572,
+      "drawn": 35714.28571428572
     },
     {
       "name": "XM_R1",
-      "cell": "res_rhi_800_6x12395",
-      "x_nm": 122400,
-      "y_nm": -15595,
-      "mirrored": false,
+      "cell": "res_rhi_800_10x7300",
+      "x_nm": 26520,
+      "y_nm": 16500,
+      "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 6,
-      "length": 12395,
+      "strips": 10,
+      "length": 7300,
       "nominal": 35714.28571428572,
-      "drawn": 35713.61815754339
+      "drawn": 35714.28571428572
+    },
+    {
+      "name": "XM_R2",
+      "cell": "res_rhi_800_10x7300",
+      "x_nm": 40120,
+      "y_nm": 16500,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 10,
+      "length": 7300,
+      "nominal": 35714.28571428572,
+      "drawn": 35714.28571428572
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_24480_6490",
-      "x_nm": 680,
-      "y_nm": 20310,
+      "cell": "ring_n_23120_5490",
+      "x_nm": 55760,
+      "y_nm": 14110,
       "mirrored": true
     },
     {
       "name": "XGP_2",
       "cell": "pmos_w2000_nf8",
-      "x_nm": 2040,
-      "y_nm": 17065,
+      "x_nm": 56440,
+      "y_nm": 11365,
       "mirrored": true
     },
     {
       "name": "XGM_2",
       "cell": "pmos_w2000_nf8",
-      "x_nm": 12920,
-      "y_nm": 17065,
+      "x_nm": 67320,
+      "y_nm": 11365,
       "mirrored": true
     },
     {
-      "name": "XM_C1",
-      "cell": "mimcap_2x1_26285x26285",
-      "x_nm": 27880,
-      "y_nm": 42985,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 26285,
-      "length": 26285,
-      "units": 2,
-      "nominal": 2.7999999999999998e-12,
-      "drawn": 2.7998965995e-12
+      "name": "VSS_TAP",
+      "cell": "ring_p_23120_5490",
+      "x_nm": 81600,
+      "y_nm": 13610,
+      "mirrored": true
     },
     {
-      "name": "XM_C2",
-      "cell": "mimcap_1x1_18425x18610",
-      "x_nm": 87720,
-      "y_nm": 35310,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 18425,
-      "length": 18610,
-      "units": 1,
-      "nominal": 6.999999999999999e-13,
-      "drawn": 7.000004884999999e-13
+      "name": "XGP_1",
+      "cell": "nmos_w2000_nf8",
+      "x_nm": 82280,
+      "y_nm": 10865,
+      "mirrored": true
     },
     {
-      "name": "XP_R2",
-      "cell": "res_rhi_800_6x12395",
-      "x_nm": 112200,
-      "y_nm": 28395,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 6,
-      "length": 12395,
-      "nominal": 35714.28571428572,
-      "drawn": 35713.61815754339
-    },
-    {
-      "name": "XM_R2",
-      "cell": "res_rhi_800_6x12395",
-      "x_nm": 123080,
-      "y_nm": 28395,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 6,
-      "length": 12395,
-      "nominal": 35714.28571428572,
-      "drawn": 35713.61815754339
+      "name": "XGM_1",
+      "cell": "nmos_w2000_nf8",
+      "x_nm": 93160,
+      "y_nm": 10865,
+      "mirrored": true
     }
   ],
   "drc": {
@@ -266,17 +271,17 @@
     "unknown_resistors": 0,
     "pins": [
       "OP",
-      "CM",
-      "P",
-      "IP",
-      "M",
-      "IM",
-      "VDD",
-      "XP_JUNCTION",
-      "XP_X",
       "OM",
+      "CM",
+      "XP_X",
+      "XP_JUNCTION",
       "XM_JUNCTION",
       "XM_X",
+      "P",
+      "M",
+      "VDD",
+      "IP",
+      "IM",
       "VSS"
     ],
     "fingers": [

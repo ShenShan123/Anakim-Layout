@@ -39,213 +39,232 @@
     "Ecode": "behavioral source"
   },
   "gds": "interpolating_flash.gds",
-  "gds_sha256": "591b281b02a899d1ec8afe1d33afb149c95a79ecfe5ab7185494b73e11984848",
+  "gds_sha256": "3dd51106dbd75ca273f24c69b376de4788c5083245203a1161929bcd308385ab",
   "bounds_um": [
     [
-      -1.84,
-      -10.925
+      0.62,
+      -21.305
     ],
     [
-      76.065,
-      22.125
+      46.625,
+      13.2
     ]
   ],
+  "width_nm": 46005,
+  "height_nm": 34505,
+  "area_um2": 1587.402525,
+  "routing_tracks": 16,
+  "channel_nm": 8480,
   "ports_nm": {
-    "VSS": [
-      -1380,
-      1120
+    "T1": [
+      785,
+      320
     ],
     "XC1_RAW": [
-      -1380,
-      6560
+      785,
+      800
     ],
-    "T1": [
-      -1380,
-      3200
+    "VSS": [
+      785,
+      1920
     ],
     "XC2_RAW": [
-      -1380,
-      7040
+      785,
+      1280
     ],
     "T2": [
-      -1380,
-      3680
+      785,
+      2560
     ],
     "XC3_RAW": [
-      -1380,
-      7520
+      785,
+      5440
     ],
     "T3": [
-      -1380,
-      4160
+      785,
+      3040
     ],
     "XC4_RAW": [
-      -1380,
-      8000
+      785,
+      5920
     ],
     "T4": [
-      -1380,
-      4640
+      46460,
+      3520
     ],
     "XC5_RAW": [
-      -1380,
-      8480
+      46460,
+      6400
     ],
     "T5": [
-      -1380,
-      5120
+      46460,
+      4000
     ],
     "XC6_RAW": [
-      -1380,
-      8960
+      46460,
+      6880
     ],
     "T6": [
-      -1380,
-      5600
+      46460,
+      4480
     ],
     "XC7_RAW": [
-      -1380,
-      9440
+      46460,
+      7360
     ],
     "T7": [
-      -1380,
-      6080
-    ],
-    "R2": [
-      -1380,
-      1760
-    ],
-    "R4": [
-      -1380,
-      2240
-    ],
-    "R6": [
-      -1380,
-      2720
+      46460,
+      4960
     ],
     "VDD": [
-      -1380,
-      10080
+      46460,
+      8000
+    ],
+    "R2": [
+      46460,
+      800
+    ],
+    "R4": [
+      46460,
+      320
+    ],
+    "R6": [
+      46460,
+      1280
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_21160_3940",
-      "x_nm": 0,
-      "y_nm": -4480,
-      "mirrored": false
-    },
-    {
-      "name": "XC1_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 920,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC2_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 3680,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC3_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 6440,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC4_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 9200,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC5_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 11960,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC6_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 14720,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
-      "name": "XC7_XBUF_1",
-      "cell": "nmos_w750_nf1",
-      "x_nm": 17480,
-      "y_nm": -2510,
-      "mirrored": false
-    },
-    {
       "name": "XC1_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 23000,
-      "y_nm": -10525,
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 0,
+      "y_nm": -20905,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
+      "width": 2560,
+      "length": 18005,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "drawn": 1.0000030000000002e-13
+    },
+    {
+      "name": "XC2_CBIT",
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 4600,
+      "y_nm": -20905,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 2560,
+      "length": 18005,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 1.0000030000000002e-13
     },
     {
       "name": "XC3_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 34040,
-      "y_nm": -10525,
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 9200,
+      "y_nm": -20905,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
+      "width": 2560,
+      "length": 18005,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "drawn": 1.0000030000000002e-13
+    },
+    {
+      "name": "XC4_CBIT",
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 13800,
+      "y_nm": -20905,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 2560,
+      "length": 18005,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 1.0000030000000002e-13
     },
     {
       "name": "XC5_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 45080,
-      "y_nm": -10525,
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 18400,
+      "y_nm": -20905,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
+      "width": 2560,
+      "length": 18005,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "drawn": 1.0000030000000002e-13
+    },
+    {
+      "name": "XC6_CBIT",
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 23000,
+      "y_nm": -20905,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 2560,
+      "length": 18005,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 1.0000030000000002e-13
     },
     {
       "name": "XC7_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 56120,
-      "y_nm": -10525,
+      "cell": "mimcap_1x1_2560x18005",
+      "x_nm": 27600,
+      "y_nm": -20905,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
+      "width": 2560,
+      "length": 18005,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
+      "drawn": 1.0000030000000002e-13
+    },
+    {
+      "name": "R0",
+      "cell": "res_rhi_690_2x1485",
+      "x_nm": 32200,
+      "y_nm": -4345,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 690,
+      "strips": 2,
+      "length": 1485,
+      "nominal": 2240.0,
+      "drawn": 2239.1391999999996
     },
     {
       "name": "R1",
       "cell": "res_rhi_690_2x1485",
-      "x_nm": 67160,
-      "y_nm": -5945,
+      "x_nm": 35880,
+      "y_nm": -4345,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 690,
+      "strips": 2,
+      "length": 1485,
+      "nominal": 2240.0,
+      "drawn": 2239.1391999999996
+    },
+    {
+      "name": "R2",
+      "cell": "res_rhi_690_2x1485",
+      "x_nm": 39560,
+      "y_nm": -4345,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -258,8 +277,8 @@
     {
       "name": "R3",
       "cell": "res_rhi_690_2x1485",
-      "x_nm": 71760,
-      "y_nm": -5945,
+      "x_nm": 43240,
+      "y_nm": -4345,
       "mirrored": false,
       "kind": "R",
       "style": "RHI",
@@ -270,130 +289,116 @@
       "drawn": 2239.1391999999996
     },
     {
+      "name": "VSS_TAP",
+      "cell": "ring_p_20240_2840",
+      "x_nm": 1840,
+      "y_nm": 11860,
+      "mirrored": true
+    },
+    {
+      "name": "XC1_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 2300,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC2_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 5060,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC3_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 7820,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC4_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 10580,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC5_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 13340,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC6_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 16100,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
+      "name": "XC7_XBUF_1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 18860,
+      "y_nm": 10440,
+      "mirrored": true
+    },
+    {
       "name": "VDD_TAP",
-      "cell": "ring_n_27600_3940",
-      "x_nm": 460,
-      "y_nm": 16080,
+      "cell": "ring_n_20240_2840",
+      "x_nm": 24840,
+      "y_nm": 12260,
       "mirrored": true
     },
     {
       "name": "XC1_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 1380,
-      "y_nm": 14110,
+      "x_nm": 25300,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC2_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 5060,
-      "y_nm": 14110,
+      "x_nm": 28060,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC3_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 8740,
-      "y_nm": 14110,
+      "x_nm": 30820,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC4_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 12420,
-      "y_nm": 14110,
+      "x_nm": 33580,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC5_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 16100,
-      "y_nm": 14110,
+      "x_nm": 36340,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC6_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 19780,
-      "y_nm": 14110,
+      "x_nm": 39100,
+      "y_nm": 10840,
       "mirrored": true
     },
     {
       "name": "XC7_XBUF_2",
       "cell": "pmos_w750_nf2",
-      "x_nm": 23460,
-      "y_nm": 14110,
+      "x_nm": 41860,
+      "y_nm": 10840,
       "mirrored": true
-    },
-    {
-      "name": "XC2_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 29900,
-      "y_nm": 21725,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
-    },
-    {
-      "name": "XC4_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 40940,
-      "y_nm": 21725,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
-    },
-    {
-      "name": "XC6_CBIT",
-      "cell": "mimcap_1x1_6745x7025",
-      "x_nm": 51980,
-      "y_nm": 21725,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6745,
-      "length": 7025,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.999985000000002e-14
-    },
-    {
-      "name": "R0",
-      "cell": "res_rhi_690_2x1485",
-      "x_nm": 63020,
-      "y_nm": 17145,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 690,
-      "strips": 2,
-      "length": 1485,
-      "nominal": 2240.0,
-      "drawn": 2239.1391999999996
-    },
-    {
-      "name": "R2",
-      "cell": "res_rhi_690_2x1485",
-      "x_nm": 67620,
-      "y_nm": 17145,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 690,
-      "strips": 2,
-      "length": 1485,
-      "nominal": 2240.0,
-      "drawn": 2239.1391999999996
     }
   ],
   "drc": {
@@ -411,7 +416,6 @@
     "pins": [
       "T1",
       "T2",
-      "T3",
       "T4",
       "T5",
       "T6",
@@ -419,6 +423,8 @@
       "R2",
       "R4",
       "R6",
+      "T3",
+      "VDD",
       "XC1_RAW",
       "XC2_RAW",
       "XC3_RAW",
@@ -426,7 +432,6 @@
       "XC5_RAW",
       "XC6_RAW",
       "XC7_RAW",
-      "VDD",
       "VSS"
     ],
     "fingers": [

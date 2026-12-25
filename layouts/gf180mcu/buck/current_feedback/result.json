@@ -33,66 +33,71 @@
     "Cfilter": "off-chip output filter"
   },
   "gds": "current_feedback.gds",
-  "gds_sha256": "e52179c5461f7344608704e63cc0a7971e758fa71e28278680057a48bca70194",
+  "gds_sha256": "53123dd12b9a915ebfb7d83d283193b3032f7a1a733ab893629d67c0effbb96a",
   "bounds_um": [
     [
-      -2.72,
-      -7.130000000000001
+      -0.34,
+      -8.93
     ],
     [
-      41.14,
-      15.93
+      39.96,
+      8.15
     ]
   ],
+  "width_nm": 40300,
+  "height_nm": 17080,
+  "area_um2": 688.324,
+  "routing_tracks": 4,
+  "channel_nm": 2020,
   "ports_nm": {
-    "VSS": [
-      -2040,
-      1200
-    ],
-    "GN": [
-      -2040,
-      2100
-    ],
-    "SW": [
-      -2040,
-      3700
+    "GP": [
+      -150,
+      210
     ],
     "VDD": [
-      -2040,
-      4800
+      -150,
+      -690
     ],
-    "GP": [
-      -2040,
-      2800
+    "GN": [
+      39770,
+      210
+    ],
+    "VSS": [
+      39770,
+      2210
+    ],
+    "SW": [
+      39770,
+      1110
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_39440_6090",
-      "x_nm": 0,
-      "y_nm": -6610,
-      "mirrored": false
-    },
-    {
-      "name": "2",
-      "cell": "nmos_w1600_nf32",
-      "x_nm": 1360,
-      "y_nm": -3565,
-      "mirrored": false
-    },
-    {
       "name": "VDD_TAP",
-      "cell": "ring_n_39440_7890",
+      "cell": "ring_n_38080_6890",
       "x_nm": 680,
-      "y_nm": 14910,
-      "mirrored": true
+      "y_nm": -7910,
+      "mirrored": false
     },
     {
       "name": "1",
       "cell": "pmos_w3400_nf32",
+      "x_nm": 1360,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_38080_5090",
+      "x_nm": 1360,
+      "y_nm": 7630,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1600_nf32",
       "x_nm": 2040,
-      "y_nm": 10965,
+      "y_nm": 5085,
       "mirrored": true
     }
   ],
@@ -110,9 +115,9 @@
     "unknown_resistors": 0,
     "pins": [
       "SW",
-      "GN",
       "VDD",
       "GP",
+      "GN",
       "VSS"
     ],
     "fingers": [

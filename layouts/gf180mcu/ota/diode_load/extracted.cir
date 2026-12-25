@@ -1,22 +1,22 @@
 * extracted
 
 * cell DIODE_LOAD
+* pin VDD
 * pin OUT
 * pin IP
 * pin IM
 * pin BIAS
-* pin VDD
 * pin VSS
-.SUBCKT DIODE_LOAD OUT IP IM BIAS VDD VSS
-* device instance $1 r0 *1 3.4,-4.06 NMOS
-M$1 \$2 IP \$4 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
-* device instance $2 r0 *1 7.48,-4.06 NMOS
-M$2 OUT IM \$4 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
-* device instance $3 r0 *1 11.47,-4.06 NMOS
-M$3 \$4 BIAS VSS VSS NMOS L=0.5U W=47.6U AS=14.416P AD=14.416P PS=59.48U
+.SUBCKT DIODE_LOAD VDD OUT IP IM BIAS VSS
+* device instance $1 r0 *1 15.64,-3.46 NMOS
+M$1 \$4 IP \$3 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $2 r0 *1 19.72,-3.46 NMOS
+M$2 OUT IM \$3 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $3 r0 *1 23.71,-3.46 NMOS
+M$3 \$3 BIAS VSS VSS NMOS L=0.5U W=47.6U AS=14.416P AD=14.416P PS=59.48U
 + PD=59.48U
-* device instance $17 r0 *1 4.08,12.26 PMOS
-M$17 \$2 \$2 VDD VDD PMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
-* device instance $18 r0 *1 8.16,12.26 PMOS
+* device instance $17 r0 *1 3.4,-3.56 PMOS
+M$17 \$4 \$4 VDD VDD PMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $18 r0 *1 7.48,-3.56 PMOS
 M$18 OUT OUT VDD VDD PMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
 .ENDS DIODE_LOAD

@@ -28,85 +28,97 @@
     "Rout": "output resistance of the ideal readout"
   },
   "gds": "bridge_readout.gds",
-  "gds_sha256": "4af57be9f417ba418940d6ec665ebc2fff39c0ee818bd1439090d7b364c70eab",
+  "gds_sha256": "cc5a1b2d66dc5777ef5c1d69ee41160a09e75c75a0959d7d7c43e2e161c0afaa",
   "bounds_um": [
     [
-      -2.72,
-      -11.61
+      0.805,
+      -13.094999999999999
     ],
     [
-      30.865,
-      24.53
+      24.2,
+      14.975000000000001
     ]
   ],
+  "width_nm": 23395,
+  "height_nm": 28070,
+  "area_um2": 656.69765,
+  "routing_tracks": 4,
+  "channel_nm": 3500,
   "ports_nm": {
-    "VSS": [
-      -2040,
-      1200
-    ],
     "IP": [
-      -2040,
-      2800
+      995,
+      2300
     ],
-    "OM": [
-      -2040,
-      3500
+    "VSS": [
+      995,
+      1400
     ],
     "IM": [
-      -2040,
-      2100
+      24010,
+      3000
     ],
     "OP": [
-      -2040,
-      4200
+      24010,
+      500
+    ],
+    "OM": [
+      24010,
+      2300
     ],
     "VDD": [
-      -2040,
-      5800
+      24010,
+      1400
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_10880_7090",
+      "name": "XPRE_CP",
+      "cell": "mimcap_1x1_5150x9095",
       "x_nm": 0,
-      "y_nm": -7610,
-      "mirrored": false
-    },
-    {
-      "name": "XPRE_1",
-      "cell": "nmos_w2600_nf1",
-      "x_nm": 1360,
-      "y_nm": -4065,
-      "mirrored": false
-    },
-    {
-      "name": "XPRE_2",
-      "cell": "nmos_w2600_nf1",
-      "x_nm": 5440,
-      "y_nm": -4065,
-      "mirrored": false
-    },
-    {
-      "name": "XPRE_CM",
-      "cell": "mimcap_1x1_6700x7010",
-      "x_nm": 13600,
-      "y_nm": -10910,
+      "y_nm": -12395,
       "mirrored": false,
       "kind": "C",
       "style": "CMIM",
-      "width": 6700,
-      "length": 7010,
+      "width": 5150,
+      "length": 9095,
       "units": 1,
       "nominal": 1e-13,
-      "drawn": 9.9998516e-14
+      "drawn": 9.999927449999999e-14
+    },
+    {
+      "name": "XPRE_CM",
+      "cell": "mimcap_1x1_5150x9095",
+      "x_nm": 8160,
+      "y_nm": -12395,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 5150,
+      "length": 9095,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.999927449999999e-14
+    },
+    {
+      "name": "XPRE_RP",
+      "cell": "res_rhi_800_6x8575",
+      "x_nm": 16320,
+      "y_nm": -10175,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 8575,
+      "nominal": 25000.0,
+      "drawn": 25003.337783711613
     },
     {
       "name": "XPRE_RTAIL",
       "cell": "res_rhi_800_2x5005",
-      "x_nm": 27200,
-      "y_nm": -8205,
-      "mirrored": false,
+      "x_nm": 680,
+      "y_nm": 10105,
+      "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
@@ -116,46 +128,39 @@
       "drawn": 4997.99732977303
     },
     {
-      "name": "XPRE_CP",
-      "cell": "mimcap_1x1_6700x7010",
-      "x_nm": 680,
-      "y_nm": 17910,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 6700,
-      "length": 7010,
-      "units": 1,
-      "nominal": 1e-13,
-      "drawn": 9.9998516e-14
+      "name": "VSS_TAP",
+      "cell": "ring_p_9520_6090",
+      "x_nm": 5440,
+      "y_nm": 10110,
+      "mirrored": true
     },
     {
-      "name": "XPRE_RP",
-      "cell": "res_rhi_800_4x13030",
-      "x_nm": 14280,
-      "y_nm": 23230,
-      "mirrored": true,
-      "kind": "R",
-      "style": "RHI",
-      "width": 800,
-      "strips": 4,
-      "length": 13030,
-      "nominal": 25000.0,
-      "drawn": 24995.994659546064
+      "name": "XPRE_1",
+      "cell": "nmos_w2600_nf1",
+      "x_nm": 6120,
+      "y_nm": 7065,
+      "mirrored": true
+    },
+    {
+      "name": "XPRE_2",
+      "cell": "nmos_w2600_nf1",
+      "x_nm": 10200,
+      "y_nm": 7065,
+      "mirrored": true
     },
     {
       "name": "XPRE_RM",
-      "cell": "res_rhi_800_4x13030",
-      "x_nm": 22440,
-      "y_nm": 23230,
+      "cell": "res_rhi_800_6x8575",
+      "x_nm": 15640,
+      "y_nm": 13675,
       "mirrored": true,
       "kind": "R",
       "style": "RHI",
       "width": 800,
-      "strips": 4,
-      "length": 13030,
+      "strips": 6,
+      "length": 8575,
       "nominal": 25000.0,
-      "drawn": 24995.994659546064
+      "drawn": 25003.337783711613
     }
   ],
   "drc": {
@@ -171,11 +176,11 @@
     "matched": true,
     "unknown_resistors": 0,
     "pins": [
-      "OM",
       "OP",
-      "IP",
-      "IM",
+      "OM",
       "VDD",
+      "IM",
+      "IP",
       "VSS"
     ],
     "fingers": [

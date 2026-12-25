@@ -24,120 +24,125 @@
   "source_sha256": "3a898bc41c1dd988d9b3ba7e0fddaffd36109c8fd92cc760d7ee5dd32554c13c",
   "left_out": {},
   "gds": "miller_2stage.gds",
-  "gds_sha256": "46e273e741f790ec26f141facab7b3a3ed46572b63e055dbcbd6b9a0fa3d5c3d",
+  "gds_sha256": "4bbc59355822d1e8c00b605d669807595473521ceb706356d7b9e0df26a516e4",
   "bounds_um": [
     [
-      -2.72,
-      -8.13
+      -0.52,
+      -19.415
     ],
     [
-      43.65,
-      35.38
+      35.02,
+      11.33
     ]
   ],
+  "width_nm": 35540,
+  "height_nm": 30745,
+  "area_um2": 1092.6773,
+  "routing_tracks": 5,
+  "channel_nm": 4200,
   "ports_nm": {
-    "VSS": [
-      -2040,
-      1200
-    ],
     "IM": [
-      -2040,
-      3500
+      -330,
+      2600
     ],
     "IP": [
-      -2040,
-      4200
+      -330,
+      1900
+    ],
+    "VSS": [
+      -330,
+      3500
     ],
     "BIAS": [
-      -2040,
-      2100
+      34830,
+      1900
     ],
     "OUT": [
-      -2040,
-      4900
+      34830,
+      1200
     ],
     "VDD": [
-      -2040,
-      7200
+      34830,
+      3500
     ]
   },
   "instances": [
     {
-      "name": "VSS_TAP",
-      "cell": "ring_p_19040_7090",
+      "name": "CC",
+      "cell": "mimcap_2x1_15815x15415",
       "x_nm": 0,
-      "y_nm": -7610,
-      "mirrored": false
+      "y_nm": -18715,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 15815,
+      "length": 15415,
+      "units": 2,
+      "nominal": 1e-12,
+      "drawn": 1.0000455715e-12
+    },
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_17680_6090",
+      "x_nm": 0,
+      "y_nm": 10810,
+      "mirrored": true
     },
     {
       "name": "1",
       "cell": "nmos_w1000_nf1",
-      "x_nm": 1360,
-      "y_nm": -4065,
-      "mirrored": false
+      "x_nm": 680,
+      "y_nm": 7765,
+      "mirrored": true
     },
     {
       "name": "2",
       "cell": "nmos_w1000_nf1",
-      "x_nm": 5440,
-      "y_nm": -4065,
-      "mirrored": false
+      "x_nm": 4760,
+      "y_nm": 7765,
+      "mirrored": true
     },
     {
       "name": "5",
       "cell": "nmos_w600_nf1",
-      "x_nm": 9520,
-      "y_nm": -4065,
-      "mirrored": false
+      "x_nm": 8840,
+      "y_nm": 7765,
+      "mirrored": true
     },
     {
       "name": "7",
       "cell": "nmos_w2600_nf1",
-      "x_nm": 13600,
-      "y_nm": -4065,
-      "mirrored": false
+      "x_nm": 12920,
+      "y_nm": 7765,
+      "mirrored": true
     },
     {
       "name": "VDD_TAP",
-      "cell": "ring_n_14960_6090",
-      "x_nm": 680,
-      "y_nm": 15510,
+      "cell": "ring_n_13600_5090",
+      "x_nm": 20400,
+      "y_nm": 10310,
       "mirrored": true
     },
     {
       "name": "3",
       "cell": "pmos_w600_nf1",
-      "x_nm": 2040,
-      "y_nm": 12465,
+      "x_nm": 21080,
+      "y_nm": 7765,
       "mirrored": true
     },
     {
       "name": "4",
       "cell": "pmos_w600_nf1",
-      "x_nm": 6120,
-      "y_nm": 12465,
+      "x_nm": 25160,
+      "y_nm": 7765,
       "mirrored": true
     },
     {
       "name": "6",
       "cell": "pmos_w1600_nf1",
-      "x_nm": 10200,
-      "y_nm": 12465,
+      "x_nm": 29240,
+      "y_nm": 7765,
       "mirrored": true
-    },
-    {
-      "name": "CC",
-      "cell": "mimcap_1x1_21980x22380",
-      "x_nm": 18360,
-      "y_nm": 34680,
-      "mirrored": true,
-      "kind": "C",
-      "style": "CMIM",
-      "width": 21980,
-      "length": 22380,
-      "units": 1,
-      "nominal": 1e-12,
-      "drawn": 1.000047652e-12
     }
   ],
   "drc": {
@@ -155,9 +160,9 @@
     "pins": [
       "OUT",
       "IM",
-      "IP",
       "BIAS",
       "VDD",
+      "IP",
       "VSS"
     ],
     "fingers": [

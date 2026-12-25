@@ -13,19 +13,23 @@ def resistance(style, width: int, strips: int, length: int) -> float:
     return strips * (ends + per_um * length / 1000)
 
 
-def _resistor_plan(tech: Tech, value: float):
+def _resistor_plan(tech: Tech, value: float, aspect: float):
     """Pick a style, a width and an even number of strips so that the block is compact and mostly body."""
     style = next(s for s in tech.resistors if value >= s.minimum)
     best = None
     for width, (ends, per_um) in style.widths.items():
-        pitch = width + 850
+        pitch = width + tech.strip_gap
         max_strips = 2 if tech.name == "sky130" and style.name == "RLO" else 80
         for strips in range(2, max_strips + 1, 2):
             length = snap((value / strips - ends) / per_um * 1000, tech.grid)
             if length < 600:
                 break
-            tall, wide = length + 5000, strips * pitch + 1000
-            score = tall * wide * (1 + 0.15 * abs(math.log(tall / wide))) * (1 + 2 * strips * ends / value)
+            total = strips * pitch - tech.strip_gap
+            if (total + 800) * length < style.sab_area:  # GF180 SB.13
+                continue
+            tall = length + (5270 if tech.name == "sky130" else 2900)
+            wide = total + 2 * tech.resistor_margin
+            score = tall * wide * (1 + abs(math.log(wide / tall / aspect))) * (1 + 2 * strips * ends / value)
             if best is None or score < best[0]:
                 best = (score, style, width, strips, length)
     if best is None:
@@ -34,15 +38,15 @@ def _resistor_plan(tech: Tech, value: float):
 
 
 @lru_cache(maxsize=None)
-def resistor(tech: Tech, value: float) -> Cell:
-    """A folded resistor. Terminals A and B are met2 bars above the strips."""
-    style, width, strips, length = _resistor_plan(tech, value)
+def resistor(tech: Tech, value: float, aspect: float = 1) -> Cell:
+    """A folded resistor with side-by-side met2 pads over the outer strips."""
+    style, width, strips, length = _resistor_plan(tech, value, aspect)
     layers, poly = tech.layers, style.name == "RHI" or tech.name != "sky130"
     cell = Cell(f"res_{style.name.lower()}_{width}_{strips}x{length}", 0)
-    pitch = width + 850
+    pitch = width + tech.strip_gap
     head = {"sky130": 2160 if poly else 1000, "gf180mcu": 900}[tech.name]
     total = (strips - 1) * pitch + width
-    cell.slots = max(2, math.ceil((total + 1600) / tech.slot))
+    cell.slots = max(2, math.ceil((total + 2 * tech.resistor_margin) / tech.slot))
     x0 = snap((cell.slots * tech.slot - total) / 2, tech.grid)
     body, contacts = layers["poly"] if poly else layers["met1"], []
     for i in range(strips):
@@ -83,36 +87,42 @@ def resistor(tech: Tech, value: float) -> Cell:
             cell.rect(met1, a, -head, b, -head + 400)
         else:
             cell.rect(met1, a, length + head - 400, b, length + head)
-    left, right = tech.slot // 2 - tech.riser_end, cell.slots * tech.slot - tech.slot // 2 + tech.riser_end
     bar, top = 700, length + head
-    for pin, strip, y in (("A", contacts[0], top + 500), ("B", contacts[-1], top + 500 + bar + 400)):
+    for pin, strip, slot in (("A", contacts[0], 0), ("B", contacts[-1], cell.slots - 1)):
         room = max(width, 700)
         cx = snap(strip + width / 2, tech.grid)
         half = snap(room / 2, tech.grid)
-        cell.rect(met1, strip, top - 100, strip + width, y + bar)
-        cell.rect(met1, cx - half, y, cx + half, y + bar)
-        cell.cuts(tech, "via1", cx - half, y, cx + half, y + bar, 80 if tech.name == "sky130" else 120)
-        cell.rect(layers["met2"], min(left, cx - half), y, max(right, cx + half), y + bar)
-        cell.pins[pin] = Pin(y, y + bar)
+        x = slot * tech.slot + tech.pitch
+        cell.rect(met1, cx - half, top, cx + half, top + bar)
+        cell.cuts(tech, "via1", cx - half, top, cx + half, top + bar, 80 if tech.name == "sky130" else 120)
+        cell.rect(layers["met2"], min(x - tech.riser_end, cx - half), top,
+                  max(x + tech.riser_end, cx + half), top + bar)
+        cell.pins[pin] = Pin(top, top + bar)
     cell.info = dict(kind="R", style=style.name, width=width, strips=strips, length=length, nominal=value,
                      drawn=resistance(style, width, strips, length))
     return cell
 
 
-def _capacitor_sides(area: float, edge: float, value: float, low: int, high: int, grid: int):
-    """Rectangle (w, l) in nm closest to a value, near square."""
+def _capacitor_sides(area: float, edge: float, value: float, low: int, high: int, grid: int, aspect: float):
+    """Solve C = a*w*h + 2*e*(w+h) near a desired width/height ratio."""
     a, e = area * 1e-6, edge * 1e-3  # per nm2 and per nm
-    side = (-4 * e + math.sqrt(16 * e * e + 4 * a * value)) / (2 * a)
-    if not low <= side <= high:
-        raise ValueError(f"capacitor side {side:.0f} nm outside {low}..{high}")
+
+    def opposite(side):
+        return (value - 2 * e * side) / (a * side + 2 * e)
+
+    b = e * (1 + aspect)
+    target = (math.sqrt(b * b + a * value * aspect) - b) / a
+    target = max(low, opposite(high), min(target, high, opposite(low)))
     best = None
     for k in range(-40, 41):
-        w = snap(side, grid) + k * grid
-        length = snap((value - 2 * e * w) / (a * w + 2 * e), grid)
+        w = snap(target, grid) + k * grid
+        length = snap(opposite(w), grid)
         if low <= w <= high and low <= length <= high:
             error = abs(a * w * length + 2 * e * (w + length) - value) / value
-            if best is None or (error, abs(w - length)) < best[0]:
-                best = ((error, abs(w - length)), w, length)
+            if best is None or (error, abs(w - target)) < best[0]:
+                best = ((error, abs(w - target)), w, length)
+    if best is None:
+        raise ValueError(f"no capacitor rectangle for {value} F within {low}..{high} nm")
     return best[1], best[2]
 
 
@@ -129,21 +139,25 @@ def _mim_unit(tech: Tech, w: int, h: int) -> Cell:
 
 
 @lru_cache(maxsize=None)
-def mim(tech: Tech, value: float) -> Cell:
+def mim(tech: Tech, value: float, aspect: float = 1) -> Cell:
     """An array of identical MIM units on one bottom plate. A is the bottom plate, B the top."""
     m, layers = tech.mim, tech.layers
     biggest = m["area"] * m["side_max"] ** 2 * 1e-6 + 4 * m["edge"] * m["side_max"] * 1e-3
-    units = max(1, math.ceil(value / biggest))
-    columns = math.ceil(math.sqrt(units))
-    rows = math.ceil(units / columns)
+    # Tile each axis independently. A long, narrow array can need extra
+    # units even when the full capacitance fits a single square unit.
+    columns = math.ceil(math.sqrt(value / biggest * aspect))
+    rows = math.ceil(math.sqrt(value / biggest / aspect))
     units = columns * rows
-    w, h = _capacitor_sides(m["area"], m["edge"], value / units, m["side_min"], m["side_max"], tech.grid)
+    w, h = _capacitor_sides(m["area"], m["edge"], value / units, m["side_min"], m["side_max"],
+                            tech.grid, aspect * rows / columns)
     unit = _mim_unit(tech, w, h)
     dx, dy = w + m["gap"], h + m["gap"]
     wide, tall = columns * dx - m["gap"], rows * dy - m["gap"]
-    # An even number of slots puts the centre between two columns. Keep every
-    # contact inside the plate even for a minimum-size, single-unit MIM.
-    slots = 2 * math.ceil((wide + 2 * m["bottom"] + 2 * m["clear"]) / (2 * tech.slot))
+    # Reserve half the 1.2 um plate spacing on either side. For the narrowest
+    # units, centre the plate between two slots to fit both terminal pads.
+    slots = math.ceil((wide + 2 * m["bottom"] + m["plate_space"]) / tech.slot)
+    if wide < 2 * tech.slot + 400:
+        slots += slots % 2
     cell = Cell(f"mimcap_{columns}x{rows}_{w}x{h}", slots)
     x = snap((slots * tech.slot - wide) / 2, tech.grid)
     cell.arrays.append((unit, x, 0, columns, rows, dx, dy))
@@ -186,10 +200,11 @@ def mim(tech: Tech, value: float) -> Cell:
 
 
 @lru_cache(maxsize=None)
-def plate(tech: Tech, value: float) -> Cell:
+def plate(tech: Tech, value: float, aspect: float = 1) -> Cell:
     """A met3-over-met2 capacitor for values below the smallest MIM. A is the lower plate, B the upper."""
     m, layers = tech.plate, tech.layers
-    w, h = _capacitor_sides(m["area"], m["edge"], value, m["side_min"], 60000, tech.grid)
+    w, h = _capacitor_sides(m["area"], m["edge"], value, max(m["side_min"], tech.slot + 600),
+                            60000, tech.grid, aspect)
     over = 1000
     cell = Cell(f"platecap_{w}x{h}", max(2, math.ceil((w + 2 * over + 600) / tech.slot)))
     x = snap((cell.slots * tech.slot - w) / 2, tech.grid)
@@ -212,10 +227,10 @@ def plate(tech: Tech, value: float) -> Cell:
     return cell
 
 
-def capacitors(tech: Tech, value: float) -> list:
+def capacitors(tech: Tech, value: float, aspect: float = 1) -> list:
     """Cells that add up to a value, split so that no bottom plate exceeds the allowed MIM area."""
     m = tech.mim
     if value < m["minimum"]:
-        return [plate(tech, value)]
+        return [plate(tech, value, aspect)]
     parts = math.ceil(value / (m["area"] * m["sheet"] * 1e-6))
-    return [mim(tech, value / parts)] * parts
+    return [mim(tech, value / parts, aspect)] * parts

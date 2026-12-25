@@ -6,26 +6,26 @@
 * pin VDD
 * pin VSS
 .SUBCKT DELAY_FOUR OUT VIN VDD VSS
-* device instance $1 r0 *1 3.4,-3.36 NMOS
-M$1 \$2 VIN VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $2 r0 *1 7.48,-3.36 NMOS
-M$2 \$3 \$2 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $3 r0 *1 11.56,-3.36 NMOS
-M$3 \$4 \$3 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $4 r0 *1 15.64,-3.36 NMOS
-M$4 OUT \$6 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
-* device instance $5 r0 *1 3.55,11.56 PMOS
-M$5 \$2 VIN VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $7 r0 *1 7.63,11.56 PMOS
-M$7 \$3 \$2 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $9 r0 *1 11.71,11.56 PMOS
-M$9 \$4 \$3 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $11 r0 *1 15.79,11.56 PMOS
-M$11 OUT \$6 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
-* device instance $13 r0 *1 34.535,11.797 RHI
-R$13 \$4 \$6 1997.99732977 RHI
-* device instance $15 r0 *1 33.997,-12.748 CMIM
-C$15 \$6 VSS 6.3996179375e-13 CMIM
-* device instance $16 r0 *1 27.882,14.735 CMIM
-C$16 OUT VSS 7.99992175e-14 CMIM
+* device instance $1 r0 *1 24.48,8.36 NMOS
+M$1 \$6 VIN VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $2 r0 *1 28.56,8.36 NMOS
+M$2 \$7 \$6 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $3 r0 *1 32.64,8.36 NMOS
+M$3 \$8 \$7 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $4 r0 *1 36.72,8.36 NMOS
+M$4 OUT \$2 VSS VSS NMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $5 r0 *1 3.55,8.86 PMOS
+M$5 \$6 VIN VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $7 r0 *1 7.63,8.86 PMOS
+M$7 \$7 \$6 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $9 r0 *1 11.71,8.86 PMOS
+M$9 \$8 \$7 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $11 r0 *1 15.79,8.86 PMOS
+M$11 OUT \$2 VDD VDD PMOS L=0.5U W=4U AS=1.76P AD=1.76P PS=7.76U PD=7.76U
+* device instance $13 r0 *1 38.16,-2.498 RHI
+R$13 \$2 \$8 1997.99732977 RHI
+* device instance $15 r0 *1 14.28,-9.55 CMIM
+C$15 \$2 VSS 6.40001016e-13 CMIM
+* device instance $16 r0 *1 32.64,-6.808 CMIM
+C$16 OUT VSS 8.00008985e-14 CMIM
 .ENDS DELAY_FOUR
