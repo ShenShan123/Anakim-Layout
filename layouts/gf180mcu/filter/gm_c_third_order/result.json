@@ -1,0 +1,312 @@
+{
+  "phase": "phase5",
+  "category": "filter",
+  "topology": "gm_c_third_order",
+  "pdk": "gf180mcu",
+  "design_id": "000283554dd65898dffe811d7f18a03b518810626d1c2db934d794739fc2067c",
+  "sizes": {
+    "cpf": 3.2,
+    "gmu": 20.0,
+    "damp": 0.7,
+    "width": 3400.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/filter/gm_c_third_order/dut.sp",
+  "source_sha256": "87d04493749471ccd283e42c9d87c52a2daa33af0d1f20cca3bd9f2b13a7cb18",
+  "left_out": {
+    "Rbp": "bias of an ideal node",
+    "Rbm": "bias of an ideal node",
+    "Ecm": "behavioral source",
+    "Xp.Gsum": "behavioral source",
+    "Xp.Gint": "behavioral source",
+    "Xp.Rbp": "bias of an ideal node",
+    "Xp.Rlp": "1 Gohm convergence aid",
+    "Xm.Gsum": "behavioral source",
+    "Xm.Gint": "behavioral source",
+    "Xm.Rbp": "bias of an ideal node",
+    "Xm.Rlp": "1 Gohm convergence aid"
+  },
+  "gds": "gm_c_third_order.gds",
+  "gds_sha256": "c47d3a331c04208d707eb11b698ce5a99d1b190acbf2ed8e53a4f3f9bb12f579",
+  "bounds_um": [
+    [
+      -2.72,
+      -32.92
+    ],
+    [
+      223.23,
+      45.720000000000006
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "P": [
+      -2040,
+      9100
+    ],
+    "VDD": [
+      -2040,
+      11600
+    ],
+    "IP": [
+      -2040,
+      5500
+    ],
+    "M": [
+      -2040,
+      6600
+    ],
+    "IM": [
+      -2040,
+      4400
+    ],
+    "XP_PRE": [
+      -2040,
+      10700
+    ],
+    "CM": [
+      -2040,
+      3500
+    ],
+    "OP": [
+      -2040,
+      8200
+    ],
+    "BM": [
+      -2040,
+      2100
+    ],
+    "BP": [
+      -2040,
+      2800
+    ],
+    "XM_PRE": [
+      -2040,
+      10000
+    ],
+    "OM": [
+      -2040,
+      7500
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_24480_7890",
+      "x_nm": 0,
+      "y_nm": -8410,
+      "mirrored": false
+    },
+    {
+      "name": "XGP_1",
+      "cell": "nmos_w3400_nf8",
+      "x_nm": 1360,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "XGM_1",
+      "cell": "nmos_w3400_nf8",
+      "x_nm": 12240,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "XP_CIN",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 27200,
+      "y_nm": -32220,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XP_CLP",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 89760,
+      "y_nm": -32220,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XM_CBP",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 152320,
+      "y_nm": -32220,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XP_RIN",
+      "cell": "res_rhi_800_4x13030",
+      "x_nm": 214880,
+      "y_nm": -16230,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 4,
+      "length": 13030,
+      "nominal": 25000.0,
+      "drawn": 24995.994659546064
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_24480_7890",
+      "x_nm": 680,
+      "y_nm": 21710,
+      "mirrored": true
+    },
+    {
+      "name": "XGP_2",
+      "cell": "pmos_w3400_nf8",
+      "x_nm": 2040,
+      "y_nm": 17765,
+      "mirrored": true
+    },
+    {
+      "name": "XGM_2",
+      "cell": "pmos_w3400_nf8",
+      "x_nm": 12920,
+      "y_nm": 17765,
+      "mirrored": true
+    },
+    {
+      "name": "XP_CBP",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 27880,
+      "y_nm": 45020,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XM_CIN",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 90440,
+      "y_nm": 45020,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XM_CLP",
+      "cell": "mimcap_2x1_27915x28320",
+      "x_nm": 153000,
+      "y_nm": 45020,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27915,
+      "length": 28320,
+      "units": 2,
+      "nominal": 3.2e-12,
+      "drawn": 3.2000033459999993e-12
+    },
+    {
+      "name": "XM_RIN",
+      "cell": "res_rhi_800_4x13030",
+      "x_nm": 215560,
+      "y_nm": 29030,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 4,
+      "length": 13030,
+      "nominal": 25000.0,
+      "drawn": 24995.994659546064
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "CM",
+      "IP",
+      "IM",
+      "P",
+      "M",
+      "VDD",
+      "XP_PRE",
+      "OP",
+      "BM",
+      "BP",
+      "XM_PRE",
+      "OM",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        3400,
+        500,
+        8
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        8
+      ]
+    ]
+  },
+  "passed": true
+}

@@ -1,0 +1,24 @@
+Anakim-Layout third-party sources
+
+The following files are derived from the gLayout repository
+https://github.com/ReaLLMASIC/gLayout
+at commit 97276267411c193037f9844716f376fcb126c3e6.
+
+Planar MOS, cut arrays and guard rings
+  Upstream files under src/glayout/primitives/ include fet.py, via_gen.py
+  and guardring.py. The SKY130 and GF180 mapping data are under src/glayout/pdk/.
+  Anakim-Layout adapted this geometry to integer nanometres and gdstk in
+  src/anakim_layout/devices/mos.py and src/anakim_layout/tech.py.
+  Copyright (c) 2024 OpenFASOC Team. See gLayout-MIT.txt.
+
+KLayout DRC decks under src/anakim_layout/verification/decks/
+
+  gf180mcu.drc
+  Unmodified from src/glayout/pdk/gf180_mapped/gf180mcu.drc.
+  Copyright 2022 GlobalFoundries pdk Authors. See Apache-2.0.txt.
+
+  sky130.lydrc
+  Derived from src/glayout/pdk/sky130_mapped/sky130.lydrc.
+  Modified by Anakim-Layout on 2026-12-24 to enable FEOL, apply licon.7
+  to tap contacts and use the metal 3 capacitor stack for the CAPM checks.
+  Distributed under GNU GPLv3. See GPL-3.0.txt.

@@ -1,0 +1,102 @@
+{
+  "bridge_readout": {
+    "Xgauge.Rp1": "external strain bridge",
+    "Xgauge.Rp2": "external strain bridge",
+    "Xgauge.Rm1": "external strain bridge",
+    "Xgauge.Rm2": "external strain bridge",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "buffered_pass": {
+    "Rbuf": "output resistance of the ideal gate buffer"
+  },
+  "cmos_driver": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "current_feedback": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "dummy_hold": {
+    "Rs": "signal source resistance",
+    "Rleak": "leakage model",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gm_c_biquad": {
+    "Rbp": "bias of an ideal node",
+    "Rbm": "bias of an ideal node"
+  },
+  "gm_c_third_order": {
+    "Rbp": "bias of an ideal node",
+    "Rbm": "bias of an ideal node",
+    "Xp.Rbp": "bias of an ideal node",
+    "Xp.Rlp": "1 Gohm convergence aid",
+    "Xm.Rbp": "bias of an ideal node",
+    "Xm.Rlp": "1 Gohm convergence aid"
+  },
+  "half_bridge": {
+    "Xgauge.Rp1": "external strain bridge",
+    "Xgauge.Rp2": "external strain bridge",
+    "Xgauge.Rm1": "external strain bridge",
+    "Xgauge.Rm2": "external strain bridge",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "interleaved_pwm": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cswb": "switch-node capacitance model",
+    "Resrb": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "interpolating_flash": {
+    "Ra0": "load of an ideal source",
+    "Ra2": "load of an ideal source",
+    "Ra4": "load of an ideal source",
+    "Ra6": "load of an ideal source",
+    "Ra8": "load of an ideal source"
+  },
+  "pmos_bridge": {
+    "Xgauge.Rp1": "external strain bridge",
+    "Xgauge.Rp2": "external strain bridge",
+    "Xgauge.Rm1": "external strain bridge",
+    "Xgauge.Rm2": "external strain bridge",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "sallen_key": {
+    "Rbp": "bias of an ideal node",
+    "Rbm": "bias of an ideal node",
+    "Xp.Rbp": "bias of an ideal node",
+    "Xm.Rbp": "bias of an ideal node"
+  },
+  "series_hold": {
+    "Rs": "signal source resistance",
+    "Cmid": "20 fF parasitic model",
+    "Rmid": "1 Gohm convergence aid",
+    "Rleak": "leakage model",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "snubber_pwm": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "synchronous_pwm": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "tg_hold": {
+    "Rs": "signal source resistance",
+    "Rleak": "leakage model",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "two_section": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfirst": "off-chip output filter",
+    "Rpost": "off-chip output filter",
+    "Cfilter": "off-chip output filter"
+  }
+}

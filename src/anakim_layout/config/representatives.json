@@ -1,0 +1,17 @@
+{
+  "adc": "flash_3b",
+  "bandgap": "dual_pnp",
+  "buck": "cmos_driver",
+  "comparator": "n_latch",
+  "converter": "flying_cap_2to1",
+  "dac": "weighted_3b",
+  "delay": "delay_pair",
+  "differential": "dual_stage",
+  "filter": "gm_c_biquad",
+  "ldo": "miller_pass",
+  "mux": "tg_mux",
+  "opamp": "miller_2stage",
+  "ota": "ota_5t",
+  "sampler": "tg_hold",
+  "sensor": "bridge_readout"
+}

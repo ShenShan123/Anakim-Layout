@@ -1,0 +1,32 @@
+* extracted
+
+* cell GM_C_BIQUAD
+* pin CM
+* pin P
+* pin IP
+* pin M
+* pin IM
+* pin VDD
+* pin BP
+* pin BM
+* pin OM
+* pin OP
+* pin VSS
+.SUBCKT GM_C_BIQUAD CM P IP M IM VDD BP BM OM OP VSS
+* device instance $1 r0 *1 2.155,-2.425 NMOS
+M$1 IP VDD P VSS NMOS L=0.5U W=4.8U AS=0.927P AD=0.927P PS=8.49U PD=8.49U
+* device instance $9 r0 *1 10.435,-2.425 NMOS
+M$9 IM VDD M VSS NMOS L=0.5U W=4.8U AS=0.927P AD=0.927P PS=8.49U PD=8.49U
+* device instance $17 r0 *1 2.615,11.465 PMOS
+M$17 IP VSS P VDD PMOS L=0.5U W=4.8U AS=0.927P AD=0.927P PS=8.49U PD=8.49U
+* device instance $25 r0 *1 10.895,11.465 PMOS
+M$25 IM VSS M VDD PMOS L=0.5U W=4.8U AS=0.927P AD=0.927P PS=8.49U PD=8.49U
+* device instance $33 r0 *1 30.38,-27.838 CMIM
+C$33 BP CM 1.9999924e-12 CMIM
+* device instance $35 r0 *1 67.18,-27.838 CMIM
+C$35 BM CM 1.9999924e-12 CMIM
+* device instance $41 r0 *1 30.84,19.952 CMIM
+C$41 OP CM 1.9999924e-12 CMIM
+* device instance $43 r0 *1 67.64,19.952 CMIM
+C$43 OM CM 1.9999924e-12 CMIM
+.ENDS GM_C_BIQUAD

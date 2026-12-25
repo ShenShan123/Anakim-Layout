@@ -1,0 +1,36 @@
+* extracted
+
+* cell N_LATCH
+* pin OM
+* pin OP
+* pin EN
+* pin IP
+* pin IM
+* pin VDD
+* pin VSS
+.SUBCKT N_LATCH OM OP EN IP IM VDD VSS
+* device instance $1 r0 *1 1.975,-2.675 NMOS
+M$1 \$35 EN \$34 VSS NMOS L=0.5U W=4.4U AS=0.9735P AD=0.9735P PS=7.27U PD=7.27U
+* device instance $5 r0 *1 6.945,-2.675 NMOS
+M$5 OM IP \$35 VSS NMOS L=0.5U W=2.2U AS=0.6105P AD=0.6105P PS=4.41U PD=4.41U
+* device instance $7 r0 *1 10.625,-2.675 NMOS
+M$7 OP IM \$35 VSS NMOS L=0.5U W=2.2U AS=0.6105P AD=0.6105P PS=4.41U PD=4.41U
+* device instance $9 r0 *1 2.76,9.475 PMOS
+M$9 OP OM VDD VDD PMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
+* device instance $10 r0 *1 5.52,9.475 PMOS
+M$10 OM OP VDD VDD PMOS L=0.5U W=1.1U AS=0.429P AD=0.429P PS=2.98U PD=2.98U
+* device instance $11 r0 *1 8.325,9.475 PMOS
+M$11 OP EN VDD VDD PMOS L=0.5U W=2.2U AS=0.6105P AD=0.6105P PS=4.41U PD=4.41U
+* device instance $13 r0 *1 12.005,9.475 PMOS
+M$13 OM EN VDD VDD PMOS L=0.5U W=2.2U AS=0.6105P AD=0.6105P PS=4.41U PD=4.41U
+* device instance $46 r0 *1 54.02,-22.175 RHI
+R$46 OP VDD 1280085.6416 RHI
+* device instance $47 r0 *1 69.32,-7.79 RHI
+R$47 \$34 VSS 15997.2812 RHI
+* device instance $80 r0 *1 55.4,28.575 RHI
+R$80 VDD OM 1280085.6416 RHI
+* device instance $81 r0 *1 61.64,-7.438 CMIM
+C$81 OP VDD 1.28e-13 CMIM
+* device instance $82 r0 *1 63.02,13.837 CMIM
+C$82 OM VDD 1.28e-13 CMIM
+.ENDS N_LATCH

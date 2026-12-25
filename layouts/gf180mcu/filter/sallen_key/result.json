@@ -1,0 +1,310 @@
+{
+  "phase": "phase5",
+  "category": "filter",
+  "topology": "sallen_key",
+  "pdk": "gf180mcu",
+  "design_id": "00215174c9b41a70bc8ad35d6c9c170f930ad2e1bc867d55de9b2f45b473c171",
+  "sizes": {
+    "cpf": 1.4,
+    "gmu": 28.0,
+    "damp": 1.0,
+    "width": 2000.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/filter/sallen_key/dut.sp",
+  "source_sha256": "aa11a124f462c25dc5d25beeb6c4cbc2a60442a4c512e77e1ebd610264bb2663",
+  "left_out": {
+    "Rbp": "bias of an ideal node",
+    "Rbm": "bias of an ideal node",
+    "Ecm": "behavioral source",
+    "Xp.Ebp": "behavioral source",
+    "Xp.Rbp": "bias of an ideal node",
+    "Xp.Ebuf": "behavioral source",
+    "Xm.Ebp": "behavioral source",
+    "Xm.Rbp": "bias of an ideal node",
+    "Xm.Ebuf": "behavioral source"
+  },
+  "gds": "sallen_key.gds",
+  "gds_sha256": "d9094138c00b4c35bc69235e6ee908b4c852843dc0db94b4d1119ebacca28b2f",
+  "bounds_um": [
+    [
+      -2.72,
+      -30.884999999999998
+    ],
+    [
+      133.47,
+      43.685
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "P": [
+      -2040,
+      7700
+    ],
+    "VDD": [
+      -2040,
+      11600
+    ],
+    "IP": [
+      -2040,
+      4100
+    ],
+    "M": [
+      -2040,
+      5200
+    ],
+    "IM": [
+      -2040,
+      3000
+    ],
+    "XP_JUNCTION": [
+      -2040,
+      10000
+    ],
+    "OP": [
+      -2040,
+      6800
+    ],
+    "XP_X": [
+      -2040,
+      10700
+    ],
+    "CM": [
+      -2040,
+      2100
+    ],
+    "XM_JUNCTION": [
+      -2040,
+      8600
+    ],
+    "OM": [
+      -2040,
+      6100
+    ],
+    "XM_X": [
+      -2040,
+      9300
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_24480_6490",
+      "x_nm": 0,
+      "y_nm": -7010,
+      "mirrored": false
+    },
+    {
+      "name": "XGP_1",
+      "cell": "nmos_w2000_nf8",
+      "x_nm": 1360,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "XGM_1",
+      "cell": "nmos_w2000_nf8",
+      "x_nm": 12240,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "XP_C1",
+      "cell": "mimcap_2x1_26285x26285",
+      "x_nm": 27200,
+      "y_nm": -30185,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 26285,
+      "length": 26285,
+      "units": 2,
+      "nominal": 2.7999999999999998e-12,
+      "drawn": 2.7998965995e-12
+    },
+    {
+      "name": "XP_C2",
+      "cell": "mimcap_1x1_18425x18610",
+      "x_nm": 87040,
+      "y_nm": -22510,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 18425,
+      "length": 18610,
+      "units": 1,
+      "nominal": 6.999999999999999e-13,
+      "drawn": 7.000004884999999e-13
+    },
+    {
+      "name": "XP_R1",
+      "cell": "res_rhi_800_6x12395",
+      "x_nm": 111520,
+      "y_nm": -15595,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 12395,
+      "nominal": 35714.28571428572,
+      "drawn": 35713.61815754339
+    },
+    {
+      "name": "XM_R1",
+      "cell": "res_rhi_800_6x12395",
+      "x_nm": 122400,
+      "y_nm": -15595,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 12395,
+      "nominal": 35714.28571428572,
+      "drawn": 35713.61815754339
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_24480_6490",
+      "x_nm": 680,
+      "y_nm": 20310,
+      "mirrored": true
+    },
+    {
+      "name": "XGP_2",
+      "cell": "pmos_w2000_nf8",
+      "x_nm": 2040,
+      "y_nm": 17065,
+      "mirrored": true
+    },
+    {
+      "name": "XGM_2",
+      "cell": "pmos_w2000_nf8",
+      "x_nm": 12920,
+      "y_nm": 17065,
+      "mirrored": true
+    },
+    {
+      "name": "XM_C1",
+      "cell": "mimcap_2x1_26285x26285",
+      "x_nm": 27880,
+      "y_nm": 42985,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 26285,
+      "length": 26285,
+      "units": 2,
+      "nominal": 2.7999999999999998e-12,
+      "drawn": 2.7998965995e-12
+    },
+    {
+      "name": "XM_C2",
+      "cell": "mimcap_1x1_18425x18610",
+      "x_nm": 87720,
+      "y_nm": 35310,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 18425,
+      "length": 18610,
+      "units": 1,
+      "nominal": 6.999999999999999e-13,
+      "drawn": 7.000004884999999e-13
+    },
+    {
+      "name": "XP_R2",
+      "cell": "res_rhi_800_6x12395",
+      "x_nm": 112200,
+      "y_nm": 28395,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 12395,
+      "nominal": 35714.28571428572,
+      "drawn": 35713.61815754339
+    },
+    {
+      "name": "XM_R2",
+      "cell": "res_rhi_800_6x12395",
+      "x_nm": 123080,
+      "y_nm": 28395,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 12395,
+      "nominal": 35714.28571428572,
+      "drawn": 35713.61815754339
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OP",
+      "CM",
+      "P",
+      "IP",
+      "M",
+      "IM",
+      "VDD",
+      "XP_JUNCTION",
+      "XP_X",
+      "OM",
+      "XM_JUNCTION",
+      "XM_X",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        2000,
+        500,
+        8
+      ],
+      [
+        "NMOS",
+        2000,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        8
+      ]
+    ]
+  },
+  "passed": true
+}

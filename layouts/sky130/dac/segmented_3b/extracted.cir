@@ -1,0 +1,40 @@
+* extracted
+
+* cell SEGMENTED_3B
+* pin U1
+* pin B2
+* pin U3
+* pin B0
+* pin OUT
+* pin VDD
+* pin VSS
+.SUBCKT SEGMENTED_3B U1 B2 U3 B0 OUT VDD VSS
+* device instance $1 r0 *1 2.3,-3.62 NMOS
+M$1 \$4 U1 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $2 r0 *1 5.06,-3.62 NMOS
+M$2 \$5 B2 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $3 r0 *1 7.82,-3.62 NMOS
+M$3 \$6 U3 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $4 r0 *1 10.58,-3.62 NMOS
+M$4 \$7 B0 VSS VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $5 r0 *1 2.805,11.38 PMOS
+M$5 \$4 U1 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $7 r0 *1 6.485,11.38 PMOS
+M$7 \$5 B2 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $9 r0 *1 10.165,11.38 PMOS
+M$9 \$6 U3 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $11 r0 *1 13.845,11.38 PMOS
+M$11 \$7 B0 VDD VDD PMOS L=0.5U W=6U AS=1.665P AD=1.665P PS=10.11U PD=10.11U
+* device instance $15 r0 *1 36.94,-11.388 RHI
+R$15 \$7 OUT 64009.7222 RHI
+* device instance $20 r0 *1 23.88,15.15 RHI
+R$20 \$4 OUT 31994.5624 RHI
+* device instance $24 r0 *1 30.32,15.15 RHI
+R$24 \$5 OUT 31994.5624 RHI
+* device instance $28 r0 *1 36.76,15.15 RHI
+R$28 \$6 OUT 31994.5624 RHI
+* device instance $32 r0 *1 43.2,18.747 RHI
+R$32 VSS OUT 64009.7222 RHI
+* device instance $33 r0 *1 23.917,-10.578 CMIM
+C$33 OUT VSS 4.0000985e-13 CMIM
+.ENDS SEGMENTED_3B

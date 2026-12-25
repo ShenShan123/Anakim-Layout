@@ -1,0 +1,207 @@
+{
+  "phase": "phase1",
+  "category": "bandgap",
+  "topology": "lowpass_reference",
+  "pdk": "sky130",
+  "design_id": "0001410938e976efd83f388805672b550783c8cedcb1ed55874bf455ad18786c",
+  "sizes": {
+    "rbk": 620.0,
+    "kptat": 18.0,
+    "biasw": 1400.0,
+    "branch": 600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "circuits/bandgap/lowpass_reference/dut.sp",
+  "source_sha256": "ec5252deeec835bd0d5f47104e37290cd82c7e54c56ec1eacd2c6e5752db47d3",
+  "left_out": {
+    "Qsmall": "external bipolar pair",
+    "Qlarge": "external bipolar pair",
+    "Esum": "behavioral source"
+  },
+  "gds": "lowpass_reference.gds",
+  "gds_sha256": "573471d724e22fa68c450f3f7b9bf37946b5aa7a26e9f4eea9897b2a889ce4cc",
+  "bounds_um": [
+    [
+      -1.84,
+      -55.14
+    ],
+    [
+      76.525,
+      41.97
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -1380,
+      1120
+    ],
+    "SUM": [
+      -1380,
+      4160
+    ],
+    "OUT": [
+      -1380,
+      3200
+    ],
+    "VDD": [
+      -1380,
+      4800
+    ],
+    "E1": [
+      -1380,
+      1760
+    ],
+    "E8": [
+      -1380,
+      2240
+    ]
+  },
+  "instances": [
+    {
+      "name": "CFIRST",
+      "cell": "mimcap_3x3_16475x16480",
+      "x_nm": 0,
+      "y_nm": -54740,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 16475,
+      "length": 16480,
+      "units": 9,
+      "nominal": 5e-12,
+      "drawn": 4.9998501000000004e-12
+    },
+    {
+      "name": "RFIRST",
+      "cell": "res_rhi_350_2x3965",
+      "x_nm": 55200,
+      "y_nm": -8425,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 3965,
+      "nominal": 10000.0,
+      "drawn": 10001.391300000001
+    },
+    {
+      "name": "ROUT",
+      "cell": "res_rhi_350_2x3965",
+      "x_nm": 58880,
+      "y_nm": -8425,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 3965,
+      "nominal": 10000.0,
+      "drawn": 10001.391300000001
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_10120_4590",
+      "x_nm": 460,
+      "y_nm": 11450,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1400_nf1",
+      "x_nm": 1380,
+      "y_nm": 9155,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 4140,
+      "y_nm": 9155,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 6900,
+      "y_nm": 9155,
+      "mirrored": true
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_2x2_15620x15625",
+      "x_nm": 12420,
+      "y_nm": 41570,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 15620,
+      "length": 15625,
+      "units": 4,
+      "nominal": 2e-12,
+      "drawn": 1.9999924e-12
+    },
+    {
+      "name": "RBIAS",
+      "cell": "res_rhi_350_22x24805",
+      "x_nm": 49220,
+      "y_nm": 35185,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 22,
+      "length": 24805,
+      "nominal": 620000.0,
+      "drawn": 620033.0411
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 381
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "VSS",
+      "SUM",
+      "OUT",
+      "VDD",
+      "E1",
+      "E8"
+    ],
+    "fingers": [
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        1400,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

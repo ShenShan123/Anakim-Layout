@@ -1,0 +1,147 @@
+{
+  "klayout": "KLayout 0.29.12",
+  "layouts": 120,
+  "passed": 120,
+  "clean": true,
+  "classes_passed": {
+    "gf180mcu": [
+      "adc",
+      "bandgap",
+      "buck",
+      "comparator",
+      "converter",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "ldo",
+      "mux",
+      "opamp",
+      "ota",
+      "sampler",
+      "sensor"
+    ],
+    "sky130": [
+      "adc",
+      "bandgap",
+      "buck",
+      "comparator",
+      "converter",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "ldo",
+      "mux",
+      "opamp",
+      "ota",
+      "sampler",
+      "sensor"
+    ]
+  },
+  "decks": {
+    "gf180mcu": {
+      "drc": {
+        "file": "gf180mcu.drc",
+        "sha256": "8bfe72f17e9fcaafaa63481f4f3569dbb91c8beccf2544cb3c9adf31aaa65b25",
+        "options": {
+          "run_mode": "flat",
+          "metal_top": "9K",
+          "metal_level": "5LM",
+          "mim_option": "B",
+          "thr": 1
+        }
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "3df467a4eeb88030322b54b0344af882b01d8e3805e5e22def47edfcf3e8b473",
+        "process_data_sha256": "e6bc052cb566a05cbcb81b2c6d5586b202190058669af026c29eeedc514701b9"
+      }
+    },
+    "sky130": {
+      "drc": {
+        "file": "sky130.lydrc",
+        "sha256": "582eb9cc0a2bbd55eb93ebdedb478d1609c050f9ad8f9eb22bd84ccb170cec6a",
+        "options": {}
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "3df467a4eeb88030322b54b0344af882b01d8e3805e5e22def47edfcf3e8b473",
+        "process_data_sha256": "7e388debadf7da4f9e4bf4c4713f1328c311a36fe91ee0a62a41c2f84c7440b3"
+      }
+    }
+  },
+  "negative_controls": {
+    "gf180mcu": {
+      "drc": {
+        "M2.1": 1,
+        "M2.2a": 1,
+        "M2.3": 1,
+        "V2.3b": 1,
+        "metal2_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "sky130": {
+      "drc": {
+        "licon.7": 1,
+        "capm.3": 4,
+        "m1.1": 1,
+        "m1.2": 1,
+        "via.4a": 1,
+        "m1_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  }
+}

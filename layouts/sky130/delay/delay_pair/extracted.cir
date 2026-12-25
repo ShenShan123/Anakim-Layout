@@ -1,0 +1,23 @@
+* extracted
+
+* cell DELAY_PAIR
+* pin OUT
+* pin VIN
+* pin VDD
+* pin VSS
+.SUBCKT DELAY_PAIR OUT VIN VDD VSS
+* device instance $1 r0 *1 2.3,-2.825 NMOS
+M$1 \$2 VIN VSS VSS NMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
+* device instance $2 r0 *1 5.06,-2.825 NMOS
+M$2 OUT \$4 VSS VSS NMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
+* device instance $3 r0 *1 2.805,8.185 PMOS
+M$3 \$2 VIN VDD VDD PMOS L=0.5U W=2.8U AS=0.777P AD=0.777P PS=5.31U PD=5.31U
+* device instance $5 r0 *1 6.485,8.185 PMOS
+M$5 OUT \$4 VDD VDD PMOS L=0.5U W=2.8U AS=0.777P AD=0.777P PS=5.31U PD=5.31U
+* device instance $7 r0 *1 13.79,9.947 RHI
+R$7 \$2 \$4 500.3316 RHI
+* device instance $9 r0 *1 17.48,-9.833 CMIM
+C$9 \$4 VSS 3.200173e-13 CMIM
+* device instance $10 r0 *1 23.46,9.515 CMIM
+C$10 OUT VSS 1.00018e-14 CMIM
+.ENDS DELAY_PAIR

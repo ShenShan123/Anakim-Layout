@@ -1,0 +1,33 @@
+* extracted
+
+* cell WEIGHTED_3B
+* pin OUT
+* pin B2
+* pin B1
+* pin B0
+* pin VDD
+* pin VSS
+.SUBCKT WEIGHTED_3B OUT B2 B1 B0 VDD VSS
+* device instance $1 r0 *1 2.3,-3.025 NMOS
+M$1 \$3 B2 VSS VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
+* device instance $2 r0 *1 5.06,-3.025 NMOS
+M$2 \$4 B1 VSS VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
+* device instance $3 r0 *1 7.82,-3.025 NMOS
+M$3 \$5 B0 VSS VSS NMOS L=0.5U W=1.8U AS=0.702P AD=0.702P PS=4.38U PD=4.38U
+* device instance $4 r0 *1 2.805,9.825 PMOS
+M$4 \$3 B2 VDD VDD PMOS L=0.5U W=3.6U AS=0.999P AD=0.999P PS=6.51U PD=6.51U
+* device instance $6 r0 *1 6.485,9.825 PMOS
+M$6 \$4 B1 VDD VDD PMOS L=0.5U W=3.6U AS=0.999P AD=0.999P PS=6.51U PD=6.51U
+* device instance $8 r0 *1 10.165,9.825 PMOS
+M$8 \$5 B0 VDD VDD PMOS L=0.5U W=3.6U AS=0.999P AD=0.999P PS=6.51U PD=6.51U
+* device instance $10 r0 *1 31.6,-9.858 RHI
+R$10 \$4 OUT 25196.9119 RHI
+* device instance $15 r0 *1 20.2,16.257 RHI
+R$15 \$5 OUT 50393.8238 RHI
+* device instance $19 r0 *1 26.64,16.257 RHI
+R$19 VSS OUT 50393.8238 RHI
+* device instance $20 r0 *1 29.3,13.427 RHI
+R$20 OUT \$3 12604.4307 RHI
+* device instance $22 r0 *1 21.157,-10.138 CMIM
+C$22 OUT VSS 3.5499985e-13 CMIM
+.ENDS WEIGHTED_3B

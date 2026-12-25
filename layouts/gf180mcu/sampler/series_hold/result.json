@@ -1,0 +1,200 @@
+{
+  "phase": "phase5",
+  "category": "sampler",
+  "topology": "series_hold",
+  "pdk": "gf180mcu",
+  "design_id": "00537a59121a71d6abe90a9db533cb952a077cd5cab3b805180446a2ae4b0cad",
+  "sizes": {
+    "cpf": 0.2,
+    "rsk": 0.4,
+    "leakmeg": 2.0,
+    "width": 3400.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/sampler/series_hold/dut.sp",
+  "source_sha256": "17ec9ea1bde2d4ab4bf81c6141408fd290d761896512f2fe92af2c669f1880f4",
+  "left_out": {
+    "Rs": "signal source resistance",
+    "Cmid": "20 fF parasitic model",
+    "Rmid": "1 Gohm convergence aid",
+    "Rleak": "leakage model",
+    "Eread": "behavioral source",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gds": "series_hold.gds",
+  "gds_sha256": "21b6d564553cab30d4d84949e302d8d31e3ee3be3fd851c21c2836671927cd20",
+  "bounds_um": [
+    [
+      -2.72,
+      -14.565
+    ],
+    [
+      31.345,
+      16.93
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "TRACK": [
+      -2040,
+      4900
+    ],
+    "MID": [
+      -2040,
+      3500
+    ],
+    "SRC": [
+      -2040,
+      4200
+    ],
+    "MEM": [
+      -2040,
+      2800
+    ],
+    "VDD": [
+      -2040,
+      5800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_14960_7890",
+      "x_nm": 0,
+      "y_nm": -8410,
+      "mirrored": false
+    },
+    {
+      "name": "XCLOCK_1",
+      "cell": "nmos_w3400_nf1",
+      "x_nm": 1360,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "XFIRST_1",
+      "cell": "nmos_w3400_nf2",
+      "x_nm": 5440,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "XSECOND_1",
+      "cell": "nmos_w3400_nf2",
+      "x_nm": 9520,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "CHOLD",
+      "cell": "mimcap_1x1_9615x9965",
+      "x_nm": 17680,
+      "y_nm": -13865,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 9615,
+      "length": 9965,
+      "units": 1,
+      "nominal": 2e-13,
+      "drawn": 2.0000064324999996e-13
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_14960_7890",
+      "x_nm": 680,
+      "y_nm": 15910,
+      "mirrored": true
+    },
+    {
+      "name": "XCLOCK_2",
+      "cell": "pmos_w3400_nf2",
+      "x_nm": 2040,
+      "y_nm": 11965,
+      "mirrored": true
+    },
+    {
+      "name": "XFIRST_2",
+      "cell": "pmos_w3400_nf2",
+      "x_nm": 6120,
+      "y_nm": 11965,
+      "mirrored": true
+    },
+    {
+      "name": "XSECOND_2",
+      "cell": "pmos_w3400_nf2",
+      "x_nm": 10200,
+      "y_nm": 11965,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SRC",
+      "MID",
+      "MEM",
+      "TRACK",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        3400,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        2
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        2
+      ]
+    ]
+  },
+  "passed": true
+}

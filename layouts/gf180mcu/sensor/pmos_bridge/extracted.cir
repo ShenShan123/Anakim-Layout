@@ -1,0 +1,25 @@
+* extracted
+
+* cell PMOS_BRIDGE
+* pin VSS
+* pin OP
+* pin OM
+* pin VDD
+* pin IP
+* pin IM
+.SUBCKT PMOS_BRIDGE VSS OP OM VDD IP IM
+* device instance $1 r0 *1 4.08,11.16 PMOS
+M$1 OM IP \$5 VDD PMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $2 r0 *1 8.16,11.16 PMOS
+M$2 OP IM \$5 VDD PMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $3 r0 *1 15.495,12.702 RHI
+R$3 \$5 VDD 4997.99732977 RHI
+* device instance $5 r0 *1 19.575,15.377 RHI
+R$5 VSS OP 9997.99732977 RHI
+* device instance $8 r0 *1 25.305,15.377 RHI
+R$8 OM VSS 9997.99732977 RHI
+* device instance $9 r0 *1 6.8,-7.405 CMIM
+C$9 OP VSS 9.9998516e-14 CMIM
+* device instance $10 r0 *1 20.4,-7.405 CMIM
+C$10 OM VSS 9.9998516e-14 CMIM
+.ENDS PMOS_BRIDGE

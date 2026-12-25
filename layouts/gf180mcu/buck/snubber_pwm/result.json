@@ -1,0 +1,162 @@
+{
+  "phase": "phase1",
+  "category": "buck",
+  "topology": "snubber_pwm",
+  "pdk": "gf180mcu",
+  "design_id": "000d144dea72370fabda76b08a9f5514384eb99b3f02f48657db788718f85cd9",
+  "sizes": {
+    "luh": 63.0,
+    "cpf": 470.0,
+    "gainfb": 0.82,
+    "highw": 1000.0,
+    "loww": 1000.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/buck/snubber_pwm/dut.sp",
+  "source_sha256": "bb23aceaaba05427ab8b7e435bb4659c3e82101e2af4097bfd9e2331ea686414",
+  "left_out": {
+    "Vramp": "ideal source",
+    "Ectrl": "behavioral source",
+    "Ehigh": "behavioral source",
+    "Elow": "behavioral source",
+    "Glow": "behavioral source",
+    "Ghigh": "behavioral source",
+    "Csw": "switch-node capacitance model",
+    "Lfilter": "off-chip inductor",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "gds": "snubber_pwm.gds",
+  "gds_sha256": "35ddf1d533f9a47c3713eb05b6df527c02dfb3f90afc5ccecb4626ebdf344b32",
+  "bounds_um": [
+    [
+      -2.72,
+      -50.260000000000005
+    ],
+    [
+      91.13,
+      16.575
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "GN": [
+      -2040,
+      2100
+    ],
+    "SW": [
+      -2040,
+      4400
+    ],
+    "VDD": [
+      -2040,
+      5500
+    ],
+    "GP": [
+      -2040,
+      2800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_39440_5490",
+      "x_nm": 0,
+      "y_nm": -6010,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1000_nf32",
+      "x_nm": 1360,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "CSNUB",
+      "cell": "mimcap_2x2_21980x22380",
+      "x_nm": 42160,
+      "y_nm": -49560,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 21980,
+      "length": 22380,
+      "units": 4,
+      "nominal": 4e-12,
+      "drawn": 4.000190608e-12
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_39440_5490",
+      "x_nm": 680,
+      "y_nm": 13210,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1000_nf32",
+      "x_nm": 2040,
+      "y_nm": 10465,
+      "mirrored": true
+    },
+    {
+      "name": "RSNUB",
+      "cell": "res_rlo_1000_2x5375",
+      "x_nm": 42840,
+      "y_nm": 15275,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RLO",
+      "width": 1000,
+      "strips": 2,
+      "length": 5375,
+      "nominal": 100.0,
+      "drawn": 99.9746192893401
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SW",
+      "GN",
+      "VDD",
+      "GP",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1000,
+        500,
+        32
+      ],
+      [
+        "PMOS",
+        1000,
+        500,
+        32
+      ]
+    ]
+  },
+  "passed": true
+}

@@ -1,0 +1,225 @@
+{
+  "phase": "phase5",
+  "category": "sensor",
+  "topology": "half_bridge",
+  "pdk": "sky130",
+  "design_id": "000dc21e871766cdf1b10562922ddf416cbcd9d16d23f82668fccf4d50babe54",
+  "sizes": {
+    "rtk": 5.0,
+    "rlk": 5.0,
+    "av": 16.0,
+    "width": 600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "circuits/sensor/half_bridge/dut.sp",
+  "source_sha256": "dfb910ca1cdde70262e2635ec7099e78ac2fa9bfd2f6422a2862446a9b1ee1f2",
+  "left_out": {
+    "Xgauge.Rp1": "external strain bridge",
+    "Xgauge.Rp2": "external strain bridge",
+    "Xgauge.Rm1": "external strain bridge",
+    "Xgauge.Rm2": "external strain bridge",
+    "Eread": "behavioral source",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gds": "half_bridge.gds",
+  "gds_sha256": "91d1db652d8c878c90a8ac4981e0f679905833bd6cd2a514d27523eb71ed64d9",
+  "bounds_um": [
+    [
+      -1.84,
+      -10.925
+    ],
+    [
+      30.985,
+      17.325
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -1380,
+      1120
+    ],
+    "IP": [
+      -1380,
+      2240
+    ],
+    "OM": [
+      -1380,
+      2720
+    ],
+    "IM": [
+      -1380,
+      1760
+    ],
+    "OP": [
+      -1380,
+      3200
+    ],
+    "VDD": [
+      -1380,
+      5280
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_7360_3790",
+      "x_nm": 0,
+      "y_nm": -4330,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_1",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 920,
+      "y_nm": -2435,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_2",
+      "cell": "nmos_w600_nf1",
+      "x_nm": 3680,
+      "y_nm": -2435,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_CM",
+      "cell": "mimcap_1x1_6745x7025",
+      "x_nm": 9200,
+      "y_nm": -10525,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6745,
+      "length": 7025,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.999985000000002e-14
+    },
+    {
+      "name": "XPRE_RTAIL",
+      "cell": "res_rhi_350_2x1715",
+      "x_nm": 20240,
+      "y_nm": -6175,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 1715,
+      "nominal": 5000.0,
+      "drawn": 4995.5463
+    },
+    {
+      "name": "XPRE_RP",
+      "cell": "res_rhi_350_2x1715",
+      "x_nm": 23920,
+      "y_nm": -6175,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 1715,
+      "nominal": 5000.0,
+      "drawn": 4995.5463
+    },
+    {
+      "name": "XPRE_RM",
+      "cell": "res_rhi_350_2x1715",
+      "x_nm": 27600,
+      "y_nm": -6175,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 350,
+      "strips": 2,
+      "length": 1715,
+      "nominal": 5000.0,
+      "drawn": 4995.5463
+    },
+    {
+      "name": "XPRE_CP",
+      "cell": "mimcap_1x1_6745x7025",
+      "x_nm": 460,
+      "y_nm": 16925,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6745,
+      "length": 7025,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.999985000000002e-14
+    },
+    {
+      "name": "XPRE_RDP",
+      "cell": "res_rhi_2850_2x1055",
+      "x_nm": 11500,
+      "y_nm": 11915,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 2850,
+      "strips": 2,
+      "length": 1055,
+      "nominal": 500.0,
+      "drawn": 500.33160000000004
+    },
+    {
+      "name": "XPRE_RDM",
+      "cell": "res_rhi_2850_2x1055",
+      "x_nm": 19780,
+      "y_nm": 11915,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 2850,
+      "strips": 2,
+      "length": 1055,
+      "nominal": 500.0,
+      "drawn": 500.33160000000004
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 381
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OM",
+      "OP",
+      "IP",
+      "IM",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        600,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

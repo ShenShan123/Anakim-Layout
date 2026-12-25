@@ -1,0 +1,169 @@
+{
+  "phase": "phase1",
+  "category": "ota",
+  "topology": "ota_5t",
+  "pdk": "sky130",
+  "design_id": "001650c11ca34e0641f80adeb3f7655719bbb1733f6ef54d3f50d64fcf0263d1",
+  "sizes": {
+    "vb": 0.55822,
+    "inp": 3000.0,
+    "mir": 1800.0,
+    "tail": 3000.0,
+    "minp": 14.0,
+    "mmir": 1.0,
+    "mtail": 4.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "circuits/ota/ota_5t/dut.sp",
+  "source_sha256": "183570764a198520e0ab43b920d40ee06e76bd7a0bf115a2fb01ca84dfc6e371",
+  "left_out": {},
+  "gds": "ota_5t.gds",
+  "gds_sha256": "a8471db34bbb5527aee81e7dd84a2787e05fed8959237cc3a2e8489f4e142a56",
+  "bounds_um": [
+    [
+      -1.84,
+      -7.2700000000000005
+    ],
+    [
+      32.74,
+      13.75
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -1380,
+      1120
+    ],
+    "IP": [
+      -1380,
+      2720
+    ],
+    "IM": [
+      -1380,
+      2240
+    ],
+    "OUT": [
+      -1380,
+      3360
+    ],
+    "BIAS": [
+      -1380,
+      1760
+    ],
+    "VDD": [
+      -1380,
+      5760
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_32200_6190",
+      "x_nm": 0,
+      "y_nm": -6730,
+      "mirrored": false
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w3000_nf14",
+      "x_nm": 920,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w3000_nf14",
+      "x_nm": 13800,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w3000_nf4",
+      "x_nm": 26680,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_7360_4990",
+      "x_nm": 460,
+      "y_nm": 12810,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w1800_nf1",
+      "x_nm": 1380,
+      "y_nm": 10315,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "pmos_w1800_nf1",
+      "x_nm": 4140,
+      "y_nm": 10315,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 381
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "IP",
+      "IM",
+      "BIAS",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        3000,
+        500,
+        4
+      ],
+      [
+        "NMOS",
+        3000,
+        500,
+        14
+      ],
+      [
+        "NMOS",
+        3000,
+        500,
+        14
+      ],
+      [
+        "PMOS",
+        1800,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        1800,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

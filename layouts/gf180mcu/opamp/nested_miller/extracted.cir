@@ -1,0 +1,37 @@
+* extracted
+
+* cell NESTED_MILLER
+* pin OUT
+* pin IM
+* pin IP
+* pin BIAS
+* pin VDD
+* pin VSS
+.SUBCKT NESTED_MILLER OUT IM IP BIAS VDD VSS
+* device instance $1 r0 *1 11.56,-3.66 NMOS
+M$1 \$7 BIAS VSS VSS NMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $2 r0 *1 3.4,-3.66 NMOS
+M$2 \$5 IM \$7 VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
+* device instance $3 r0 *1 7.48,-3.66 NMOS
+M$3 \$6 IP \$7 VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
+* device instance $4 r0 *1 15.64,-3.66 NMOS
+M$4 \$3 \$6 VSS VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $5 r0 *1 19.72,-3.66 NMOS
+M$5 \$4 BIAS VSS VSS NMOS L=0.5U W=2.6U AS=1.56P AD=1.56P PS=6.4U PD=6.4U
+* device instance $6 r0 *1 23.27,-3.66 NMOS
+M$6 OUT BIAS VSS VSS NMOS L=0.5U W=5.2U AS=2.288P AD=2.288P PS=9.56U PD=9.56U
+* device instance $8 r0 *1 4.08,14.36 PMOS
+M$8 \$5 \$5 VDD VDD PMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $9 r0 *1 8.16,14.36 PMOS
+M$9 \$6 \$5 VDD VDD PMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $10 r0 *1 12.24,14.36 PMOS
+M$10 \$3 \$3 VDD VDD PMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $11 r0 *1 16.32,14.36 PMOS
+M$11 \$4 \$3 VDD VDD PMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $12 r0 *1 19.87,14.36 PMOS
+M$12 OUT \$4 VDD VDD PMOS L=0.5U W=6.8U AS=2.992P AD=2.992P PS=11.96U PD=11.96U
+* device instance $14 r0 *1 38.08,-10.018 CMIM
+C$14 \$4 OUT 2.999985635e-13 CMIM
+* device instance $15 r0 *1 40.12,24.89 CMIM
+C$15 \$6 OUT 1.000047652e-12 CMIM
+.ENDS NESTED_MILLER

@@ -1,0 +1,134 @@
+{
+  "phase": "phase1",
+  "category": "buck",
+  "topology": "current_feedback",
+  "pdk": "gf180mcu",
+  "design_id": "0af36b9e9843bd3492e0a35f9a113bf213ec94e82ada345bb901d4ef5ca62b3d",
+  "sizes": {
+    "luh": 125.0,
+    "cpf": 220.0,
+    "gainfb": 1.0,
+    "highw": 3400.0,
+    "loww": 1600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "nonfunctional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/buck/current_feedback/dut.sp",
+  "source_sha256": "03d5f454ce12e806f851c6303796515e2d082d6e37ae96f251a0a5f0d79ff80a",
+  "left_out": {
+    "Vramp": "ideal source",
+    "Ectrl": "behavioral source",
+    "Ehigh": "behavioral source",
+    "Elow": "behavioral source",
+    "Glow": "behavioral source",
+    "Ghigh": "behavioral source",
+    "Csw": "switch-node capacitance model",
+    "Lfilter": "off-chip inductor",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "gds": "current_feedback.gds",
+  "gds_sha256": "e52179c5461f7344608704e63cc0a7971e758fa71e28278680057a48bca70194",
+  "bounds_um": [
+    [
+      -2.72,
+      -7.130000000000001
+    ],
+    [
+      41.14,
+      15.93
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "GN": [
+      -2040,
+      2100
+    ],
+    "SW": [
+      -2040,
+      3700
+    ],
+    "VDD": [
+      -2040,
+      4800
+    ],
+    "GP": [
+      -2040,
+      2800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_39440_6090",
+      "x_nm": 0,
+      "y_nm": -6610,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1600_nf32",
+      "x_nm": 1360,
+      "y_nm": -3565,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_39440_7890",
+      "x_nm": 680,
+      "y_nm": 14910,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w3400_nf32",
+      "x_nm": 2040,
+      "y_nm": 10965,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SW",
+      "GN",
+      "VDD",
+      "GP",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1600,
+        500,
+        32
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        32
+      ]
+    ]
+  },
+  "passed": true
+}

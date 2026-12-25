@@ -1,0 +1,42 @@
+* extracted
+
+* cell GM_C_THIRD_ORDER
+* pin CM
+* pin IP
+* pin IM
+* pin P
+* pin M
+* pin VDD
+* pin XP_PRE
+* pin OP
+* pin BM
+* pin BP
+* pin XM_PRE
+* pin OM
+* pin VSS
+.SUBCKT GM_C_THIRD_ORDER CM IP IM P M VDD XP_PRE OP BM BP XM_PRE OM VSS
+* device instance $1 r0 *1 3.09,-4.06 NMOS
+M$1 IP VDD P VSS NMOS L=0.5U W=27.2U AS=8.704P AD=8.704P PS=35.72U PD=35.72U
+* device instance $9 r0 *1 13.97,-4.06 NMOS
+M$9 IM VDD M VSS NMOS L=0.5U W=27.2U AS=8.704P AD=8.704P PS=35.72U PD=35.72U
+* device instance $17 r0 *1 3.77,17.36 PMOS
+M$17 IP VSS P VDD PMOS L=0.5U W=27.2U AS=8.704P AD=8.704P PS=35.72U PD=35.72U
+* device instance $25 r0 *1 14.65,17.36 PMOS
+M$25 IM VSS M VDD PMOS L=0.5U W=27.2U AS=8.704P AD=8.704P PS=35.72U PD=35.72U
+* device instance $35 r0 *1 219.785,-9.715 RHI
+R$35 XP_PRE P 24995.9946595 RHI
+* device instance $40 r0 *1 222.115,22.515 RHI
+R$40 XM_PRE M 24995.9946595 RHI
+* device instance $41 r0 *1 44.072,-18.06 CMIM
+C$41 XP_PRE CM 3.200003346e-12 CMIM
+* device instance $43 r0 *1 106.632,-18.06 CMIM
+C$43 OP CM 3.200003346e-12 CMIM
+* device instance $45 r0 *1 169.192,-18.06 CMIM
+C$45 BM CM 3.200003346e-12 CMIM
+* device instance $47 r0 *1 44.752,30.86 CMIM
+C$47 BP CM 3.200003346e-12 CMIM
+* device instance $49 r0 *1 107.312,30.86 CMIM
+C$49 XM_PRE CM 3.200003346e-12 CMIM
+* device instance $51 r0 *1 169.872,30.86 CMIM
+C$51 OM CM 3.200003346e-12 CMIM
+.ENDS GM_C_THIRD_ORDER

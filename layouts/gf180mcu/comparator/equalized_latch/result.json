@@ -1,0 +1,280 @@
+{
+  "phase": "phase5",
+  "category": "comparator",
+  "topology": "equalized_latch",
+  "pdk": "gf180mcu",
+  "design_id": "00040b5556bc59a473b656922606f6816e288e66ebd1d8182a6a1631b9b7cb3e",
+  "sizes": {
+    "rtk": 0.25,
+    "rlk": 1280.0,
+    "cff": 128.0,
+    "width": 1000.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/comparator/equalized_latch/dut.sp",
+  "source_sha256": "81ee122cce7cc9bd9f03bccdbbe655e95bc92900510dbf8267c24d738d316577",
+  "left_out": {},
+  "gds": "equalized_latch.gds",
+  "gds_sha256": "0f499352ace348c6ec477a92c79ad64e78fe6170f3fadab43d53430284b0113e",
+  "bounds_um": [
+    [
+      -2.72,
+      -69.375
+    ],
+    [
+      110.35000000000001,
+      77.77499999999999
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "OM": [
+      -2040,
+      4200
+    ],
+    "OP": [
+      -2040,
+      4900
+    ],
+    "RST": [
+      -2040,
+      5600
+    ],
+    "VDD": [
+      -2040,
+      7200
+    ],
+    "IP": [
+      -2040,
+      3500
+    ],
+    "IM": [
+      -2040,
+      2800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_23120_5490",
+      "x_nm": 0,
+      "y_nm": -6010,
+      "mirrored": false
+    },
+    {
+      "name": "XREGEN_1",
+      "cell": "nmos_w1000_nf1",
+      "x_nm": 1360,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "XREGEN_2",
+      "cell": "nmos_w1000_nf1",
+      "x_nm": 5440,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "XREGEN_3",
+      "cell": "nmos_w1000_nf2",
+      "x_nm": 9520,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "XREGEN_4",
+      "cell": "nmos_w1000_nf2",
+      "x_nm": 13600,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "XREGEN_5",
+      "cell": "nmos_w1000_nf1",
+      "x_nm": 17680,
+      "y_nm": -3265,
+      "mirrored": false
+    },
+    {
+      "name": "RM",
+      "cell": "res_rhi_800_42x64875",
+      "x_nm": 25840,
+      "y_nm": -68075,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 42,
+      "length": 64875,
+      "nominal": 1280000.0,
+      "drawn": 1279976.6355140188
+    },
+    {
+      "name": "CM",
+      "cell": "mimcap_1x1_7670x7900",
+      "x_nm": 96560,
+      "y_nm": -11800,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 7670,
+      "length": 7900,
+      "units": 1,
+      "nominal": 1.28e-13,
+      "drawn": 1.28000732e-13
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_17680_5490",
+      "x_nm": 680,
+      "y_nm": 14910,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1000_nf4",
+      "x_nm": 2040,
+      "y_nm": 12165,
+      "mirrored": true
+    },
+    {
+      "name": "2",
+      "cell": "pmos_w1000_nf2",
+      "x_nm": 8840,
+      "y_nm": 12165,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w1000_nf2",
+      "x_nm": 12920,
+      "y_nm": 12165,
+      "mirrored": true
+    },
+    {
+      "name": "RP",
+      "cell": "res_rhi_800_42x64875",
+      "x_nm": 21080,
+      "y_nm": 76475,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 42,
+      "length": 64875,
+      "nominal": 1280000.0,
+      "drawn": 1279976.6355140188
+    },
+    {
+      "name": "CP",
+      "cell": "mimcap_1x1_7670x7900",
+      "x_nm": 91800,
+      "y_nm": 20200,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 7670,
+      "length": 7900,
+      "units": 1,
+      "nominal": 1.28e-13,
+      "drawn": 1.28000732e-13
+    },
+    {
+      "name": "RT",
+      "cell": "res_rlo_1000_2x15495",
+      "x_nm": 105400,
+      "y_nm": 27095,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RLO",
+      "width": 1000,
+      "strips": 2,
+      "length": 15495,
+      "nominal": 250.0,
+      "drawn": 249.9766497461929
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OP",
+      "OM",
+      "RST",
+      "VDD",
+      "IP",
+      "IM",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        1000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        1000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        1000,
+        500,
+        2
+      ],
+      [
+        "NMOS",
+        1000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        1000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        1000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        1000,
+        500,
+        4
+      ]
+    ]
+  },
+  "passed": true
+}

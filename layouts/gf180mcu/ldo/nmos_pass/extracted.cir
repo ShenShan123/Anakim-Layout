@@ -1,0 +1,28 @@
+* extracted
+
+* cell NMOS_PASS
+* pin VDD
+* pin OUT
+* pin VREF
+* pin BIAS
+* pin VSS
+.SUBCKT NMOS_PASS VDD OUT VREF BIAS VSS
+* device instance $1 r0 *1 11.56,-4.06 NMOS
+M$1 \$9 BIAS VSS VSS NMOS L=0.5U W=1.6U AS=0.96P AD=0.96P PS=4.4U PD=4.4U
+* device instance $2 r0 *1 15.33,-4.06 NMOS
+M$2 VDD \$20 OUT VSS NMOS L=0.5U W=20.8U AS=6.656P AD=6.656P PS=28.52U PD=28.52U
+* device instance $10 r0 *1 3.4,-4.06 NMOS
+M$10 \$8 VREF \$9 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $11 r0 *1 7.48,-4.06 NMOS
+M$11 \$20 \$18 \$9 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $12 r0 *1 4.08,12.06 PMOS
+M$12 \$8 \$8 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $13 r0 *1 8.16,12.06 PMOS
+M$13 \$20 \$8 VDD VDD PMOS L=0.5U W=0.8U AS=0.48P AD=0.48P PS=2.8U PD=2.8U
+* device instance $24 r0 *1 46.865,-11.945 RHI
+R$24 \$18 OUT 99997.329773 RHI
+* device instance $49 r0 *1 53.655,29.662 RHI
+R$49 VSS \$18 400013.351135 RHI
+* device instance $50 r0 *1 58.48,-10.018 CMIM
+C$50 \$20 VSS 2.999985635e-13 CMIM
+.ENDS NMOS_PASS

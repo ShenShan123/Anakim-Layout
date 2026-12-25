@@ -1,0 +1,183 @@
+{
+  "phase": "phase1",
+  "category": "buck",
+  "topology": "interleaved_pwm",
+  "pdk": "gf180mcu",
+  "design_id": "00106ba6cd7203f0bdd7e6c754006edd1f8217542f216f93296f08296d3268dd",
+  "sizes": {
+    "luh": 125.0,
+    "cpf": 390.0,
+    "gainfb": 0.27,
+    "highw": 1600.0,
+    "loww": 800.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/buck/interleaved_pwm/dut.sp",
+  "source_sha256": "731d7c777a108dd5f08510f5fae42d54abfeb42893c9aaa58f4d94d5ddcbff3b",
+  "left_out": {
+    "Vramp": "ideal source",
+    "Ectrl": "behavioral source",
+    "Vb": "ideal source",
+    "Ehigh": "behavioral source",
+    "Elow": "behavioral source",
+    "Glow": "behavioral source",
+    "Ghigh": "behavioral source",
+    "Csw": "switch-node capacitance model",
+    "Lfilter": "off-chip inductor",
+    "Resr": "series resistance of the off-chip inductor",
+    "Ehighb": "behavioral source",
+    "Elowb": "behavioral source",
+    "Glowb": "behavioral source",
+    "Ghighb": "behavioral source",
+    "Cswb": "switch-node capacitance model",
+    "Lfilterb": "off-chip inductor",
+    "Resrb": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "gds": "interleaved_pwm.gds",
+  "gds_sha256": "86fee1998e175849af29cb0c7646d77a84f30d46ee945be26e83b94c6a98ba4a",
+  "bounds_um": [
+    [
+      -2.72,
+      -6.33
+    ],
+    [
+      42.5,
+      16.63
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "GN": [
+      -2040,
+      2100
+    ],
+    "SW": [
+      -2040,
+      5100
+    ],
+    "GNB": [
+      -2040,
+      2800
+    ],
+    "SWB": [
+      -2040,
+      6200
+    ],
+    "VDD": [
+      -2040,
+      7300
+    ],
+    "GP": [
+      -2040,
+      3500
+    ],
+    "GPB": [
+      -2040,
+      4200
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_40800_5290",
+      "x_nm": 0,
+      "y_nm": -5810,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w800_nf16",
+      "x_nm": 1360,
+      "y_nm": -3165,
+      "mirrored": false
+    },
+    {
+      "name": "4",
+      "cell": "nmos_w800_nf16",
+      "x_nm": 20400,
+      "y_nm": -3165,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_40800_6090",
+      "x_nm": 680,
+      "y_nm": 15610,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1600_nf16",
+      "x_nm": 2040,
+      "y_nm": 12565,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w1600_nf16",
+      "x_nm": 21080,
+      "y_nm": 12565,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SW",
+      "SWB",
+      "GN",
+      "GNB",
+      "VDD",
+      "GP",
+      "GPB",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        800,
+        500,
+        16
+      ],
+      [
+        "NMOS",
+        800,
+        500,
+        16
+      ],
+      [
+        "PMOS",
+        1600,
+        500,
+        16
+      ],
+      [
+        "PMOS",
+        1600,
+        500,
+        16
+      ]
+    ]
+  },
+  "passed": true
+}

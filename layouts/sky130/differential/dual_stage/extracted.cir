@@ -1,0 +1,43 @@
+* extracted
+
+* cell DUAL_STAGE
+* pin B
+* pin A
+* pin OM
+* pin OP
+* pin IP
+* pin IM
+* pin P
+* pin M
+* pin VDD
+* pin VSS
+.SUBCKT DUAL_STAGE B A OM OP IP IM P M VDD VSS
+* device instance $1 r0 *1 2.3,-2.5 NMOS
+M$1 B IP \$15 VSS NMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $2 r0 *1 5.06,-2.5 NMOS
+M$2 A IM \$15 VSS NMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $3 r0 *1 7.82,-2.5 NMOS
+M$3 OM P \$16 VSS NMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $4 r0 *1 10.58,-2.5 NMOS
+M$4 OP M \$16 VSS NMOS L=0.5U W=0.75U AS=0.2925P AD=0.2925P PS=2.28U PD=2.28U
+* device instance $7 r0 *1 29.58,-8.24 RHI
+R$7 A VDD 35999.2384 RHI
+* device instance $11 r0 *1 36.02,-8.24 RHI
+R$11 B VDD 35999.2384 RHI
+* device instance $13 r0 *1 40.06,-8.24 RHI
+R$13 OM VDD 35999.2384 RHI
+* device instance $20 r0 *1 38.6,16.08 RHI
+R$20 OP VDD 35999.2384 RHI
+* device instance $21 r0 *1 41.26,13.292 RHI
+R$21 \$15 VSS 5596.2477 RHI
+* device instance $24 r0 *1 46.14,13.292 RHI
+R$24 VSS \$16 5596.2477 RHI
+* device instance $25 r0 *1 20.242,-7.013 CMIM
+C$25 OP VSS 9.999985e-14 CMIM
+* device instance $26 r0 *1 5.982,14.852 CMIM
+C$26 A VSS 9.999985e-14 CMIM
+* device instance $27 r0 *1 17.022,14.852 CMIM
+C$27 B VSS 9.999985e-14 CMIM
+* device instance $28 r0 *1 28.062,14.852 CMIM
+C$28 OM VSS 9.999985e-14 CMIM
+.ENDS DUAL_STAGE

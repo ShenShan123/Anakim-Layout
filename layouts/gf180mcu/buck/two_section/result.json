@@ -1,0 +1,137 @@
+{
+  "phase": "phase1",
+  "category": "buck",
+  "topology": "two_section",
+  "pdk": "gf180mcu",
+  "design_id": "00136855a5c50b1b930b4c329b276bd2974ccb05eb021b91de09bf888ac60954",
+  "sizes": {
+    "luh": 25.0,
+    "cpf": 270.0,
+    "gainfb": 1.0,
+    "highw": 1300.0,
+    "loww": 1600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/buck/two_section/dut.sp",
+  "source_sha256": "7d9ce7b46667442df8355333c845187d0616df4dcb34d1aa6c0d36a17a9bf58f",
+  "left_out": {
+    "Vramp": "ideal source",
+    "Ectrl": "behavioral source",
+    "Ehigh": "behavioral source",
+    "Elow": "behavioral source",
+    "Glow": "behavioral source",
+    "Ghigh": "behavioral source",
+    "Csw": "switch-node capacitance model",
+    "Lfilter": "off-chip inductor",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfirst": "off-chip output filter",
+    "Lpost": "off-chip inductor",
+    "Rpost": "off-chip output filter",
+    "Cfilter": "off-chip output filter"
+  },
+  "gds": "two_section.gds",
+  "gds_sha256": "d6ce7d988db46c8ee5d3aaae6d4863c72a3288323a20ea76482a30169ae301e4",
+  "bounds_um": [
+    [
+      -2.72,
+      -7.130000000000001
+    ],
+    [
+      41.14,
+      13.83
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "GN": [
+      -2040,
+      2100
+    ],
+    "SW": [
+      -2040,
+      3700
+    ],
+    "VDD": [
+      -2040,
+      4800
+    ],
+    "GP": [
+      -2040,
+      2800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_39440_6090",
+      "x_nm": 0,
+      "y_nm": -6610,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1600_nf32",
+      "x_nm": 1360,
+      "y_nm": -3565,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_39440_5790",
+      "x_nm": 680,
+      "y_nm": 12810,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1300_nf32",
+      "x_nm": 2040,
+      "y_nm": 9915,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SW",
+      "GN",
+      "VDD",
+      "GP",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1600,
+        500,
+        32
+      ],
+      [
+        "PMOS",
+        1300,
+        500,
+        32
+      ]
+    ]
+  },
+  "passed": true
+}

@@ -1,0 +1,31 @@
+* extracted
+
+* cell SPLIT_SOURCE
+* pin OUT
+* pin BIAS
+* pin IM
+* pin IP
+* pin VDD
+* pin VSS
+.SUBCKT SPLIT_SOURCE OUT BIAS IM IP VDD VSS
+* device instance $1 r0 *1 11.56,-4.06 NMOS
+M$1 \$7 BIAS VSS VSS NMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
+* device instance $2 r0 *1 15.64,-4.06 NMOS
+M$2 OUT BIAS VSS VSS NMOS L=0.5U W=1.6U AS=0.96P AD=0.96P PS=4.4U PD=4.4U
+* device instance $3 r0 *1 3.4,-4.06 NMOS
+M$3 \$2 IM \$4 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $4 r0 *1 7.48,-4.06 NMOS
+M$4 \$3 IP \$5 VSS NMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $5 r0 *1 4.08,14.36 PMOS
+M$5 \$2 \$2 VDD VDD PMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $6 r0 *1 8.16,14.36 PMOS
+M$6 \$3 \$2 VDD VDD PMOS L=0.5U W=1.3U AS=0.78P AD=0.78P PS=3.8U PD=3.8U
+* device instance $7 r0 *1 12.24,14.36 PMOS
+M$7 OUT \$3 VDD VDD PMOS L=0.5U W=3.4U AS=2.04P AD=2.04P PS=8U PD=8U
+* device instance $8 r0 *1 22.975,-4.098 RHI
+R$8 \$7 \$4 1997.99732977 RHI
+* device instance $11 r0 *1 28.705,-4.098 RHI
+R$11 \$5 \$7 1997.99732977 RHI
+* device instance $12 r0 *1 34.677,27.41 CMIM
+C$12 \$3 OUT 1.500038808e-12 CMIM
+.ENDS SPLIT_SOURCE

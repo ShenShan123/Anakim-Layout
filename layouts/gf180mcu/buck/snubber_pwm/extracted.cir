@@ -1,0 +1,18 @@
+* extracted
+
+* cell SNUBBER_PWM
+* pin SW
+* pin GN
+* pin VDD
+* pin GP
+* pin VSS
+.SUBCKT SNUBBER_PWM SW GN VDD GP VSS
+* device instance $1 r0 *1 3.29,-2.86 NMOS
+M$1 SW GN VSS VSS NMOS L=0.5U W=32U AS=9.28P AD=9.28P PS=51.56U PD=51.56U
+* device instance $33 r0 *1 3.97,10.06 PMOS
+M$33 SW GP VDD VDD PMOS L=0.5U W=32U AS=9.28P AD=9.28P PS=51.56U PD=51.56U
+* device instance $65 r0 *1 44.635,12.587 RLO
+R$65 SW \$4 99.9746192893 RLO
+* device instance $67 r0 *1 56.56,-38.37 CMIM
+C$67 \$4 VSS 4.000190608e-12 CMIM
+.ENDS SNUBBER_PWM

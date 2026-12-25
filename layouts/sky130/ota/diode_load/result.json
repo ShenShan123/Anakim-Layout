@@ -1,0 +1,169 @@
+{
+  "phase": "phase1",
+  "category": "ota",
+  "topology": "diode_load",
+  "pdk": "sky130",
+  "design_id": "0033c819dc9e5a3d30f83463a9653e78923bb6607953243f4c62baadb3b45aa5",
+  "sizes": {
+    "vb": 0.73723,
+    "inp": 750.0,
+    "mir": 3000.0,
+    "tail": 3000.0,
+    "minp": 1.0,
+    "mmir": 1.0,
+    "mtail": 10.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "circuits/ota/diode_load/dut.sp",
+  "source_sha256": "d4d7bb226bfeed9dc9ca5701afc0316bbc838686c3b3ed2e1fd6c96755d63669",
+  "left_out": {},
+  "gds": "diode_load.gds",
+  "gds_sha256": "0b5990c66659032919959261b17a10161c6331c2468300664bcb556e39399115",
+  "bounds_um": [
+    [
+      -1.84,
+      -7.2700000000000005
+    ],
+    [
+      18.02,
+      14.309999999999999
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -1380,
+      1120
+    ],
+    "IP": [
+      -1380,
+      2720
+    ],
+    "IM": [
+      -1380,
+      2240
+    ],
+    "OUT": [
+      -1380,
+      3200
+    ],
+    "BIAS": [
+      -1380,
+      1760
+    ],
+    "VDD": [
+      -1380,
+      5120
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_17480_6190",
+      "x_nm": 0,
+      "y_nm": -6730,
+      "mirrored": false
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 920,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w750_nf1",
+      "x_nm": 3680,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w3000_nf10",
+      "x_nm": 6440,
+      "y_nm": -3635,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_7360_6190",
+      "x_nm": 460,
+      "y_nm": 13370,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w3000_nf1",
+      "x_nm": 1380,
+      "y_nm": 10275,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "pmos_w3000_nf1",
+      "x_nm": 4140,
+      "y_nm": 10275,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 381
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "IP",
+      "IM",
+      "BIAS",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        750,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        750,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        3000,
+        500,
+        10
+      ],
+      [
+        "PMOS",
+        3000,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        3000,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

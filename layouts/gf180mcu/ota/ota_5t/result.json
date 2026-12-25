@@ -1,0 +1,169 @@
+{
+  "phase": "phase1",
+  "category": "ota",
+  "topology": "ota_5t",
+  "pdk": "gf180mcu",
+  "design_id": "000c842b36c03780ce6a43f88f5c73aad73ed9ffd03a3c29bf5cba3fb45231b6",
+  "sizes": {
+    "vb": 0.71217,
+    "inp": 800.0,
+    "mir": 2000.0,
+    "tail": 2600.0,
+    "minp": 1.0,
+    "mmir": 1.0,
+    "mtail": 1.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/ota/ota_5t/dut.sp",
+  "source_sha256": "183570764a198520e0ab43b920d40ee06e76bd7a0bf115a2fb01ca84dfc6e371",
+  "left_out": {},
+  "gds": "ota_5t.gds",
+  "gds_sha256": "f91b4a4cfdea2298287655637a779425cdeccb2b2c8c90f652443ab45b5e3c7e",
+  "bounds_um": [
+    [
+      -2.72,
+      -8.13
+    ],
+    [
+      15.48,
+      16.23
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "IP": [
+      -2040,
+      3500
+    ],
+    "IM": [
+      -2040,
+      2800
+    ],
+    "OUT": [
+      -2040,
+      4200
+    ],
+    "BIAS": [
+      -2040,
+      2100
+    ],
+    "VDD": [
+      -2040,
+      6500
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_14960_7090",
+      "x_nm": 0,
+      "y_nm": -7610,
+      "mirrored": false
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 1360,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 5440,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w2600_nf1",
+      "x_nm": 9520,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_10880_6490",
+      "x_nm": 680,
+      "y_nm": 15210,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w2000_nf1",
+      "x_nm": 2040,
+      "y_nm": 11965,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "pmos_w2000_nf1",
+      "x_nm": 6120,
+      "y_nm": 11965,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "IP",
+      "IM",
+      "BIAS",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        2600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

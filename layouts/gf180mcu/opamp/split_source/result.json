@@ -1,0 +1,237 @@
+{
+  "phase": "phase1",
+  "category": "opamp",
+  "topology": "split_source",
+  "pdk": "gf180mcu",
+  "design_id": "000e4bf3f992e65108db112731dd455a554d3083d4497b49c9607a4b117c7440",
+  "sizes": {
+    "vb": 0.37142,
+    "ccpf": 1.5,
+    "inp": 3400.0,
+    "mir": 1300.0,
+    "tail": 1000.0,
+    "drive": 3400.0,
+    "sink": 1600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/opamp/split_source/dut.sp",
+  "source_sha256": "7af9e40c9ce4c2be89c3d5a23aae1c928faa8a4799aa0ce0c21a7503030c8a1f",
+  "left_out": {},
+  "gds": "split_source.gds",
+  "gds_sha256": "d1799154ed7566dd0593e2d681e8a4b18999502c260747fe1e04b54fbcbf4dab",
+  "bounds_um": [
+    [
+      -2.72,
+      -8.93
+    ],
+    [
+      48.885,
+      41.82
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "IM": [
+      -2040,
+      3500
+    ],
+    "IP": [
+      -2040,
+      4200
+    ],
+    "BIAS": [
+      -2040,
+      2100
+    ],
+    "OUT": [
+      -2040,
+      4900
+    ],
+    "VDD": [
+      -2040,
+      8600
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_19040_7890",
+      "x_nm": 0,
+      "y_nm": -8410,
+      "mirrored": false
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w3400_nf1",
+      "x_nm": 1360,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w3400_nf1",
+      "x_nm": 5440,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w1000_nf1",
+      "x_nm": 9520,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "7",
+      "cell": "nmos_w1600_nf1",
+      "x_nm": 13600,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "RS1",
+      "cell": "res_rhi_800_2x1795",
+      "x_nm": 21760,
+      "y_nm": -4995,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 2,
+      "length": 1795,
+      "nominal": 2000.0,
+      "drawn": 1997.9973297730307
+    },
+    {
+      "name": "RS2",
+      "cell": "res_rhi_800_2x1795",
+      "x_nm": 25840,
+      "y_nm": -4995,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 2,
+      "length": 1795,
+      "nominal": 2000.0,
+      "drawn": 1997.9973297730307
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_14960_7890",
+      "x_nm": 680,
+      "y_nm": 18710,
+      "mirrored": true
+    },
+    {
+      "name": "3",
+      "cell": "pmos_w1300_nf1",
+      "x_nm": 2040,
+      "y_nm": 14765,
+      "mirrored": true
+    },
+    {
+      "name": "4",
+      "cell": "pmos_w1300_nf1",
+      "x_nm": 6120,
+      "y_nm": 14765,
+      "mirrored": true
+    },
+    {
+      "name": "6",
+      "cell": "pmos_w3400_nf1",
+      "x_nm": 10200,
+      "y_nm": 14765,
+      "mirrored": true
+    },
+    {
+      "name": "CC",
+      "cell": "mimcap_1x1_27015x27420",
+      "x_nm": 18360,
+      "y_nm": 41120,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 27015,
+      "length": 27420,
+      "units": 1,
+      "nominal": 1.5e-12,
+      "drawn": 1.500038808e-12
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "BIAS",
+      "IM",
+      "IP",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        1600,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        1300,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        1300,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        3400,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

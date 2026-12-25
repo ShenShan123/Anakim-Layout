@@ -1,0 +1,29 @@
+* extracted
+
+* cell HALF_BRIDGE
+* pin OM
+* pin OP
+* pin IP
+* pin IM
+* pin VDD
+* pin VSS
+.SUBCKT HALF_BRIDGE OM OP IP IM VDD VSS
+* device instance $1 r0 *1 2.3,-2.425 NMOS
+M$1 OM IP \$7 VSS NMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $2 r0 *1 5.06,-2.425 NMOS
+M$2 OP IM \$8 VSS NMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $3 r0 *1 21.48,-5.318 RHI
+R$3 VSS \$12 4995.5463 RHI
+* device instance $6 r0 *1 26.36,-5.318 RHI
+R$6 VDD OP 4995.5463 RHI
+* device instance $8 r0 *1 30.04,-5.318 RHI
+R$8 VDD OM 4995.5463 RHI
+* device instance $9 r0 *1 13.79,11.387 RHI
+R$9 \$7 \$12 500.3316 RHI
+* device instance $12 r0 *1 25.77,11.387 RHI
+R$12 \$12 \$8 500.3316 RHI
+* device instance $13 r0 *1 14.722,-7.013 CMIM
+C$13 OM VSS 9.999985e-14 CMIM
+* device instance $14 r0 *1 5.982,13.412 CMIM
+C$14 OP VSS 9.999985e-14 CMIM
+.ENDS HALF_BRIDGE

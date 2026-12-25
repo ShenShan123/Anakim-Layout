@@ -1,0 +1,214 @@
+{
+  "phase": "phase5",
+  "category": "converter",
+  "topology": "rail_switch_2to1",
+  "pdk": "gf180mcu",
+  "design_id": "98b10554adce34da71db2606b136c115206cf0a014f50db89d97192b0ac12689",
+  "sizes": {
+    "flypf": 4.5,
+    "outpf": 10.0,
+    "width": 2600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/converter/rail_switch_2to1/dut.sp",
+  "source_sha256": "999ceeba27d720a1f1c0e9e6122d8f4c73c6cd272114d9349f2fe6a2018d685c",
+  "left_out": {
+    "Ea": "behavioral source",
+    "Eb": "behavioral source"
+  },
+  "gds": "rail_switch_2to1.gds",
+  "gds_sha256": "f67fae10e407d3e70c23aefeff54e978566482582393505901bc51a3b0ed66a7",
+  "bounds_um": [
+    [
+      -2.72,
+      -63.31
+    ],
+    [
+      128.67000000000002,
+      62.18
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "OUT": [
+      -2040,
+      6200
+    ],
+    "A": [
+      -2040,
+      2100
+    ],
+    "B": [
+      -2040,
+      3500
+    ],
+    "VDD": [
+      -2040,
+      8400
+    ],
+    "AB": [
+      -2040,
+      2800
+    ],
+    "BB": [
+      -2040,
+      4200
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_35360_7090",
+      "x_nm": 0,
+      "y_nm": -7610,
+      "mirrored": false
+    },
+    {
+      "name": "XLO_1",
+      "cell": "nmos_w2600_nf8",
+      "x_nm": 1360,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "XMID_1",
+      "cell": "nmos_w2600_nf8",
+      "x_nm": 12240,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w2600_nf8",
+      "x_nm": 23120,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "CO",
+      "cell": "mimcap_3x2_28500x28905",
+      "x_nm": 38080,
+      "y_nm": -62610,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 28500,
+      "length": 28905,
+      "units": 6,
+      "nominal": 1e-11,
+      "drawn": 1.0000237788e-11
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_35360_7090",
+      "x_nm": 680,
+      "y_nm": 17710,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w2600_nf8",
+      "x_nm": 2040,
+      "y_nm": 14165,
+      "mirrored": true
+    },
+    {
+      "name": "XLO_2",
+      "cell": "pmos_w2600_nf8",
+      "x_nm": 12920,
+      "y_nm": 14165,
+      "mirrored": true
+    },
+    {
+      "name": "XMID_2",
+      "cell": "pmos_w2600_nf8",
+      "x_nm": 23800,
+      "y_nm": 14165,
+      "mirrored": true
+    },
+    {
+      "name": "CF",
+      "cell": "mimcap_2x2_23535x23540",
+      "x_nm": 38760,
+      "y_nm": 61480,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 23535,
+      "length": 23540,
+      "units": 4,
+      "nominal": 4.5e-12,
+      "drawn": 4.4996944239999995e-12
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "A",
+      "B",
+      "VDD",
+      "AB",
+      "BB",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        2600,
+        500,
+        8
+      ],
+      [
+        "NMOS",
+        2600,
+        500,
+        8
+      ],
+      [
+        "NMOS",
+        2600,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        2600,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        2600,
+        500,
+        8
+      ],
+      [
+        "PMOS",
+        2600,
+        500,
+        8
+      ]
+    ]
+  },
+  "passed": true
+}

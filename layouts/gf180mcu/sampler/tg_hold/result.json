@@ -1,0 +1,167 @@
+{
+  "phase": "phase5",
+  "category": "sampler",
+  "topology": "tg_hold",
+  "pdk": "gf180mcu",
+  "design_id": "0011f5a92241bb3ebc10df4850749ef6e603d144d951cfc0efdbeb164db56091",
+  "sizes": {
+    "cpf": 0.1,
+    "rsk": 0.2,
+    "leakmeg": 10.0,
+    "width": 2000.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/sampler/tg_hold/dut.sp",
+  "source_sha256": "bd06b4f0d6cbc8eb3a3f76c1148e4b8ded90e2e0f14cf68b53e39c7cd5cec083",
+  "left_out": {
+    "Rs": "signal source resistance",
+    "Rleak": "leakage model",
+    "Eread": "behavioral source",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gds": "tg_hold.gds",
+  "gds_sha256": "5a61bc0415ad2f8b0cc36f534b9a09fa6be126e99f3ec0df17dbbce7534b17d5",
+  "bounds_um": [
+    [
+      -2.72,
+      -11.61
+    ],
+    [
+      24.45,
+      14.83
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "TRACK": [
+      -2040,
+      4200
+    ],
+    "MEM": [
+      -2040,
+      2800
+    ],
+    "SRC": [
+      -2040,
+      3500
+    ],
+    "VDD": [
+      -2040,
+      5100
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_10880_6490",
+      "x_nm": 0,
+      "y_nm": -7010,
+      "mirrored": false
+    },
+    {
+      "name": "XCLOCK_1",
+      "cell": "nmos_w2000_nf1",
+      "x_nm": 1360,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "XSAMPLE_1",
+      "cell": "nmos_w2000_nf2",
+      "x_nm": 5440,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "CHOLD",
+      "cell": "mimcap_1x1_6700x7010",
+      "x_nm": 13600,
+      "y_nm": -10910,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6700,
+      "length": 7010,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.9998516e-14
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_10880_6490",
+      "x_nm": 680,
+      "y_nm": 13810,
+      "mirrored": true
+    },
+    {
+      "name": "XCLOCK_2",
+      "cell": "pmos_w2000_nf2",
+      "x_nm": 2040,
+      "y_nm": 10565,
+      "mirrored": true
+    },
+    {
+      "name": "XSAMPLE_2",
+      "cell": "pmos_w2000_nf2",
+      "x_nm": 6120,
+      "y_nm": 10565,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SRC",
+      "MEM",
+      "TRACK",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        2000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        2000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        2
+      ]
+    ]
+  },
+  "passed": true
+}

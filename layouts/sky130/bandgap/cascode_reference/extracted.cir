@@ -1,0 +1,28 @@
+* extracted
+
+* cell CASCODE_REFERENCE
+* pin VSS
+* pin OUT
+* pin SUM
+* pin VDD
+* pin BP
+* pin E1
+* pin E8
+.SUBCKT CASCODE_REFERENCE VSS OUT SUM VDD BP E1 E8
+* device instance $1 r0 *1 5.52,10.905 PMOS
+M$1 \$8 \$3 VDD VDD PMOS L=0.5U W=2.3U AS=0.897P AD=0.897P PS=5.38U PD=5.38U
+* device instance $2 r0 *1 8.28,10.905 PMOS
+M$2 \$10 \$3 VDD VDD PMOS L=0.5U W=2.3U AS=0.897P AD=0.897P PS=5.38U PD=5.38U
+* device instance $3 r0 *1 11.04,10.905 PMOS
+M$3 E1 BP \$8 VDD PMOS L=0.5U W=2.3U AS=0.897P AD=0.897P PS=5.38U PD=5.38U
+* device instance $4 r0 *1 13.8,10.905 PMOS
+M$4 E8 BP \$10 VDD PMOS L=0.5U W=2.3U AS=0.897P AD=0.897P PS=5.38U PD=5.38U
+* device instance $5 r0 *1 2.76,10.9 PMOS
+M$5 \$3 \$3 VDD VDD PMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $9 r0 *1 22.96,16.692 RHI
+R$9 VSS \$3 49993.3562 RHI
+* device instance $10 r0 *1 25.62,13.322 RHI
+R$10 SUM OUT 10001.3913 RHI
+* device instance $12 r0 *1 10.14,-27.838 CMIM
+C$12 OUT VSS 1.9999924e-12 CMIM
+.ENDS CASCODE_REFERENCE

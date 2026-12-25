@@ -1,0 +1,51 @@
+* extracted
+
+* cell DEGENERATED_CHAIN
+* pin B
+* pin A
+* pin OM
+* pin OP
+* pin VDD
+* pin IP
+* pin IM
+* pin P
+* pin M
+* pin VSS
+.SUBCKT DEGENERATED_CHAIN B A OM OP VDD IP IM P M VSS
+* device instance $1 r0 *1 2.3,-3.62 NMOS
+M$1 B IP \$8 VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $2 r0 *1 5.06,-3.62 NMOS
+M$2 A IM \$10 VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $3 r0 *1 7.82,-3.62 NMOS
+M$3 OM P \$12 VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $4 r0 *1 10.58,-3.62 NMOS
+M$4 OP M \$14 VSS NMOS L=0.5U W=3U AS=1.17P AD=1.17P PS=6.78U PD=6.78U
+* device instance $5 r0 *1 40.8,-9.858 RHI
+R$5 A VDD 25196.9119 RHI
+* device instance $8 r0 *1 49.36,-9.858 RHI
+R$8 VDD OM 25196.9119 RHI
+* device instance $9 r0 *1 44.48,-5.993 RHI
+R$9 VSS \$17 7999.0533 RHI
+* device instance $11 r0 *1 27.29,-4.878 RHI
+R$11 \$16 \$8 1600.3712 RHI
+* device instance $13 r0 *1 31.89,-4.878 RHI
+R$13 \$16 \$10 1600.3712 RHI
+* device instance $16 r0 *1 38.03,-4.878 RHI
+R$16 \$14 \$17 1600.3712 RHI
+* device instance $17 r0 *1 35.11,14.637 RHI
+R$17 \$12 \$17 1600.3712 RHI
+* device instance $20 r0 *1 40.62,15.752 RHI
+R$20 VSS \$16 7999.0533 RHI
+* device instance $21 r0 *1 43.1,19.617 RHI
+R$21 VDD B 25196.9119 RHI
+* device instance $23 r0 *1 46.78,19.617 RHI
+R$23 VDD OP 25196.9119 RHI
+* device instance $25 r0 *1 20.242,-7.013 CMIM
+C$25 OP VSS 9.999985e-14 CMIM
+* device instance $26 r0 *1 5.982,16.772 CMIM
+C$26 A VSS 9.999985e-14 CMIM
+* device instance $27 r0 *1 17.022,16.772 CMIM
+C$27 B VSS 9.999985e-14 CMIM
+* device instance $28 r0 *1 28.062,16.772 CMIM
+C$28 OM VSS 9.999985e-14 CMIM
+.ENDS DEGENERATED_CHAIN

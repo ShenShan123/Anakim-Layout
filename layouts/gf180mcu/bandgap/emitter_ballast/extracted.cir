@@ -1,0 +1,27 @@
+* extracted
+
+* cell EMITTER_BALLAST
+* pin VSS
+* pin OUT
+* pin SUM
+* pin VDD
+* pin E1
+* pin E8
+.SUBCKT EMITTER_BALLAST VSS OUT SUM VDD E1 E8
+* device instance $1 r0 *1 8.16,12.26 PMOS
+M$1 \$7 \$6 VDD VDD PMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
+* device instance $2 r0 *1 12.24,12.26 PMOS
+M$2 \$8 \$6 VDD VDD PMOS L=0.5U W=1U AS=0.6P AD=0.6P PS=3.2U PD=3.2U
+* device instance $3 r0 *1 4.08,12.26 PMOS
+M$3 \$6 \$6 VDD VDD PMOS L=0.5U W=2U AS=1.2P AD=1.2P PS=5.2U PD=5.2U
+* device instance $4 r0 *1 52.895,-8.378 RHI
+R$4 OUT SUM 9997.99732977 RHI
+* device instance $17 r0 *1 38.315,22.127 RHI
+R$17 VSS \$6 119987.983979 RHI
+* device instance $21 r0 *1 46.675,16.777 RHI
+R$21 E1 \$7 19995.9946595 RHI
+* device instance $25 r0 *1 54.835,16.777 RHI
+R$25 E8 \$8 19995.9946595 RHI
+* device instance $26 r0 *1 14.4,-15.09 CMIM
+C$26 OUT VSS 2.000095304e-12 CMIM
+.ENDS EMITTER_BALLAST

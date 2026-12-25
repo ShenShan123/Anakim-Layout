@@ -1,0 +1,197 @@
+{
+  "phase": "phase5",
+  "category": "sensor",
+  "topology": "bridge_readout",
+  "pdk": "gf180mcu",
+  "design_id": "000262143d2cef84f7455ff5960c995b2d783cf491491640baede30f16fb9763",
+  "sizes": {
+    "rtk": 5.0,
+    "rlk": 25.0,
+    "av": 6.0,
+    "width": 2600.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/sensor/bridge_readout/dut.sp",
+  "source_sha256": "21cf8ba16738b962c3b541cb7048785cba02852b83c84901ae344e9592eedd47",
+  "left_out": {
+    "Xgauge.Rp1": "external strain bridge",
+    "Xgauge.Rp2": "external strain bridge",
+    "Xgauge.Rm1": "external strain bridge",
+    "Xgauge.Rm2": "external strain bridge",
+    "Eread": "behavioral source",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gds": "bridge_readout.gds",
+  "gds_sha256": "4af57be9f417ba418940d6ec665ebc2fff39c0ee818bd1439090d7b364c70eab",
+  "bounds_um": [
+    [
+      -2.72,
+      -11.61
+    ],
+    [
+      30.865,
+      24.53
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "IP": [
+      -2040,
+      2800
+    ],
+    "OM": [
+      -2040,
+      3500
+    ],
+    "IM": [
+      -2040,
+      2100
+    ],
+    "OP": [
+      -2040,
+      4200
+    ],
+    "VDD": [
+      -2040,
+      5800
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_10880_7090",
+      "x_nm": 0,
+      "y_nm": -7610,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_1",
+      "cell": "nmos_w2600_nf1",
+      "x_nm": 1360,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_2",
+      "cell": "nmos_w2600_nf1",
+      "x_nm": 5440,
+      "y_nm": -4065,
+      "mirrored": false
+    },
+    {
+      "name": "XPRE_CM",
+      "cell": "mimcap_1x1_6700x7010",
+      "x_nm": 13600,
+      "y_nm": -10910,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6700,
+      "length": 7010,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.9998516e-14
+    },
+    {
+      "name": "XPRE_RTAIL",
+      "cell": "res_rhi_800_2x5005",
+      "x_nm": 27200,
+      "y_nm": -8205,
+      "mirrored": false,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 2,
+      "length": 5005,
+      "nominal": 5000.0,
+      "drawn": 4997.99732977303
+    },
+    {
+      "name": "XPRE_CP",
+      "cell": "mimcap_1x1_6700x7010",
+      "x_nm": 680,
+      "y_nm": 17910,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 6700,
+      "length": 7010,
+      "units": 1,
+      "nominal": 1e-13,
+      "drawn": 9.9998516e-14
+    },
+    {
+      "name": "XPRE_RP",
+      "cell": "res_rhi_800_4x13030",
+      "x_nm": 14280,
+      "y_nm": 23230,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 4,
+      "length": 13030,
+      "nominal": 25000.0,
+      "drawn": 24995.994659546064
+    },
+    {
+      "name": "XPRE_RM",
+      "cell": "res_rhi_800_4x13030",
+      "x_nm": 22440,
+      "y_nm": 23230,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 4,
+      "length": 13030,
+      "nominal": 25000.0,
+      "drawn": 24995.994659546064
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OM",
+      "OP",
+      "IP",
+      "IM",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        2600,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        2600,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

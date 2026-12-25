@@ -1,0 +1,234 @@
+{
+  "phase": "phase1",
+  "category": "ota",
+  "topology": "telescopic",
+  "pdk": "gf180mcu",
+  "design_id": "000006900f8dc6b6a939a4d8afd23bb0ce5147a6cc2851bc360f0ca6e6c11159",
+  "sizes": {
+    "vb": 0.15034,
+    "inp": 800.0,
+    "mir": 600.0,
+    "tail": 3400.0,
+    "minp": 1.0,
+    "mmir": 1.0,
+    "mtail": 10.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/ota/telescopic/dut.sp",
+  "source_sha256": "f1c3c7c0506981799770bbeb781ee3ee0183740fc4147c0d1f5b4a713c4c0d6f",
+  "left_out": {
+    "Ebn": "behavioral source",
+    "Ebp": "behavioral source"
+  },
+  "gds": "telescopic.gds",
+  "gds_sha256": "ddf23ae75927d0c5555918c935c37c38c0ef3dd94c6c02bd7b0bc60ed96dd2bc",
+  "bounds_um": [
+    [
+      -2.72,
+      -8.93
+    ],
+    [
+      33.16,
+      19.43
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "IP": [
+      -2040,
+      6300
+    ],
+    "IM": [
+      -2040,
+      5600
+    ],
+    "BN": [
+      -2040,
+      4200
+    ],
+    "OUT": [
+      -2040,
+      7700
+    ],
+    "BIAS": [
+      -2040,
+      3500
+    ],
+    "VDD": [
+      -2040,
+      11100
+    ],
+    "BP": [
+      -2040,
+      4900
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_32640_7890",
+      "x_nm": 0,
+      "y_nm": -8410,
+      "mirrored": false
+    },
+    {
+      "name": "1",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 1360,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 5440,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "3",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 9520,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "4",
+      "cell": "nmos_w800_nf1",
+      "x_nm": 13600,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "5",
+      "cell": "nmos_w3400_nf10",
+      "x_nm": 17680,
+      "y_nm": -4465,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_19040_5090",
+      "x_nm": 680,
+      "y_nm": 18410,
+      "mirrored": true
+    },
+    {
+      "name": "6",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 2040,
+      "y_nm": 15865,
+      "mirrored": true
+    },
+    {
+      "name": "7",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 6120,
+      "y_nm": 15865,
+      "mirrored": true
+    },
+    {
+      "name": "8",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 10200,
+      "y_nm": 15865,
+      "mirrored": true
+    },
+    {
+      "name": "9",
+      "cell": "pmos_w600_nf1",
+      "x_nm": 14280,
+      "y_nm": 15865,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "IP",
+      "IM",
+      "BN",
+      "BIAS",
+      "BP",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        800,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        3400,
+        500,
+        10
+      ],
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        600,
+        500,
+        1
+      ]
+    ]
+  },
+  "passed": true
+}

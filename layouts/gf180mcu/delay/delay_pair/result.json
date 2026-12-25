@@ -1,0 +1,185 @@
+{
+  "phase": "phase5",
+  "category": "delay",
+  "topology": "delay_pair",
+  "pdk": "gf180mcu",
+  "design_id": "002322c7ea21d904f305a689ce91bae3c65181f6281d4e33cd707e2f0055daf8",
+  "sizes": {
+    "rk": 32.0,
+    "cff": 80.0,
+    "outff": 160.0,
+    "width": 2000.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "9f992d5a9186d1f7820c58f039c484ad35b2edea",
+  "source": "circuits/delay/delay_pair/dut.sp",
+  "source_sha256": "48ca2a7ba231ace3839a1a8b46afbaf9ae53681f10ceacd64e08af7ded90fa86",
+  "left_out": {},
+  "gds": "delay_pair.gds",
+  "gds_sha256": "7b2a2475976320f713d315059bbbbf06393e2137bfae7ca4145448cf1ded7076",
+  "bounds_um": [
+    [
+      -2.72,
+      -13.139999999999999
+    ],
+    [
+      34.275,
+      21.87
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -2040,
+      1200
+    ],
+    "VIN": [
+      -2040,
+      4200
+    ],
+    "OUT": [
+      -2040,
+      2800
+    ],
+    "VDD": [
+      -2040,
+      5100
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_10880_6490",
+      "x_nm": 0,
+      "y_nm": -7010,
+      "mirrored": false
+    },
+    {
+      "name": "X1_1",
+      "cell": "nmos_w2000_nf1",
+      "x_nm": 1360,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "XLAST_1",
+      "cell": "nmos_w2000_nf1",
+      "x_nm": 5440,
+      "y_nm": -3765,
+      "mirrored": false
+    },
+    {
+      "name": "COUT",
+      "cell": "mimcap_1x1_8925x8540",
+      "x_nm": 13600,
+      "y_nm": -12440,
+      "mirrored": false,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 8925,
+      "length": 8540,
+      "units": 1,
+      "nominal": 1.6000000000000003e-13,
+      "drawn": 1.60000624e-13
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_10880_6490",
+      "x_nm": 680,
+      "y_nm": 13810,
+      "mirrored": true
+    },
+    {
+      "name": "X1_2",
+      "cell": "pmos_w2000_nf2",
+      "x_nm": 2040,
+      "y_nm": 10565,
+      "mirrored": true
+    },
+    {
+      "name": "XLAST_2",
+      "cell": "pmos_w2000_nf2",
+      "x_nm": 6120,
+      "y_nm": 10565,
+      "mirrored": true
+    },
+    {
+      "name": "RDELAY",
+      "cell": "res_rhi_800_6x11070",
+      "x_nm": 14280,
+      "y_nm": 20570,
+      "mirrored": true,
+      "kind": "R",
+      "style": "RHI",
+      "width": 800,
+      "strips": 6,
+      "length": 11070,
+      "nominal": 32000.0,
+      "drawn": 31998.664886515355
+    },
+    {
+      "name": "CDELAY",
+      "cell": "mimcap_1x1_5945x6270",
+      "x_nm": 25160,
+      "y_nm": 16470,
+      "mirrored": true,
+      "kind": "C",
+      "style": "CMIM",
+      "width": 5945,
+      "length": 6270,
+      "units": 1,
+      "nominal": 8.000000000000001e-14,
+      "drawn": 7.99992175e-14
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 696
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "OUT",
+      "VIN",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        2000,
+        500,
+        1
+      ],
+      [
+        "NMOS",
+        2000,
+        500,
+        1
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        2
+      ],
+      [
+        "PMOS",
+        2000,
+        500,
+        2
+      ]
+    ]
+  },
+  "passed": true
+}

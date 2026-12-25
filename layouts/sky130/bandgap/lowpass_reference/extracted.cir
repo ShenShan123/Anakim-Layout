@@ -1,0 +1,27 @@
+* extracted
+
+* cell LOWPASS_REFERENCE
+* pin VSS
+* pin SUM
+* pin OUT
+* pin VDD
+* pin E1
+* pin E8
+.SUBCKT LOWPASS_REFERENCE VSS SUM OUT VDD E1 E8
+* device instance $1 r0 *1 5.52,9.145 PMOS
+M$1 E1 \$6 VDD VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $2 r0 *1 8.28,9.145 PMOS
+M$2 E8 \$6 VDD VDD PMOS L=0.5U W=0.6U AS=0.234P AD=0.234P PS=1.98U PD=1.98U
+* device instance $3 r0 *1 2.76,9.145 PMOS
+M$3 \$6 \$6 VDD VDD PMOS L=0.5U W=1.4U AS=0.546P AD=0.546P PS=3.58U PD=3.58U
+* device instance $4 r0 *1 56.44,-6.443 RHI
+R$4 \$4 SUM 10001.3913 RHI
+* device instance $7 r0 *1 61.32,-6.443 RHI
+R$7 \$4 OUT 10001.3913 RHI
+* device instance $29 r0 *1 75.62,22.782 RHI
+R$29 VSS \$6 620033.0411 RHI
+* device instance $30 r0 *1 10.227,-46.5 CMIM
+C$30 \$4 VSS 4.9998501e-12 CMIM
+* device instance $39 r0 *1 22.56,17.232 CMIM
+C$39 OUT VSS 1.9999924e-12 CMIM
+.ENDS LOWPASS_REFERENCE

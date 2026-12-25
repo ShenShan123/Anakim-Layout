@@ -1,0 +1,127 @@
+# Anakim physical devices and connectivity. The Python runner passes the
+# process layer map and nominal passive coefficients from tech.py as JSON.
+require "json"
+source($input)
+report_lvs($db)
+schematic($sch)
+target_netlist($ext, write_spice(true), "extracted")
+tech = JSON.parse($process_data)
+layers = tech.fetch("layers")
+mask = ->(name) { input(*layers.fetch(name)) }
+
+nwell = mask.call("nwell")
+diff = mask.call("diff")
+poly_all = mask.call("poly")
+polyres = mask.call("polyres")
+nplus = mask.call("nplus")
+pplus = mask.call("pplus")
+contact = mask.call("contact")
+bulk = polygon_layer
+met1_all = mask.call("met1")
+via1 = mask.call("via1")
+met2 = mask.call("met2")
+via2 = mask.call("via2")
+met3 = mask.call("met3")
+via3 = mask.call("via3")
+met4 = mask.call("met4")
+via4 = mask.call("via4")
+met5 = mask.call("met5")
+mimtop = mask.call("mimtop")
+marker = mask.call("marker")
+
+gate = diff & poly_all
+sd = diff - poly_all
+case tech.fetch("name")
+when "sky130"
+  tap = mask.call("tap")
+  rhi = poly_all & polyres & mask.call("rpm")
+  rlo = met1_all & mask.call("met1res")
+  poly = poly_all - rhi
+  met1 = met1_all - rlo
+  low_terminal = met1
+when "gf180mcu"
+  # Both taps and source/drain regions use COMP. Both resistors use poly.
+  tap = sd
+  sab = mask.call("sab")
+  rhi = poly_all & polyres & sab
+  rlo = (poly_all & polyres) - sab
+  poly = poly_all - rhi - rlo
+  met1 = met1_all
+  low_terminal = poly
+else
+  raise "Unsupported process"
+end
+
+ngate = (gate & nplus) - nwell
+pgate = gate & pplus & nwell
+nsd = (sd & nplus) - nwell
+psd = sd & pplus & nwell
+ptap = (tap & pplus) - nwell
+ntap = tap & nplus & nwell
+extract_devices(mos4("NMOS"), { "SD" => nsd, "G" => ngate, "W" => bulk, "tS" => nsd, "tD" => nsd, "tG" => poly, "tW" => bulk })
+extract_devices(mos4("PMOS"), { "SD" => psd, "G" => pgate, "W" => nwell, "tS" => psd, "tD" => psd, "tG" => poly, "tW" => nwell })
+extract_devices(resistor("RHI", 1.0), { "R" => rhi, "C" => poly, "tA" => poly, "tB" => poly })
+extract_devices(resistor("RLO", 1.0), { "R" => rlo, "C" => low_terminal, "tA" => low_terminal, "tB" => low_terminal })
+extract_devices(capacitor("CMIM", 1.0), { "P1" => met4 & mimtop, "P2" => mimtop, "tA" => met4, "tB" => mimtop })
+extract_devices(capacitor("CPLT", 1.0), { "P1" => met2 & marker, "P2" => met3 & marker, "tA" => met2, "tB" => met3 })
+
+[nsd, psd, ptap, ntap, poly].each { |l| connect(l, contact) }
+via4_mim = via4 & mimtop
+via4_wire = via4 - mimtop
+[contact, met1, via1, met2, via2, met3, via3, met4, via4_wire, met5].each_cons(2) { |a, b| connect(a, b) }
+connect(mimtop, via4_mim)
+connect(via4_mim, met5)
+connect(nwell, ntap)
+connect(bulk, ptap)
+connect(met2, labels(*layers.fetch("label")))
+connect_global(bulk, "SUBSTRATE")
+connect_global(ptap, "SUBSTRATE")
+
+# Convert geometric values to nominal values. Count fingers before reduction.
+fingers = Hash.new(0)
+unknown = 0
+netlist.each_circuit do |c|
+  c.each_device do |d|
+    kind = d.device_class.name
+    case kind
+    when "RHI", "RLO"
+      width = (d.parameter("W") * 1000).round
+      ohms = tech.fetch("resistors").fetch(kind)
+      key = ohms.keys.min_by { |k| (k.to_i - width).abs }
+      unknown += 1 if (key.to_i - width).abs > 2
+      ends, per_um = ohms.fetch(key)
+      d.set_parameter("R", ends + per_um * d.parameter("L"))
+    when "CMIM", "CPLT"
+      area, edge = tech.fetch("capacitors").fetch(kind)
+      d.set_parameter("C", area * d.parameter("A") + edge * d.parameter("P"))
+    when "NMOS", "PMOS"
+      nets = %w[S D G B].map { |t| d.net_for_terminal(t)&.cluster_id || -1 }
+      width = (d.parameter("W") * 1000).round
+      length = (d.parameter("L") * 1000).round
+      fingers[[kind, nets[0, 2].sort, nets[2], nets[3], width, length]] += 1
+    else
+      raise "Unexpected device class #{kind}"
+    end
+  end
+end
+netlist.simplify
+schematic.simplify
+%w[RHI RLO].each do |r|
+  same_device_classes(r, "RES")
+  tolerance(r, "R", :relative => 0.01)
+end
+%w[CMIM CPLT].each do |c|
+  same_device_classes(c, "CAP")
+  tolerance(c, "C", :relative => 0.01)
+end
+%w[NMOS PMOS].each do |m|
+  tolerance(m, "W", :absolute => 0.0006)
+  tolerance(m, "L", :absolute => 0.0006)
+end
+schematic.top_circuit.each_pin do |pin|
+  same_nets!(schematic.top_circuit.name, pin.expanded_name, pin.expanded_name)
+end
+matched = compare
+pins = netlist.top_circuit ? netlist.top_circuit.each_pin.map { |p| p.expanded_name } : []
+puts "RESULT " + JSON.generate({ "matched" => matched, "unknown_resistors" => unknown, "pins" => pins,
+  "fingers" => fingers.map { |k, v| [k[0], k[4], k[5], v] }.sort })

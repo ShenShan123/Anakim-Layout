@@ -1,0 +1,134 @@
+{
+  "phase": "phase1",
+  "category": "buck",
+  "topology": "synchronous_pwm",
+  "pdk": "sky130",
+  "design_id": "00017411de9da1979b6a895cd22f208b189c0a983ed99ce9108b1100fa0f8304",
+  "sizes": {
+    "luh": 80.0,
+    "cpf": 330.0,
+    "gainfb": 0.62,
+    "highw": 1800.0,
+    "loww": 1100.0
+  },
+  "corners": {
+    "FF": "functional",
+    "TT": "functional",
+    "SS": "functional"
+  },
+  "length_nm": 500,
+  "model_revision": "97d08448b2f813d15d71d3cc183014e9ac7a4f3f",
+  "source": "circuits/buck/synchronous_pwm/dut.sp",
+  "source_sha256": "7c523022c43046d001a212278edd0b5192a804ae1df2229f68266290af1105b9",
+  "left_out": {
+    "Vramp": "ideal source",
+    "Ectrl": "behavioral source",
+    "Ehigh": "behavioral source",
+    "Elow": "behavioral source",
+    "Glow": "behavioral source",
+    "Ghigh": "behavioral source",
+    "Csw": "switch-node capacitance model",
+    "Lfilter": "off-chip inductor",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "gds": "synchronous_pwm.gds",
+  "gds_sha256": "db0eec4a235b43a28b5a5dd811d47e65e89a4a543d7c61ab6e1c714b70a24910",
+  "bounds_um": [
+    [
+      -1.84,
+      -5.37
+    ],
+    [
+      31.76,
+      11.67
+    ]
+  ],
+  "ports_nm": {
+    "VSS": [
+      -1380,
+      1120
+    ],
+    "GN": [
+      -1380,
+      1760
+    ],
+    "SW": [
+      -1380,
+      2880
+    ],
+    "VDD": [
+      -1380,
+      3680
+    ],
+    "GP": [
+      -1380,
+      2240
+    ]
+  },
+  "instances": [
+    {
+      "name": "VSS_TAP",
+      "cell": "ring_p_30360_4290",
+      "x_nm": 0,
+      "y_nm": -4830,
+      "mirrored": false
+    },
+    {
+      "name": "2",
+      "cell": "nmos_w1100_nf32",
+      "x_nm": 920,
+      "y_nm": -2685,
+      "mirrored": false
+    },
+    {
+      "name": "VDD_TAP",
+      "cell": "ring_n_30360_4990",
+      "x_nm": 460,
+      "y_nm": 10730,
+      "mirrored": true
+    },
+    {
+      "name": "1",
+      "cell": "pmos_w1800_nf32",
+      "x_nm": 1380,
+      "y_nm": 8235,
+      "mirrored": true
+    }
+  ],
+  "drc": {
+    "clean": true,
+    "error": null,
+    "violations": {},
+    "rules": 381
+  },
+  "lvs": {
+    "clean": true,
+    "error": null,
+    "reasons": [],
+    "matched": true,
+    "unknown_resistors": 0,
+    "pins": [
+      "SW",
+      "GN",
+      "GP",
+      "VDD",
+      "VSS"
+    ],
+    "fingers": [
+      [
+        "NMOS",
+        1100,
+        500,
+        32
+      ],
+      [
+        "PMOS",
+        1800,
+        500,
+        32
+      ]
+    ]
+  },
+  "passed": true
+}
