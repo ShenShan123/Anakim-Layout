@@ -1,0 +1,99 @@
+{
+  "expressions": 918,
+  "parameter_combinations": 15105,
+  "aspects": [
+    1,
+    0.75,
+    1.5,
+    0.5,
+    2,
+    0.3333333333333333,
+    3,
+    0.25,
+    4,
+    0.16666666666666666,
+    6,
+    0.125,
+    1.25,
+    0.625,
+    2.5,
+    0.4,
+    5,
+    0.2
+  ],
+  "measurements": {
+    "gf180mcu_C": {
+      "unique_values": 182,
+      "passed_plans": 3276,
+      "max_error": 7.26522222223025e-05,
+      "worst": [
+        9e-13,
+        9.000653870000001e-13,
+        1,
+        [
+          "git_hd_ladder",
+          "Cout",
+          "'cpf*1p'",
+          {
+            "cpf": 0.9
+          }
+        ]
+      ]
+    },
+    "gf180mcu_R": {
+      "unique_values": 2290,
+      "passed_plans": 41220,
+      "max_error": 0.0024594195769799265,
+      "worst": [
+        6576.923076923077,
+        6560.747663551401,
+        5,
+        [
+          "bank_sensorhub_direct_104",
+          "Rpb62",
+          "'rk*1k*(1+2*62/104)'",
+          {
+            "rk": 3
+          }
+        ]
+      ]
+    },
+    "sky130_C": {
+      "unique_values": 182,
+      "passed_plans": 3276,
+      "max_error": 0.00017999999999984695,
+      "worst": [
+        1.0000000000000002e-14,
+        1.00018e-14,
+        1,
+        [
+          "delay_four",
+          "Cout",
+          "'outff*1f'",
+          {
+            "outff": 10
+          }
+        ]
+      ]
+    },
+    "sky130_R": {
+      "unique_values": 2290,
+      "passed_plans": 41220,
+      "max_error": 0.0020667942028984587,
+      "worst": [
+        2653.846153846154,
+        2648.3612000000003,
+        1,
+        [
+          "bank_sensorhub_direct_104",
+          "Rpa87",
+          "'rk*1k*(3-2*87/104)'",
+          {
+            "rk": 2
+          }
+        ]
+      ]
+    }
+  },
+  "failures": []
+}

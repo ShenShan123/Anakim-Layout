@@ -3,13 +3,13 @@
 from collections import defaultdict
 from functools import lru_cache
 from itertools import product
+from math import isclose, radians
 import json
-import re
 
 import gdstk
 
 from anakim_layout import circuit, reference
-from anakim_layout.devices.mos import transistor
+from anakim_layout.devices.mos import centroid_half, transistor
 
 
 @lru_cache
@@ -17,41 +17,67 @@ def _config(name):
     return json.loads((circuit.ANAKIM / "configs/spaces" / f"{name}.json").read_text())
 
 
+@lru_cache
+def _bias_values(category, name, pdk):
+    """The release samples vb continuously. Only some DUTs use it in a drawn resistor."""
+    values = sorted({d.sizes["vb"] for d in circuit.released(category, {name}, {pdk})})
+    low, high = _config("transient")["bias_vdd"][pdk]
+    if not values or not all(low <= value <= high for value in values):
+        raise ValueError(f"invalid released bias values for {name} on {pdk}")
+    return values
+
+
 def axes(name, pdk):
     """A MOS width and its allowed multiplicities are one axis, never two independent axes."""
-    graph = circuit.graphs()[name]
+    graph = circuit.graph(name)
+    if name in circuit.graphs() and (name, pdk) not in circuit.release_cells():
+        raise ValueError(f"no released sizing for {name} on {pdk}")
+    if name in circuit.pending_templates() and name in circuit.blocks() and pdk != "sky130":
+        raise ValueError(f"no template for {name} on {pdk}")
     cat = graph["class"]
     widths = _config(f"ota_5t/{pdk}")["pilot_sizes"]
     collection = _config("collection")
     if cat == "ota":
         options = [(width, 1) for width in widths]
-        options += [(max(widths), m) for m in collection["ota_max_size_multipliers"]]
+        if name in collection["topologies"]["ota"]:
+            options += [(max(widths), m) for m in collection["ota_max_size_multipliers"]]
         return {(key, "m" + key): options for key in ("inp", "mir", "tail")}
-    if cat in collection["topologies"]:
+    scale = _config("scale")
+    if cat in scale["classes"] or name in circuit.modules():
+        grid = {"rk": scale["rk_kohm"]}
+    elif cat in collection["topologies"]:
         grid = _config("transient")["classes"][cat]["grid"]
     else:
         cfg = _config("phase5-v3")
-        grid = cfg["grids"][cat] if cat in cfg["grids"] else cfg["classes"][cat]["grid"]
+        # The imported response circuits and charge pump have only MOS size axes.
+        grid = cfg["grids"].get(cat, cfg["classes"].get(cat, {}).get("grid", {}))
 
     # Ideal sources and external components have no geometry. Keep only
     # variables used by a drawn instance, including expressions on R and C.
     fields, mos_sizes = set(), set()
     for inst, d in graph["instances"].items():
-        if circuit.left_out_reason(name, inst):
-            continue
         if "model" in d:
             mos_sizes.add(d["size"])
             if isinstance(d.get("multiplicity"), str):
                 fields.add(d["multiplicity"])
-        else:
+        elif not circuit.left_out_reason(name, inst):
             expr = " ".join(d["definition"].split()[3:])
-            fields.update(re.findall(r"\b[a-zA-Z_]\w*\b", expr))
+            fields.update(circuit.passive_fields(expr))
+    if "vb" in fields:
+        grid = dict(grid, vb=_bias_values(cat, name, pdk))
     return {(key,): [(v,) for v in (widths if key in mos_sizes else grid[key])]
             for key in sorted(fields | mos_sizes)}
 
 
-def combinations(name, pdk):
+def extremes(grid):
+    """Keep each axis intact, including linked width and multiplicity choices."""
+    return {axis: list(dict.fromkeys((min(options), max(options)))) for axis, options in grid.items()}
+
+
+def combinations(name, pdk, *, extremes_only=False):
     grid = axes(name, pdk)
+    if extremes_only:
+        grid = extremes(grid)
     keys = [k for axis in grid for k in axis]
     for selection in product(*grid.values()):
         yield dict(zip(keys, (v for pair in selection for v in pair), strict=True))
@@ -62,14 +88,12 @@ def release_map(category, pdks, selected=None):
     names = {n for n, cat in circuit.topologies().items() if cat == category}
     if selected is not None:
         names &= set(selected)
-    grids = {(n, p): axes(n, p) for n in names for p in pdks}
+    grids = {(n, p): axes(n, p) for n, p in circuit.selected_cells(names, pdks)}
     groups = defaultdict(lambda: defaultdict(list))
     for d in circuit.released(category, names, pdks):
         name, pdk = key = d.topology, d.pdk
         c = circuit.load(name, pdk, d.sizes)
         reference.check_instances(c)
-        if set(d.corners) != {"TT", "FF", "SS"}:
-            raise ValueError(f"unexpected corner set for {d.design_id}")
         sizes = {}
         for axis, options in grids[key].items():
             values = tuple(d.sizes[k] for k in axis)
@@ -82,13 +106,32 @@ def release_map(category, pdks, selected=None):
         groups[key][tuple(sizes.values())].append(d.design_id)
     if groups.keys() != grids.keys():
         raise ValueError(f"missing release entries for {grids.keys() - groups.keys()}")
-    collection = _config("collection")
-    expected = (collection["designs_per_topology_pdk"] if category in collection["topologies"]
-                else _config("phase5-v3")["designs_per_cell"])
     for key, group in groups.items():
+        expected = circuit.release_cells()[key]
         if sum(map(len, group.values())) != expected:
             raise ValueError(f"expected {expected} designs for {key}")
     return {key: dict(value) for key, value in groups.items()}
+
+
+def fast_lvs_supported(name):
+    """The in-process comparator handles the original small amplifier networks."""
+    category = circuit.graph(name)["class"]
+    return category in ("opamp", "ldo") and name in _config("collection")["topologies"][category]
+
+
+def _check_channels(cell, tech, mos):
+    """Measure gate crossings, including the two nested strips of an isolated AB half."""
+    def polygons(name):
+        layer, datatype = tech.layers[name]
+        return cell.get_polygons(layer=layer, datatype=datatype)
+
+    gates = gdstk.boolean(polygons("diff"), polygons("poly"), "and", precision=0.001)
+    if len(gates) != mos.fingers:
+        raise ValueError(f"wrong finger count for {mos.name} in {cell.name}")
+    for gate in gates:
+        (x0, y0), (x1, y1) = gate.bounding_box()
+        if (round(1000 * (x1 - x0)), round(1000 * (y1 - y0))) != (tech.length, mos.width):
+            raise ValueError(f"wrong channel dimensions for {mos.name} in {cell.name}")
 
 
 def check_readback(c, tech, path, geometry):
@@ -97,24 +140,91 @@ def check_readback(c, tech, path, geometry):
     top, = lib.top_level()
     if top.name != c.topology.upper() or lib.precision != 1e-9 or lib.unit != 1e-6:
         raise ValueError("wrong top cell or database units")
-    if sorted(label.text for label in top.labels) != c.ports:
+    if sorted(label.text for label in top.labels) != c.ports or sorted(geometry["ports_nm"]) != c.ports:
         raise ValueError("wrong port labels")
     for label in top.labels:
         if (label.layer, label.texttype) != tech.layers["label"] or tuple(
-                round(v * 1000) for v in label.origin) != geometry["ports_nm"][label.text]:
+                round(v * 1000) for v in label.origin) != tuple(geometry["ports_nm"][label.text]):
             raise ValueError(f"wrong contact for {label.text}")
-    (x0, y0), (x1, y1) = top.bounding_box()
-    if (round((x1 - x0) * 1000), round((y1 - y0) * 1000)) != (geometry["width_nm"], geometry["height_nm"]):
-        raise ValueError("wrong bounding box")
     devices = {m.name: m for m in c.mos}
+    halves = {}
+    for pair in geometry["symmetry_pairs"]:
+        if pair.get("pattern") == "ABBA":
+            a, b = devices[pair["left"]], devices[pair["right"]]
+            if (a.kind, a.b, a.width, a.fingers) != (b.kind, b.b, b.width, b.fingers) or a.g == b.g:
+                raise ValueError(f"unequal centroid pair {a.name}, {b.name}")
+            halves[a.name] = halves[b.name] = centroid_half(tech, a.kind, a.width, a.fingers, a.s == b.s)
+    refs = defaultdict(list)
+    measured = set()
+    passives = {p.name: p for p in c.passives}
+    drawn = defaultdict(float)
     for ref, rec in zip(top.references, geometry["instances"], strict=True):
         x, y = (round(v * 1000) for v in ref.origin)
         if (ref.cell_name, x, y, ref.x_reflection) != (rec["cell"], rec["x_nm"], rec["y_nm"], rec["mirrored"]):
             raise ValueError(f"wrong reference for {rec['name']}")
+        if not isclose(ref.rotation, radians(rec["rotation_deg"])) or ref.magnification != 1:
+            raise ValueError(f"wrong transform for {rec['name']}")
+        name = rec["name"]
+        refs[name].append(ref)
         if x % tech.grid or y % tech.grid:
             raise ValueError(f"off-grid origin for {rec['name']}")
-        m = devices.pop(rec["name"], None)
-        if m and ref.cell_name != transistor(tech, m.kind, m.width, m.fingers).name:
-            raise ValueError(f"wrong MOS dimensions for {m.name}")
+        m = devices.pop(name, None)
+        if m:
+            cell = halves.get(m.name) or transistor(tech, m.kind, m.width, m.fingers)
+            if ref.cell_name != cell.name:
+                raise ValueError(f"wrong MOS dimensions for {m.name}")
+            if ref.cell_name not in measured:
+                _check_channels(ref.cell, tech, m)
+                measured.add(ref.cell_name)
+        elif name in passives and rec.get("kind") == passives[name].kind:
+            drawn[name] += rec["drawn"]
+        elif not name.endswith("_TAP") or not ref.cell_name.startswith(("ring_", "isolated_")):
+            raise ValueError(f"unexpected device {name}")
     if devices:
         raise ValueError(f"missing devices {sorted(devices)}")
+    for name, part in passives.items():
+        if not abs(drawn[name] / part.value - 1) <= .01:
+            raise ValueError(f"missing or incorrect passive {name}")
+    _check_symmetry(c, tech, top, refs, geometry["symmetry_pairs"], halves)
+    (x0, y0), (x1, y1) = top.bounding_box()
+    if (round((x1 - x0) * 1000), round((y1 - y0) * 1000)) != (geometry["width_nm"], geometry["height_nm"]):
+        raise ValueError("wrong bounding box")
+
+
+def _check_symmetry(c, tech, top, refs, pairs, halves):
+    """Check reflection of the entire cell and actual MOS access cuts in the exported GDS."""
+    if not pairs and not any(ref.rotation for ref in top.references):
+        return
+    devices = {m.name: m for m in c.mos}
+    vias = set()
+    for polygon in top.polygons:
+        if (polygon.layer, polygon.datatype) == tech.layers["via2"]:
+            (x0, y0), (x1, y1) = polygon.bounding_box()
+            vias.add((round(500 * (x0 + x1)), round(500 * (y0 + y1))))
+    for pair in pairs:
+        axis = pair["axis_nm"]
+        a, b = pair["left"], pair["right"]
+        # Split capacitors can contribute several pairs with the same names.
+        if a == b or not refs[a] or not refs[b]:
+            raise ValueError(f"missing reference for pair {a}, {b}")
+        left, right = refs[a].pop(0), refs[b].pop(0)
+        x, y = (round(v * 1000) for v in left.origin)
+        rx, ry = (round(v * 1000) for v in right.origin)
+        if (axis % tech.grid or x >= axis or x + rx != 2 * axis or y != ry
+                or left.cell_name != right.cell_name or left.x_reflection == right.x_reflection
+                or left.rotation != 0 or not isclose(right.rotation, radians(180))):
+            raise ValueError(f"asymmetric references for {a}, {b}")
+        if a not in devices:
+            continue
+        m = devices[a]
+        cell = halves.get(a) or transistor(tech, m.kind, m.width, m.fingers)
+        for terminal, pin in cell.pins.items():
+            cy = y - pin.y if left.x_reflection else y + pin.y
+            columns = pin.slots if pin.slots is not None else range(cell.slots)
+            xs = (x + tech.pitch + col * tech.slot for col in columns)
+            access = [((cx, cy) in vias, (2 * axis - cx, cy) in vias) for cx in xs]
+            if ((True, True) not in access or any(west != east for west, east in access)
+                    or pin.slots is not None and not all(west for west, _ in access)):
+                raise ValueError(f"asymmetric {terminal} access for {a}, {b}")
+    if any(ref.rotation for group in refs.values() for ref in group):
+        raise ValueError("unpaired reflected reference")

@@ -1,0 +1,78 @@
+{
+  "clean": true,
+  "errors": 0,
+  "checks": [
+    "generated",
+    "drc_clean",
+    "lvs_clean"
+  ],
+  "python_extractions": 0,
+  "tested": 128,
+  "released_only": false,
+  "extremes": false,
+  "klayout": "KLayout 0.29.12",
+  "design_ids": 64,
+  "released": 64,
+  "classes": {
+    "sky130": [
+      "pa",
+      "vco"
+    ]
+  },
+  "negative_controls": {
+    "sky130": {
+      "drc": {
+        "licon.7": 1,
+        "capm.3": 4,
+        "m1.1": 1,
+        "m1.2": 1,
+        "via.4a": 1,
+        "m1_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  },
+  "decks": {
+    "sky130": {
+      "drc": {
+        "file": "sky130.lydrc",
+        "sha256": "582eb9cc0a2bbd55eb93ebdedb478d1609c050f9ad8f9eb22bd84ccb170cec6a",
+        "options": {}
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "9e709f0545361d09c1cd8923deff58e47c3c30c8185a632dd024c4dffa0d71a6",
+        "process_data_sha256": "130864d8c8043f941253f2661d9ec25828bc1ec05c7f21e4541ba58608c55e98"
+      }
+    }
+  },
+  "short_wires": true
+}

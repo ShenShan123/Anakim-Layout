@@ -32,6 +32,18 @@ class Planar:
 
 
 @dataclass(frozen=True, eq=False)
+class Isolation:
+    """Well spacing and concentric offsets from the opening of an NMOS body tap, in nm."""
+
+    well_space: int
+    pwell_edge: int
+    deep_edge: int
+    deep_tap: int
+    substrate_tap: int
+    nwell_edge: int | None = None
+
+
+@dataclass(frozen=True, eq=False)
 class Tech:
     name: str
     mos: Planar
@@ -48,6 +60,7 @@ class Tech:
     row_gap: int  # Clearance between a guard ring and the devices inside it
     cell_gap: int
     well: int  # N-well margin around its ring
+    isolation: Isolation
     strip_gap: int  # Edge spacing of parallel resistor strips
     resistor_margin: int  # Half pitch allowance for implant and marker spacing
     resistors: tuple
@@ -65,12 +78,17 @@ SKY130 = Tech(
     mos=Planar(poly_gap=60, poly_end=250, gate_space=100, diff_enclosure=60, implant=130,
                contact_pad=330, via_bottom=170, via_top=290, met1_space=170, met2_space=140,
                tap_width=410, tap_implant=130),
-    layers={"nwell": (64, 20), "diff": (65, 20), "tap": (65, 44), "poly": (66, 20), "contact": (66, 44), "met1": (67, 20), "via1": (67, 44),
+    layers={"nwell": (64, 20), "dnwell": (64, 18), "diff": (65, 20), "tap": (65, 44), "poly": (66, 20),
+            "contact": (66, 44), "met1": (67, 20), "via1": (67, 44),
             "met2": (68, 20), "via2": (68, 44), "met3": (69, 20), "via3": (69, 44), "met4": (70, 20), "via4": (70, 44),
             "met5": (71, 20), "label": (68, 5), "pplus": (94, 20), "nplus": (93, 44), "npc": (95, 20), "rpm": (86, 20),
             "polyres": (66, 13), "met1res": (67, 13), "mimtop": (89, 44)},
     cut={"contact": (170, 170), "via1": (170, 190), "via2": (150, 170), "via3": (200, 200), "via4": (200, 200)},
-    pitch=460, riser=280, riser_end=165, trunk=320, space=160, row_gap=200, cell_gap=380, well=400,
+    # 260 nm gives 55 nm side enclosure on the 150 nm via. Leave
+    # 140 nm between risers and between their ends and met3 pads.
+    pitch=400, riser=260, riser_end=165, trunk=280, space=165, row_gap=200, cell_gap=380, well=400,
+    isolation=Isolation(well_space=1270, pwell_edge=1200, deep_edge=2800, deep_tap=2300,
+                        substrate_tap=7200, nwell_edge=3350),
     strip_gap=520, resistor_margin=670,
     resistors=(
         # sky130_fd_pr__res_high_po_<w>: rcon and rsheet of the width-specific foundry models.
@@ -90,12 +108,15 @@ GF180 = Tech(
     mos=Planar(poly_gap=170, poly_end=240, gate_space=100, diff_enclosure=70, implant=230,
                contact_pad=460, via_bottom=500, via_top=500, met1_space=300, met2_space=300,
                tap_width=360, tap_implant=160),
-    layers={"nwell": (21, 0), "diff": (22, 0), "tap": (22, 0), "poly": (30, 0), "contact": (33, 0), "met1": (34, 0), "via1": (35, 0),
+    layers={"nwell": (21, 0), "dnwell": (12, 0), "lvpwell": (204, 0), "diff": (22, 0), "tap": (22, 0),
+            "poly": (30, 0), "contact": (33, 0), "met1": (34, 0), "via1": (35, 0),
             "met2": (36, 0), "via2": (38, 0), "met3": (42, 0), "via3": (40, 0), "met4": (46, 0), "via4": (41, 0),
             "met5": (81, 0), "label": (36, 10), "pplus": (31, 0), "nplus": (32, 0), "sab": (49, 0), "polyres": (110, 5),
             "mimtop": (75, 0), "capmk": (117, 5), "mimlen": (117, 10)},
     cut={"contact": (220, 280), "via1": (260, 360), "via2": (260, 360), "via3": (260, 360), "via4": (260, 500)},
-    pitch=680, riser=380, riser_end=190, trunk=400, space=300, row_gap=400, cell_gap=400, well=500,
+    # A 380 nm landing plus the 280 nm routing clearance.
+    pitch=660, riser=380, riser_end=190, trunk=380, space=280, row_gap=400, cell_gap=400, well=500,
+    isolation=Isolation(well_space=1400, pwell_edge=1200, deep_edge=4080, deep_tap=2720, substrate_tap=6600),
     strip_gap=400, resistor_margin=610,
     resistors=(
         # ppolyf_u: 350 ohm/sq, width loss 2 x 25.5 nm, 60 ohm.um per terminal.

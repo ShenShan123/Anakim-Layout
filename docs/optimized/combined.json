@@ -1,0 +1,19 @@
+{
+  "layouts": 61,
+  "comparisons": 183,
+  "corners": [
+    "TT",
+    "SS",
+    "FF"
+  ],
+  "reproduced": 183,
+  "pre_functional": 177,
+  "post_functional": 177,
+  "lost_function": 0,
+  "retained_function": 177,
+  "families": 37,
+  "simulated_layouts": 61,
+  "missed_comparisons": 0,
+  "lumped_layouts": 0,
+  "gained_function": 0
+}

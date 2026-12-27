@@ -1,0 +1,4 @@
+pdk,category,topology,design_ids,released,grid,planned,tested,generated,drc_clean,lvs_clean,source_sha256
+sky130,comparator,n_latch,4096,4096,4096,4096,4096,4096,4096,4096,670eea08429e716cc0fd2c4178330fc0e33029448e569b6aedbee2678184d71d
+sky130,lcstage,sky_at_1197,12,12,64,64,64,64,64,64,80e7992b2616ba01b53c1f3077ace6fa1ebb28b1c808521252cdff352830f190
+gf180mcu,mux,tg_mux,4096,4096,4096,4096,4096,4096,4096,4096,c95f0e7c2cfa1dad4ed1f25ed30312920502dd654c58e51ef0d0b8d44457945a

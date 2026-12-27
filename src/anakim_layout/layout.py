@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from math import pi
 from pathlib import Path
 
 import gdstk
@@ -32,11 +33,13 @@ def _check_grid(cells, grid):
                 raise ValueError(f"off-grid polygon in {cell.name}")
 
 
-def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | None = None) -> dict:
+def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | None = None,
+              common_centroid=True, short_wires=False) -> dict:
     """Write a hierarchical GDS in 1 nm database units. All geometry is on the process grid."""
     if tech.name != circuit.pdk:
         raise ValueError("circuit and layout processes differ")
-    rows, channel = plan(circuit, tech, cache.plans if cache else None)
+    rows, channel = plan(circuit, tech, cache.plans if cache else None, common_centroid=common_centroid,
+                         short_wires=short_wires)
     wires = Cell(circuit.topology.upper(), 0)
     channel.draw(wires, tech)
     labels = channel.labels
@@ -65,12 +68,25 @@ def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | N
     layer, texttype = tech.layers["label"]
     for name, (x, y) in labels.items():
         top.add(gdstk.Label(name, (x / 1000, y / 1000), layer=layer, texttype=texttype))
-    instances = []
+    instances, symmetry = [], []
     for index, row in enumerate(rows):
+        mates = {pair.right for pair, _ in row.pairs}
+        for pair, axis in row.pairs:
+            symmetry.append(dict(left=pair.left, right=pair.right, role=pair.role, axis_nm=axis))
+            if pair.common_centroid:
+                symmetry[-1]["pattern"] = "ABBA"
         for name, cell, x, y in row.cells:
             y = gap - y if index else y
-            top.add(gdstk.Reference(device(cell), (x / 1000, y / 1000), x_reflection=bool(index)))
-            instances.append(dict(name=name, cell=cell.name, x_nm=x, y_nm=y, mirrored=bool(index), **cell.info))
+            # GDS reflects across x before rotating. A half turn plus
+            # that reflection reverses x while preserving the row's y.
+            flip = name in mates
+            if flip:
+                x += cell.slots * tech.slot
+            reflected = bool(index) ^ flip
+            top.add(gdstk.Reference(device(cell), (x / 1000, y / 1000),
+                                    x_reflection=reflected, rotation=pi if flip else 0))
+            instances.append(dict(name=name, cell=cell.name, x_nm=x, y_nm=y, mirrored=reflected,
+                                  rotation_deg=180 if flip else 0, **cell.info))
     lib = gdstk.Library(unit=1e-6, precision=1e-9)
     lib.add(*library.values())
     lib.write_gds(str(path), timestamp=datetime(2000, 1, 1))
@@ -78,4 +94,6 @@ def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | N
     (x0, y0), (x1, y1) = bounds
     width, height = round((x1 - x0) * 1000), round((y1 - y0) * 1000)
     return dict(bounds_um=bounds, width_nm=width, height_nm=height, area_um2=width * height / 1e6,
-                routing_tracks=channel.tracks, channel_nm=gap, ports_nm=labels, instances=instances)
+                routing_length_nm=channel.length, mim_bottom={k: v for r in rows for k, v in r.mim_bottom.items()},
+                routing_tracks=channel.tracks, channel_nm=gap, ports_nm=labels, instances=instances,
+                symmetry_pairs=symmetry)

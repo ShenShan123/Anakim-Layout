@@ -1,12 +1,13 @@
 """Select release designs, build complete blocks, and record the verification evidence."""
 
-from dataclasses import asdict
+from collections import Counter
+from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
 
 from anakim_layout import circuit, layout, reference
-from anakim_layout.verification import klayout as verify
+from anakim_layout.verification import batch, klayout as verify, parameters
 from anakim_layout.circuit import ANAKIM, Design
 from anakim_layout.tech import TECHS
 
@@ -22,21 +23,64 @@ def _rank(row: Design):
             v.get("flypf", 0) + v.get("outpf", 0), row.design_id)
 
 
-def select(category, names, pdks, design_id=None) -> list[Design]:
+def optimized_designs():
+    """Released sizes characterized with the short-wire placement pass."""
+    selections = json.loads((circuit.CONFIG / "optimized.json").read_text())
+    return {(name, pdk): key for pdk, group in selections.items() for name, key in group.items()}
+
+
+def select(category, names, pdks, design_id=None, *, preferred=None) -> list[Design]:
     """Read each class table once and select a deterministic sizing per topology and process."""
-    best = {}
+    expected = circuit.selected_cells(names, pdks)
+    if not expected:
+        raise ValueError(f"no released sizing for {sorted(names)} on {sorted(pdks)}")
+    best, counts = {}, Counter()
     for row in circuit.released(category, names, pdks, design_id):
         key = row.topology, row.pdk
+        counts[key] += 1
+        if not design_id and preferred and key in preferred and row.design_id != preferred[key]:
+            continue
         if key not in best or _rank(row) < _rank(best[key]):
             best[key] = row
-    expected = {(name, pdk) for name in names for pdk in pdks}
     if expected != best.keys():
         raise ValueError(f"no matching design for {sorted(expected - best.keys())}")
+    if not design_id:
+        for key, count in counts.items():
+            total = circuit.release_cells()[key]
+            if count != total:
+                raise ValueError(f"expected {total} released designs for {key}, found {count}")
     return [best[k] for k in sorted(best)]
 
 
-def build(row: Design, out: Path) -> dict:
-    """Check one actual GDS against the independent template-derived schematic."""
+def template_cells(names, pdks):
+    """Match pending flat imports to the processes supported by their released class."""
+    tree = circuit.topologies()
+    available = {(tree[n], p) for n, p in circuit.release_cells()}
+    pending = circuit.pending_templates()
+    return {(n, p) for n in names for p in pdks
+            if (pending[n], p) in available and (n not in circuit.blocks() or p == "sky130")}
+
+
+def preview(name, pdk):
+    """Pick central grid values without manufacturing a design ID or simulation results."""
+    category = circuit.pending_templates()[name]
+    phase = next(ph for ph in circuit.PHASES if (ANAKIM / "data/releases" / ph / f"{category}.csv.gz").exists())
+    sizes = {}
+    for axis, values in parameters.axes(name, pdk).items():
+        sizes.update(zip(axis, values[(len(values) - 1) // 2], strict=True))
+    return Design(phase, category, name, pdk, None, sizes)
+
+
+@dataclass
+class _Block:
+    design: Design
+    network: circuit.Circuit
+    gds: Path
+    schematic: str
+    record: dict
+
+
+def _generate(row, out, common_centroid, short_wires):
     tech = TECHS[row.pdk]
     models = json.loads((ANAKIM / "data/releases" / row.phase / "models.json").read_text())
     model = models[row.pdk]
@@ -51,21 +95,81 @@ def build(row: Design, out: Path) -> dict:
     result = work / "result.json"
     result.unlink(missing_ok=True)
     gds = work / f"{c.topology}.gds"
-    geometry = layout.write_gds(c, tech, gds)
-    drc = verify.drc(tech, gds, work)
-    lvs = verify.lvs(tech, gds, ref, verify.finger_groups(c, tech), c.ports, work)
-    passed = drc["clean"] and lvs["clean"]
+    geometry = layout.write_gds(c, tech, gds, common_centroid=common_centroid, short_wires=short_wires)
+    parameters.check_readback(c, tech, gds, geometry)
     record = dict(**asdict(row), length_nm=tech.length, model_revision=model["revision"],
                   source=str(dut), source_sha256=sha256((ANAKIM / dut).read_bytes()).hexdigest(),
                   left_out=c.left_out, gds=gds.name, gds_sha256=sha256(gds.read_bytes()).hexdigest(),
-                  **geometry, drc=drc, lvs=lvs, passed=passed)
+                  short_wires=short_wires, **geometry)
+    return _Block(row, c, gds, ref, record)
+
+
+def _report(block, out, drc, lvs):
+    row, c, gds, record = block.design, block.network, block.gds, block.record
+    passed = drc["clean"] and lvs["clean"]
+    record.update(drc=drc, lvs=lvs, passed=passed)
+    result = gds.parent / "result.json"
     result.write_text(json.dumps(record, indent=2) + "\n")
+    retry = ({k: lvs[k] for k in ("resistor_tolerance", "deck_sha256")} if "resistor_tolerance" in lvs else None)
     return dict(pdk=row.pdk, category=c.category, topology=c.topology, design_id=row.design_id,
-                functional_corners=sum(x == "functional" for x in row.corners.values()),
+                functional_corners=sum(x == "functional" for x in row.corners.values()) if row.corners else None,
                 mos=len(c.mos), fingers=sum(m.fingers for m in c.mos),
                 resistors=sum(p.kind == "R" for p in c.passives), capacitors=sum(p.kind == "C" for p in c.passives),
-                width_nm=geometry["width_nm"], height_nm=geometry["height_nm"], area_um2=geometry["area_um2"],
-                routing_tracks=geometry["routing_tracks"], channel_nm=geometry["channel_nm"],
+                width_nm=record["width_nm"], height_nm=record["height_nm"], area_um2=record["area_um2"],
+                routing_tracks=record["routing_tracks"], channel_nm=record["channel_nm"],
+                symmetry_pairs=len(record["symmetry_pairs"]), gds_sha256=record["gds_sha256"],
                 drc_rules=drc.get("rules"), drc_violations=sum(drc["violations"].values()) if not drc["error"] else None,
                 drc_clean=drc["clean"], lvs_clean=lvs["clean"], passed=passed,
-                gds=str(gds.relative_to(out)), report=str(result.relative_to(out)))
+                gds=str(gds.relative_to(out)), report=str(result.relative_to(out)), stricter_lvs=retry)
+
+
+def build(row: Design, out: Path, *, common_centroid=True, short_wires=False) -> dict:
+    """Check one actual GDS against the independent template-derived schematic."""
+    block = _generate(row, out, common_centroid, short_wires)
+    tech, c, work = TECHS[row.pdk], block.network, block.gds.parent
+    drc = verify.drc(tech, block.gds, work)
+    lvs = verify.lvs(tech, block.gds, block.schematic, verify.finger_groups(c, tech), c.ports, work)
+    return _report(block, out, drc, lvs)
+
+
+def groups(designs, limit):
+    """Bound both block count and the number of devices in one DRC array."""
+    group, count = [], 0
+    for row in sorted(designs, key=lambda d: d.pdk):
+        size = len(circuit.graph(row.topology)["instances"])
+        if group and (len(group) == limit or group[0].pdk != row.pdk or count + size > 2048):
+            yield group
+            group, count = [], 0
+        group.append(row)
+        count += size
+    if group:
+        yield group
+
+
+def build_group(rows, out, *, common_centroid=True, short_wires=False, preferred=()):
+    """Share KLayout startups while preserving one GDS, reference and LVS database per block."""
+    def refine(row):
+        return short_wires or (row.topology, row.pdk) in preferred
+
+    if len(rows) == 1:
+        return [build(rows[0], out, common_centroid=common_centroid, short_wires=refine(rows[0]))]
+    pdk, = {row.pdk for row in rows}
+    tech = TECHS[pdk]
+    directory = Path("batches") / pdk / rows[0].topology
+    work = out / directory
+    work.mkdir(parents=True, exist_ok=True)
+    array, blocks, cases, members = batch.BlockArray(), [], [], {}
+    for row in rows:
+        block = _generate(row, out, common_centroid, refine(row))
+        blocks.append(block)
+        offset = array.add(block.gds)
+        members[row.topology] = dict(offset_um=offset, gds_sha256=block.record["gds_sha256"])
+        (block.gds.parent / "reference.cir").write_text(block.schematic)
+        cases.append((block.gds.with_suffix(""), block.network))
+    path = work / "blocks.gds"
+    array.write(path)
+    (work / "members.json").write_text(json.dumps(members, indent=2) + "\n")
+    drc = verify.drc(tech, path, work, timeout=1800)
+    drc.update(batch=str(directory), array_sha256=sha256(path.read_bytes()).hexdigest())
+    results = batch.run_lvs(tech, work, cases, library=True)
+    return [_report(block, out, drc, lvs) for block, lvs in zip(blocks, results, strict=True)]

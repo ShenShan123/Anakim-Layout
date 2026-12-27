@@ -13,13 +13,17 @@ def resistance(style, width: int, strips: int, length: int) -> float:
     return strips * (ends + per_um * length / 1000)
 
 
-def _resistor_plan(tech: Tech, value: float, aspect: float):
+def _resistor_plan(tech: Tech, value: float, aspect: float, height=None, width_limit=None):
     """Pick a style, a width and an even number of strips so that the block is compact and mostly body."""
     style = next(s for s in tech.resistors if value >= s.minimum)
     best = None
     for width, (ends, per_um) in style.widths.items():
         pitch = width + tech.strip_gap
         max_strips = 2 if tech.name == "sky130" and style.name == "RLO" else 80
+        if height and style.name == "RHI":
+            # Outlying ladder end resistors may need more folds to stay
+            # within the same row height as hundreds of smaller elements.
+            max_strips = 512
         for strips in range(2, max_strips + 1, 2):
             length = snap((value / strips - ends) / per_um * 1000, tech.grid)
             if length < 600:
@@ -30,17 +34,28 @@ def _resistor_plan(tech: Tech, value: float, aspect: float):
             tall = length + (5270 if tech.name == "sky130" else 2900)
             wide = total + 2 * tech.resistor_margin
             score = tall * wide * (1 + abs(math.log(wide / tall / aspect))) * (1 + 2 * strips * ends / value)
+            if height:
+                score = max(0, tall - height), math.ceil(wide / tech.slot), score
+            if width_limit:
+                score = max(0, wide - width_limit), tall, score
             if best is None or score < best[0]:
                 best = (score, style, width, strips, length)
+    if best is None and tech.name == "gf180mcu" and style.name == "RLO":
+        # The end resistance of two folded strips can exceed the target
+        # for power-grid links. Contact a single strip at opposite ends.
+        for width, (ends, per_um) in style.widths.items():
+            length = snap((value - ends) / per_um * 1000, tech.grid)
+            if length >= 600 and abs(resistance(style, width, 1, length) / value - 1) <= .01:
+                return style, width, 1, length
     if best is None:
         raise ValueError(f"no resistor plan for {value} ohm on {tech.name}")
     return best[1:]
 
 
 @lru_cache(maxsize=None)
-def resistor(tech: Tech, value: float, aspect: float = 1) -> Cell:
-    """A folded resistor with side-by-side met2 pads over the outer strips."""
-    style, width, strips, length = _resistor_plan(tech, value, aspect)
+def resistor(tech: Tech, value: float, aspect: float = 1, *, height=None, width_limit=None) -> Cell:
+    """A folded resistor, or a straight link with opposite-end pads for low resistance."""
+    style, width, strips, length = _resistor_plan(tech, value, aspect, height, width_limit)
     layers, poly = tech.layers, style.name == "RHI" or tech.name != "sky130"
     cell = Cell(f"res_{style.name.lower()}_{width}_{strips}x{length}", 0)
     pitch = width + tech.strip_gap
@@ -89,6 +104,8 @@ def resistor(tech: Tech, value: float, aspect: float = 1) -> Cell:
             cell.rect(met1, a, length + head - 400, b, length + head)
     bar, top = 700, length + head
     for pin, strip, slot in (("A", contacts[0], 0), ("B", contacts[-1], cell.slots - 1)):
+        if strips == 1 and pin == "B":
+            top = -head - bar
         room = max(width, 700)
         cx = snap(strip + width / 2, tech.grid)
         half = snap(room / 2, tech.grid)

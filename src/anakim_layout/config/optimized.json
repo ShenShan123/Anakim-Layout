@@ -1,0 +1,11 @@
+{
+  "sky130": {
+    "ai_pa": "66c391274e666dd8e1a308a42ac0179e577ed86da66c5fe752d677e274724c19",
+    "ai_vco": "079885fbf1d672f56dae12495d3397fbc82900dfd59f11ab2a636840c3281a1b",
+    "n_latch": "095b2815e51636092123e9bb5201d5e6d2f400f27cc13aa29ddd7cebcf886d59",
+    "sky_at_1197": "92e6f6f7cb5571a722bfdd365dd2a43e95bc4b1d92fde709cc7e00c5d0f6ee73"
+  },
+  "gf180mcu": {
+    "tg_mux": "a9cb1cdb80cee445ce51d9f1654a9ea6473bb23790feaa932f4e6ef7892e60f7"
+  }
+}

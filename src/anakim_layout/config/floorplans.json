@@ -1,0 +1,19 @@
+{
+  "sky130": {
+    "ai_pa": {
+      "sizes": {"width": 2300, "mir": 3000},
+      "adjacent_pairs": true,
+      "shift_slots": -1,
+      "lower": ["CDRAIN15", "CDRAIN7"],
+      "upper": ["VSS_TAP"],
+      "mim_bottom": {"CDRAIN7": "PNET7", "CDRAIN8": "PNET8", "CDRAIN15": "PNET15", "CDRAIN16": "PNET16"},
+      "trunk_multipliers": {"VSS": 3, "PNET7": 4, "PNET8": 4, "PNET15": 4, "PNET16": 4}
+    },
+    "sky_at_1197": {
+      "sizes": {"width": 750, "mir": 750},
+      "lower": ["C36", "R44", "R45", "VOUT1_TAP", "C37", "C38"],
+      "upper": ["VDD_TAP", "VSS_TAP", "N16_TAP", "VIN1_TAP"],
+      "mim_bottom": {"C36": "VSS", "C37": "VOUT1", "C38": "N24"}
+    }
+  }
+}

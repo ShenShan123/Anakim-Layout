@@ -1,24 +1,28 @@
 """Generate compact two-row floorplans, then compare their routed bounding boxes."""
 
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
-from itertools import groupby
+from itertools import combinations, groupby, islice, product
+import json
 import math
+import re
 
-from anakim_layout.circuit import Circuit
+from anakim_layout.circuit import CONFIG, Circuit, modules
 from anakim_layout.devices.geometry import Cell, snap
-from anakim_layout.devices.mos import guard_ring, transistor
+from anakim_layout.devices.mos import centroid_half, guard_ring, isolated_ring, transistor
 from anakim_layout.devices.passives import capacitors, resistor
+from anakim_layout.matching import Pair, match, match_block
 from anakim_layout.routing import route
 from anakim_layout.tech import Tech
 
 # Targets are width / height. Tall passives can fill the row opposite a
 # much shallower bank of switches. Evaluate the square option first on ties.
-ASPECTS = (1, 0.75, 1.5, 0.5, 2, 1 / 3, 3, 0.25, 4, 1 / 6, 6, 1 / 8)
+ASPECTS = (1, 0.75, 1.5, 0.5, 2, 1 / 3, 3, 0.25, 4, 1 / 6, 6, 1 / 8, 1.25, 0.625, 2.5, 0.4, 5, 0.2)
 BEAM_WIDTH = 512
 ROUTED_PLANS = 32
 REORDERED_PLANS = 8
+WIRE_TRIALS = 1024
 
 
 @dataclass
@@ -27,53 +31,111 @@ class Row:
 
     cells: list = field(default_factory=list)
     pins: list = field(default_factory=list)
+    pairs: list[tuple[Pair, int]] = field(default_factory=list)  # reflection axis in local nm
     left: int = 0
     right: int = 0
     height: int = 0
     width: int = 0  # Reserved placement width, including lateral clearance
     rail: tuple | None = None  # Body net, inner edge and centre of an unobstructed tap bar
+    bank: tuple | None = None  # Polarity and body net of a single bank
+    has_nwell: bool = False  # PMOS wells extend to the channel edge.
+    mim_bottom: dict = field(default_factory=dict)  # Physical bottom plate net by capacitor name
 
     def append(self, block, x):
         self.rail = None if self.cells else block.rail
+        self.has_nwell |= block.has_nwell
         if not self.cells:
             self.left = x + block.left
         self.cells.extend((name, cell, px + x, y) for name, cell, px, y in block.cells)
         self.pins.extend((net, px + x, y, via) for net, px, y, via in block.pins)
+        self.pairs.extend((pair, axis + x) for pair, axis in block.pairs)
+        self.mim_bottom.update(block.mim_bottom)
         self.right = x + block.right
         self.height = max(self.height, block.height)
         self.width = x + block.width
 
 
 @lru_cache(maxsize=1024)
-def _bank(tech, devices, well):
-    """Leave one riser on each end of the bank for the shared body tap."""
-    body = "VDD" if well else "VSS"
-    cells = [transistor(tech, m.kind, m.width, m.fingers) for m in devices]
+def _bank(tech, devices, pairs, local):
+    """Share a tap only between devices of the same polarity and body potential."""
+    kind, body = devices[0].kind, devices[0].b
+    well = kind == "pmos"
+    isolated = not well and body != "VSS"
+    # Nest the matched branches around one axis, with the differential
+    # inputs innermost. A lone tail or bias device sits on the axis.
+    by_name = {m.name: m for m in devices}
+    mates = {p.right for p in pairs}
+    paired = mates | {p.left for p in pairs}
+    singles = [m for m in devices if m.name not in paired]
+    if pairs and local:
+        # A bank may contain several independent stages. Keep their
+        # pairs adjacent in schematic order to avoid long crossovers.
+        partners = {p.left: by_name[p.right] for p in pairs}
+        devices = [m for a in devices if a.name not in mates
+                   for m in ([a, partners[a.name]] if a.name in partners else [a])]
+    elif pairs:
+        order = sorted(pairs, key=lambda p: p.role != "differential")
+        left = [by_name[p.left] for p in reversed(order)]
+        right = [by_name[p.right] for p in order]
+        mid = len(singles) // 2
+        if len(singles) == 1:
+            devices = left + singles + right
+        else:
+            devices = singles[:mid] + left + right + singles[mid:]
+    # Each reflected half of a centroid pair contains both electrical devices.
+    halves = {name: (by_name[p.left], by_name[p.right]) for p in pairs if p.common_centroid
+              for name in (p.left, p.right)}
+    cells = [centroid_half(tech, m.kind, m.width, m.fingers, halves[m.name][0].s == halves[m.name][1].s)
+             if m.name in halves else transistor(tech, m.kind, m.width, m.fingers) for m in devices]
     bounds = [c.bounds() for c in cells]
     below = tech.row_gap - min(b[1] for b in bounds)
     above = tech.row_gap + max(b[3] for b in bounds)
     width = (sum(c.slots for c in cells) + 1) * tech.slot
-    ring = guard_ring(tech, width, math.ceil((above + below) / (2 * tech.grid)) * 2 * tech.grid, well)
+    height = math.ceil((above + below) / (2 * tech.grid)) * 2 * tech.grid
+    ring = isolated_ring(tech, width, height) if isolated else guard_ring(tech, width, height, well)
     left, low, right, high = ring.bounds()
-    block = Row(left=tech.pitch + left, right=tech.pitch + right, height=high - low, width=width + tech.slot)
-    block.rail = body, ring.pins["N"].y0 - high, ring.pins["N"].y - high
-    block.cells.append((body + "_TAP", ring, tech.pitch, -high))
-    for x in (tech.pitch, width + tech.pitch):
-        block.pins.append((body, x, ring.pins["N"].y - high, True))
-    x = tech.slot
+    margin = tech.isolation.substrate_tap if isolated else 0
+    origin = tech.pitch + margin
+    block = Row(left=origin + left, right=origin + right, height=high - low,
+                width=width + 2 * origin, bank=(kind, body), has_nwell=well)
+    block.cells.append((body + "_TAP", ring, origin, -high))
+    if isolated:
+        taps = [(body, "B", 0), ("VDD", "VDD", tech.slot), ("VSS", "VSS", margin)]
+    else:
+        taps = [(body, "N", 0)]
+        if body == ("VDD" if well else "VSS"):
+            block.rail = body, ring.pins["N"].y0 - high, ring.pins["N"].y - high
+    for net, pin, offset in taps:
+        for x in (origin - offset, origin + width + offset):
+            block.pins.append((net, x, ring.pins[pin].y - high, True))
+    x = origin + tech.pitch
+    origins = {}
     for m, cell in zip(devices, cells, strict=True):
-        if m.b != body:
-            raise ValueError(f"{m.name} requires an isolated body")
         y = below - high
+        origins[m.name] = x + (cell.slots * tech.slot if m.name in mates else 0)
         block.cells.append((m.name, cell, x, y))
+        if m.name in halves:
+            outer, inner = halves[m.name]
+            for key, pin in cell.pins.items():
+                device = inner if key.startswith("B") else outer
+                net = getattr(device, key[-1].lower())
+                for col in pin.slots:
+                    if m.name in mates:
+                        col = cell.slots - 1 - col
+                    block.pins.append((net, x + col * tech.slot + tech.pitch, y + pin.y, True))
+            x += cell.slots * tech.slot
+            continue
         # Multiple source/drain connections distribute current in wide switches.
         count = min((cell.slots - 1) // 2, (m.fingers + 3) // 4)
         slots = [round(i * (cell.slots - 1) / (2 * count)) for i in range(2 * count + 1)]
         gate = slots.pop(count)
         for key, net, columns in (("S", m.s, slots[::2]), ("G", m.g, [gate]), ("D", m.d, slots[1::2])):
             for s in columns:
+                if m.name in mates:
+                    s = cell.slots - 1 - s
                 block.pins.append((net, x + s * tech.slot + tech.pitch, y + cell.pins[key].y, True))
         x += cell.slots * tech.slot
+    block.pairs = [(p, (origins[p.left] + origins[p.right]) // 2) for p in pairs]
     return block
 
 
@@ -81,6 +143,8 @@ def _passive(tech, p, cell: Cell):
     left, low, right, high = cell.bounds()
     block = Row(left=left, right=right, height=high - low, width=cell.slots * tech.slot)
     block.cells.append((p.name, cell, 0, -high))
+    if cell.info["style"] == "CMIM":
+        block.mim_bottom[p.name] = p.a
     for key, net, slot in (("A", p.a, 0), ("B", p.b, cell.slots - 1)):
         pin = cell.pins[key]
         for s in pin.slots or (slot,):
@@ -88,25 +152,52 @@ def _passive(tech, p, cell: Cell):
     return block
 
 
-def _passive_groups(circuit, tech):
+def _parts(tech, p, aspect):
+    if p.kind == "R":
+        parts = [resistor(tech, p.value, aspect)]
+    elif p.kind == "C":
+        parts = capacitors(tech, p.value, aspect)
+    else:
+        raise ValueError(f"unrecognized passive {p.name}")
+    if abs(sum(c.info["drawn"] for c in parts) / p.value - 1) > 0.01:
+        raise ValueError(f"{p.name} exceeds 1% nominal tolerance")
+    return parts
+
+
+def _passive_blocks(tech, devices, cells, pairs):
+    """Place matched passives as indivisible units, including their access columns."""
+    by_name = {p.name: p for p in devices}
+    mates = {p.left: p for p in pairs if p.role == "passive"}
+    reflected = {p.right for p in mates.values()}
+    for p in devices:
+        if p.name in reflected:
+            continue
+        for cell in cells[p.kind, p.value]:
+            block = _passive(tech, p, cell)
+            if pair := mates.get(p.name):
+                partner = by_name[pair.right]
+                if pair.reverse_terminals:
+                    partner = replace(partner, a=partner.b, b=partner.a)
+                other = _passive(tech, partner, cell)
+                other.left, other.right = other.width - other.right, other.width - other.left
+                other.pins = [(n, other.width - x, y, via) for n, x, y, via in other.pins]
+                block = _join((block, other), tech)
+                block.pairs.append((pair, block.width // 2))
+            yield block
+
+
+def _passive_groups(circuit, tech, pairs):
     """Keep the same dimensions and fold count for all copies of a passive."""
     groups = defaultdict(list)
     for p in circuit.passives:
         groups[p.kind, p.value].append(p)
-    for (kind, value), devices in groups.items():
+    for spec, devices in groups.items():
         options = {}
         for aspect in ASPECTS:
-            if kind == "R":
-                parts = [resistor(tech, value, aspect)]
-            elif kind == "C":
-                parts = capacitors(tech, value, aspect)
-            else:
-                raise ValueError(f"unrecognized passive {devices[0].name}")
-            if abs(sum(c.info["drawn"] for c in parts) / value - 1) > 0.01:
-                raise ValueError(f"{devices[0].name} exceeds 1% nominal tolerance")
+            parts = _parts(tech, devices[0], aspect)
             key = parts[0].name
             if key not in options:
-                options[key] = tuple(_passive(tech, p, c) for p in devices for c in parts)
+                options[key] = tuple(_passive_blocks(tech, devices, {spec: parts}, pairs))
         yield list(options.values())
 
 
@@ -117,7 +208,7 @@ def _floorplans(groups, gap):
     only one representative. Place large groups first to establish heights.
     """
     def area(group):
-        return min(len(parts) * parts[0].width * parts[0].height for parts in group)
+        return min(sum(b.width for b in parts) * parts[0].height for parts in group)
 
     def score(dims):
         w0, h0, w1, h1 = dims
@@ -125,17 +216,23 @@ def _floorplans(groups, gap):
 
     plans = {(0, 0, 0, 0): ((), ())}
     for group in sorted(groups, key=area, reverse=True):
+        splits = []
+        for parts in group:
+            total = sum(b.width for b in parts)
+            width = 0
+            for k in range(len(parts) + 1):
+                splits.append((parts, k, width, total - width, parts[0].height))
+                if k < len(parts):
+                    width += parts[k].width
         next_plans = {}
         for (w0, h0, w1, h1), (bottom, top) in plans.items():
-            for parts in group:
-                n = len(parts)
-                w, h = parts[0].width, parts[0].height
-                # Reflection of the whole floorplan is redundant.
-                for k in range(0 if bottom else (n + 1) // 2, n + 1):
-                    dims = (w0 + k * w, max(h0, h) if k else h0,
-                            w1 + (n - k) * w, max(h1, h) if k < n else h1)
-                    if dims not in next_plans:
-                        next_plans[dims] = bottom + parts[:k], top + parts[k:]
+            for parts, k, dw0, dw1, h in splits:
+                if not bottom and dw0 < dw1:
+                    continue
+                dims = (w0 + dw0, max(h0, h) if dw0 else h0,
+                        w1 + dw1, max(h1, h) if dw1 else h1)
+                if dims not in next_plans:
+                    next_plans[dims] = bottom + parts[:k], top + parts[k:]
         plans = {d: next_plans[d] for d in sorted(next_plans, key=score)[:BEAM_WIDTH]}
 
     # Check both ends of the row, keeping equal-value arrays in schematic
@@ -157,12 +254,17 @@ def _floorplans(groups, gap):
 
 def _join(blocks, tech):
     row = Row()
+    last_well = None
     for block in blocks:
         x = row.width
         # Tap rings may extend beyond their outer riser slots. Passive slots
         # already include the spacing for their marker and plate layers.
         if row.cells:
             x = max(x, math.ceil((row.right + tech.cell_gap - block.left) / tech.slot) * tech.slot)
+        if block.bank and block.bank[0] == "pmos":
+            if last_well is not None:
+                x = max(x, math.ceil((last_well + tech.isolation.well_space - block.left) / tech.slot) * tech.slot)
+            last_well = x + block.right
         row.append(block, x)
     return row
 
@@ -170,32 +272,259 @@ def _join(blocks, tech):
 def _outline(bank):
     # A change in landing height contributes the same length to every
     # candidate. Preserve tap-bar membership since it can remove risers.
-    body, _, centre = bank.rail
+    body, _, centre = bank.rail or (None, None, None)
     pins = tuple((n, x, via, n == body and y == centre) for n, x, y, via in bank.pins)
-    return bank.left, bank.right, bank.height, bank.width, bank.rail, pins
+    return bank.left, bank.right, bank.height, bank.width, bank.bank, bank.rail, pins
 
 
-def plan(circuit: Circuit, tech: Tech, cache=None):
-    """Score routed candidates by area, breaking ties by wire length."""
-    banks = {}
-    for kind in ("nmos", "pmos"):
-        devices = tuple(m for m in circuit.mos if m.kind == kind)
-        if devices:
-            bank = _bank(tech, devices, kind == "pmos")
-            banks[bank.rail] = bank
+def _banks(devices, tech, pairs, local=False, *, force_adjacent=False):
+    groups = defaultdict(list)
+    for m in devices:
+        groups[m.kind, m.b].append(m)
+    # Keep NMOS first on ties, with each pair confined to one body potential.
+    constraints = {p.left: p for p in pairs}
+    for key in sorted(groups, key=lambda k: k[0]):
+        group = groups[key]
+        matched = tuple(constraints[m.name] for m in group if m.name in constraints)
+        adjacent = (len(group) >= 10 and len(matched) > 1) or any(p.common_centroid for p in matched)
+        yield _bank(tech, tuple(group), matched, local and (adjacent or force_adjacent))
+
+
+def _array_options(tech, passives, banks, parts, pairs):
+    """Compare uniform aspect ratios, uniform heights and a row of large resistors."""
+    specs = {(p.kind, p.value): p for p in passives}
+    for aspect in (1, 0.5, 2, 0.25, 4):
+        yield {k: _parts(tech, p, aspect) for k, p in specs.items()}, None
+    if not specs or any(p.kind != "R" for p in passives):
+        return
+    biggest = max(specs)
+    separate = sum((p.kind, p.value) == biggest for p in passives) >= 2 and len(specs) > 1
+    for height in (8000, 10000, 12000, 16000, 20000, 26000, 34000, 48000):
+        cells = {k: [resistor(tech, p.value, height=height)] for k, p in specs.items()}
+        yield cells, None
+        if separate:
+            # Size the dominant repeated resistance to fill the width of
+            # the opposite row, including tap rings and lateral clearances.
+            others = []
+            count = 0
+            for name, group in banks.items():
+                others.extend(group)
+                for block in _passive_blocks(tech, parts[name], cells, pairs[name]):
+                    if block.cells[0][1] is cells[biggest][0]:
+                        count += len(block.cells)
+                    else:
+                        others.append(block)
+            limit = _join(others, tech).width // (count * tech.slot) * tech.slot
+            if limit:
+                yield {**cells, biggest: [resistor(tech, biggest[1], width_limit=limit)]}, biggest
+
+
+def _array_plan(circuit, tech, common_centroid):
+    """Keep repeated subcircuits beside their ladder taps without enumerating all row splits."""
+    system = circuit.topology in modules()
+
+    def slice_name(name):
+        parent = name.rpartition("_")[0]
+        if system:
+            # Group each numbered selector with its switches and load.
+            # Leaf names such as XSEL7_XINV_H0_1 contain several underscores.
+            parent = parent.partition("_")[0]
+            if path := re.fullmatch(r"X(?:SEL|POWER|LEG|ROUTE|UNIT|TAP|DECISION|EDGE)(\d+)", parent):
+                return path[1]
+        return parent
+
+    slices = defaultdict(list)
+    for m in circuit.mos:
+        slices[slice_name(m.name)].append(m)
+    # Prefer local connections over common clock, supply, input and bias nets.
+    owners = defaultdict(list)
+    for name, devices in slices.items():
+        for m in devices:
+            for net in (m.g, m.s, m.d):
+                owners[net].append(name)
+    parts = defaultdict(list)
+    for p in circuit.passives:
+        name = slice_name(p.name)
+        if not name:
+            candidates = [owners[n] for n in (p.a, p.b) if n in owners and n not in circuit.ports]
+            if candidates:
+                name = min(candidates, key=len)[0]
+        slices.setdefault(name, [])
+        parts[name].append(p)
+
+    if circuit.category == "rdac":
+        # In-order traversal places each mux between its two subtrees.
+        def position(name):
+            if node := re.fullmatch(r"XM(\d+)_(\d+)", name):
+                level, index = map(int, node.groups())
+                return (2 * index + 1) << level
+            return 0
+
+        slices = dict(sorted(slices.items(), key=lambda item: position(item[0])))
+    pairs = {n: match(group, parts[n], common_centroid=common_centroid) for n, group in slices.items()}
+    banks = {n: list(_banks(group, tech, pairs[n])) for n, group in slices.items()}
+    best = None
+    seen = set()
+    for cells, separate in _array_options(tech, circuit.passives, banks, parts, pairs):
+        key = tuple(group[0].name for group in cells.values()), separate
+        if key in seen:
+            continue
+        seen.add(key)
+        if any(abs(sum(c.info["drawn"] for c in group) / value - 1) > .01
+               for (_, value), group in cells.items()):
+            continue
+        sides = [[], []]
+        widths = [0, 0]
+        for name, group in banks.items():
+            blocks = group + list(_passive_blocks(tech, parts[name], cells, pairs[name]))
+            for block in sorted(blocks, key=lambda b: -b.width):
+                if separate:
+                    side = int(block.cells[0][1] is cells[separate][0])
+                else:
+                    side = int(widths[0] > widths[1])
+                sides[side].append(block)
+                widths[side] += block.width
+        bottom, top = (_join(side, tech) for side in sides)
+        shifted = Row()
+        shifted.append(top, tech.pitch)
+        rows = bottom, shifted
+        channel = route(rows, circuit, tech)
+        cost = _score(rows, channel)
+        if best is None or cost < best[0]:
+            best = cost, rows, channel
+    return best[1], best[2]
+
+
+@lru_cache
+def _floorplan_constraints():
+    return json.loads((CONFIG / "floorplans.json").read_text())
+
+
+def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False):
+    """Find a compact layout and optionally shorten wiring around matched groups."""
+    if circuit.category in ("linearizer", "shunt", "flash", "rdac") or circuit.topology in modules():
+        return _array_plan(circuit, tech, common_centroid)
+    rule = _floorplan_constraints().get(circuit.pdk, {}).get(circuit.topology) if short_wires else None
+    if rule and not rule["sizes"].items() <= circuit.sizes.items():
+        rule = None
+    pairs = match_block(circuit, common_centroid=common_centroid)
+    banks = {bank.bank: bank for bank in _banks(circuit.mos, tech, pairs)}
+    force_adjacent = bool(rule and rule.get("adjacent_pairs"))
+    local = {bank.bank: bank for bank in _banks(circuit.mos, tech, pairs, local=True, force_adjacent=force_adjacent)}
+    best = _search(circuit, tech, cache, pairs, banks)
+    adjacent = best
+    if any(banks[k] is not local[k] for k in banks):
+        adjacent = _search(circuit, tech, cache, pairs, local)
+        if adjacent[0] < best[0]:
+            best = adjacent
+    if short_wires:
+        if rule:
+            return _characterized(circuit, tech, adjacent[3], best[0], rule)
+        return _shorten(circuit, tech, best)
+    return best[1], best[2]
+
+
+def _score(rows, channel):
+    occupied = [r for r in rows if r.cells]
+    width = max(r.right for r in occupied) - min(r.left for r in occupied)
+    return width * (sum(r.height for r in occupied) + channel.height), channel.length
+
+
+def _swaps(blocks):
+    """Move whole tap banks and matched groups, preserving each reflection axis."""
+    yield blocks
+    for i, j in combinations(range(len(blocks)), 2):
+        order = list(blocks)
+        order[i], order[j] = order[j], order[i]
+        yield tuple(order)
+
+
+def _plate_options(circuit, tech, blocks):
+    """Rebind the two terminals of whole MIM groups without editing the schematic."""
+    devices = {p.name: p for p in circuit.passives}
+    choices = {}
+    for block in blocks:
+        name, cell, *_ = block.cells[0]
+        if not block.mim_bottom or name in choices:
+            continue
+        # Split arrays use the same shape and orientation in every occurrence.
+        group = [devices[n] for n in block.mim_bottom]
+        flipped = [replace(p, a=p.b, b=p.a) for p in group]
+        cells = {("C", group[0].value): [cell]}
+        other, = _passive_blocks(tech, flipped, cells, [pair for pair, _ in block.pairs])
+        choices[name] = block, other
+    for selection in product(*choices.values()):
+        yield dict(zip(choices, selection, strict=True))
+
+
+def _characterized(circuit, tech, seed, compact, rule):
+    """Replay a measured candidate from the adjacent-pair floorplan search."""
+    lower, upper, dx = seed
+    dx += rule.get("shift_slots", 0) * tech.slot
+
+    def order(blocks, names, plates):
+        by_name = {b.cells[0][0]: b for b in blocks}
+        if len(by_name) != len(blocks) or len(names) != len(blocks) or by_name.keys() != set(names):
+            raise ValueError(f"floorplan groups changed for {circuit.topology}")
+        return tuple(plates.get(n, by_name[n]) for n in names)
+
+    for plates in _plate_options(circuit, tech, lower + upper):
+        if {n: net for b in plates.values() for n, net in b.mim_bottom.items()} != rule["mim_bottom"]:
+            continue
+        rows = _rows(order(lower, rule["lower"], plates), order(upper, rule["upper"], plates), dx, tech)
+        channel = route(rows, circuit, tech, trunk_multipliers=rule.get("trunk_multipliers"))
+        area, length = _score(rows, channel)
+        if area * 100 > compact[0] * 102 or length > compact[1]:
+            raise ValueError(f"floorplan exceeds compact routing limits for {circuit.topology}")
+        return rows, channel
+    raise ValueError(f"floorplan plate connections changed for {circuit.topology}")
+
+
+def _shorten(circuit, tech, best):
+    """Trade at most 2% of the compact plan's area for shorter routed interconnect."""
+    (area, _), rows, channel, (lower, upper, dx) = best
+
+    def cost(rows, channel):
+        # On ties, prefer supply connections on the lower, substrate-facing plate.
+        signals = sum(n not in ("VSS", "VDD") for r in rows for n in r.mim_bottom.values())
+        return channel.length, _score(rows, channel)[0], signals
+
+    def candidates():
+        for plates in _plate_options(circuit, tech, lower + upper):
+            bottom, top = (tuple(plates.get(b.cells[0][0], b) for b in row) for row in (lower, upper))
+            for lo in _swaps(bottom):
+                for hi in _swaps(top):
+                    yield lo, hi
+
+    winner = cost(rows, channel)
+    for lo, hi in islice(candidates(), WIRE_TRIALS):
+        trial = _rows(lo, hi, dx, tech)
+        wires = route(trial, circuit, tech)
+        score = cost(trial, wires)
+        if score[1] * 100 <= area * 102 and score < winner:
+            winner, rows, channel = score, trial, wires
+    return rows, channel
+
+
+def _rows(lower, upper, dx, tech):
+    shifted = Row()
+    if upper:
+        shifted.append(_join(upper, tech), dx)
+    return _join(lower, tech), shifted
+
+
+def _search(circuit, tech, cache, pairs, banks):
     if cache is not None:
         wide = frozenset(n for m in circuit.mos if m.fingers >= 8 for n in (m.s, m.d))
-        key = tech, tuple(circuit.ports), tuple(circuit.passives), wide, tuple(map(_outline, banks.values()))
+        key = tech, pairs, tuple(circuit.ports), tuple(circuit.passives), wide, tuple(map(_outline, banks.values()))
         if key in cache:
             lower, upper, dx = cache[key]
-            bottom, top = (_join((banks.get(b.rail, b) for b in blocks), tech) for blocks in (lower, upper))
-            shifted = Row()
-            if top.cells:
-                shifted.append(top, dx)
-            rows = bottom, shifted
-            return rows, route(rows, circuit, tech)
+            lower, upper = (tuple(banks.get(b.bank, b) for b in blocks) for blocks in (lower, upper))
+            rows = _rows(lower, upper, dx, tech)
+            channel = route(rows, circuit, tech)
+            return _score(rows, channel), rows, channel, (lower, upper, dx)
     groups = [[(bank,)] for bank in banks.values()]
-    groups.extend(_passive_groups(circuit, tech))
+    groups.extend(_passive_groups(circuit, tech, pairs))
     gap = (len(circuit.ports) + 2) * (tech.trunk + tech.space)
     best = None
     for lower, upper in _floorplans(groups, gap):
@@ -213,13 +542,9 @@ def plan(circuit: Circuit, tech: Tech, cache=None):
                 shifted.append(top, dx)
             rows = bottom, shifted
             channel = route(rows, circuit, tech)
-            width = bottom.right - bottom.left
-            if top.cells:
-                width = max(bottom.right, shifted.right) - min(bottom.left, shifted.left)
-            height = bottom.height + top.height + channel.height
-            cost = width * height, channel.length
+            cost = _score(rows, channel)
             if best is None or cost < best[0]:
                 best = cost, rows, channel, (lower, upper, dx)
     if cache is not None:
         cache[key] = best[3]
-    return best[1], best[2]
+    return best

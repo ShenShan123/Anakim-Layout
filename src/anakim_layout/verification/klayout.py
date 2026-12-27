@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ElementTree
 
+import gdstk
+
 from anakim_layout.tech import Tech
 
 DECKS = Path(__file__).resolve().parent / "decks"
@@ -19,6 +21,8 @@ DRC_DECKS = {
     "gf180mcu": (DECKS / "gf180mcu.drc", dict(run_mode="flat", metal_top="9K", metal_level="5LM", mim_option="B", thr=1)),
 }
 LVS_DECK = DECKS / "anakim.lvs"
+# Distinct rule names emitted by the packaged decks with the options above.
+RULE_COUNTS = {"sky130": 381, "gf180mcu": 696}
 # Sanity checks on the FEOL, interconnect, capacitor and grid sections.
 REQUIRED_RULES = {
     "sky130": {"licon.7", "m1.1", "m1.2", "via.4a", "capm.3", "m1_OFFGRID"},
@@ -50,13 +54,17 @@ def drc(tech: Tech, gds: Path, work: Path, timeout: int = 600) -> dict:
     if error is None:
         try:
             root = ElementTree.parse(report).getroot()
-            rules = {c.findtext("name") for c in root.findall("./categories//category")}
+            rules = {c.text for c in root.findall("./categories//category/name") if c.text}
             counts = Counter(i.findtext("category", "").strip("'") for i in root.iter("item"))
-            if not root.findtext("top-cell") or root.find("items") is None:
+            if root.tag != "report-database" or not root.findtext("top-cell") or root.find("items") is None:
                 error = "incomplete DRC report"
             elif missing := REQUIRED_RULES[tech.name] - rules:
                 error = f"missing DRC rules {sorted(missing)}"
-        except (OSError, ElementTree.ParseError) as exc:
+            elif len(rules) != RULE_COUNTS[tech.name]:
+                error = f"expected {RULE_COUNTS[tech.name]} DRC rules, found {len(rules)}"
+            elif [c.name for c in gdstk.read_gds(str(gds)).top_level()] != [root.findtext("top-cell")]:
+                error = "DRC report does not match the GDS top cell"
+        except (OSError, RuntimeError, ElementTree.ParseError) as exc:
             error = f"invalid DRC report: {exc}"
     if error:
         return dict(clean=False, error=error, violations={})
@@ -90,25 +98,78 @@ def lvs(tech: Tech, gds: Path, reference: str, expected_fingers: list, ports: li
     work.mkdir(parents=True, exist_ok=True)
     sch, log = work / "reference.cir", work / "lvs.log"
     sch.write_text(reference)
+    result = _compare(LVS_DECK, tech, gds, sch, log, expected_fingers, ports, timeout)
+    if not retryable_mismatch(result):
+        return result
+    # KLayout can choose an inconsistent pairing when two adjacent ladder
+    # values fit the same 1% tolerance window. Retry with stricter R matching
+    # only. Keep the original comparison and all other checks intact.
+    values = sorted({float(s.split()[3]) for s in reference.splitlines() if s.startswith("R")})
+    if not any(b < 1.02 * a for a, b in zip(values, values[1:])):
+        return result
+    original = 'tolerance(r, "R", :relative => 0.01)'
+    text = LVS_DECK.read_text()
+    if text.count(original) != 1:
+        return result
+    initial = work / "initial"
+    initial.mkdir(exist_ok=True)
+    for path in (log, work / "lvs.lvsdb", work / "extracted.cir"):
+        path.replace(initial / path.name)
+    strict = work / "strict.lvs"
+    strict.write_text(text.replace(original, 'tolerance(r, "R", :relative => 0.005)'))
+    result = _compare(strict, tech, gds, sch, log, expected_fingers, ports, timeout)
+    result["resistor_tolerance"] = 0.005
+    result["deck_sha256"] = sha256(strict.read_bytes()).hexdigest()
+    return result
+
+
+def _compare(deck, tech, gds, sch, log, expected_fingers, ports, timeout):
+    work = log.parent
     db, ext = work / "lvs.lvsdb", work / "extracted.cir"
     for path in (db, ext):
         path.unlink(missing_ok=True)
-    error = _klayout(LVS_DECK, log, timeout, input=gds, sch=sch, db=db, ext=ext, process_data=_process_data(tech))
+    error = _klayout(deck, log, timeout, input=gds, sch=sch, db=db, ext=ext, process_data=_process_data(tech))
     text = log.read_text(errors="replace")
-    found = re.search(r"^RESULT (.*)$", text, re.M)
-    if error is None and not found:
-        error = "no result"
-    if error is None and any(not f.is_file() or not f.stat().st_size for f in (db, ext)):
-        error = "missing LVS database or extracted netlist"
-    if error:
-        return dict(clean=False, error=error, reasons=re.findall(r"^ERROR.*$", text, re.M)[:3])
-    return compare_result(json.loads(found[1]), expected_fingers, ports)
+    found = re.findall(r"^RESULT (.*)$", text, re.M)
+    if error is None and len(found) != 1:
+        error = f"expected one LVS result, found {len(found)}"
+    if error is None:
+        return read_result(found[0], expected_fingers, ports, sch, db, ext)
+    return dict(clean=False, error=error, reasons=re.findall(r"^ERROR.*$", text, re.M)[:3])
+
+
+def retryable_mismatch(result):
+    """Only retry an ambiguous correspondence, never missing evidence or wrong device sizes."""
+    return result["error"] is None and result["reasons"] in (["netlists differ"], ["LVS database errors"])
+
+
+def read_result(text, expected_fingers, ports, sch, db, ext):
+    """KLayout can return a match while recording explicit net pairing errors in the database."""
+    try:
+        result = compare_result(json.loads(text), expected_fingers, ports)
+        database = db.read_bytes()
+        extracted = ext.read_bytes()
+        if not database.startswith(b"#%lvsdb-klayout") or not database.rstrip().endswith(b")") or not extracted:
+            raise ValueError("incomplete LVS database or extracted netlist")
+        if result["clean"]:
+            top = sch.read_bytes().split(maxsplit=2)[1]
+            if (b"X(" + top + b" " + top + b" 1" not in database or b".SUBCKT " + top + b" " not in extracted
+                    or not extracted.rstrip().endswith(b".ENDS " + top)):
+                raise ValueError("LVS evidence does not confirm the reference top cell")
+            if b"M(E " in database:
+                result.update(clean=False, reasons=["LVS database errors"])
+        return result
+    except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+        return dict(clean=False, error=f"invalid LVS result: {exc}", reasons=[])
 
 
 def compare_result(result, expected_fingers, ports):
     """Apply the same pin and finger checks to standalone and batched deck output."""
+    if (type(result["matched"]) is not bool or type(result["unknown_resistors"]) is not int
+            or not isinstance(result["pins"], list) or not isinstance(result["fingers"], list)):
+        raise ValueError("malformed LVS fields")
     reasons = []
-    if not result["matched"]:
+    if result["matched"] is not True:
         reasons.append("netlists differ")
     if result["unknown_resistors"]:
         reasons.append("resistor of unknown width")

@@ -9,10 +9,11 @@ description = "Generate and verify SKY130 and GF180MCU circuit layouts from Anak
 readme = "README.md"
 license-files = ["LICENSE", "licenses/*.txt"]
 requires-python = ">=3.10"
-dependencies = ["gdstk==0.9.62"]
+dependencies = ["gdstk==0.9.62", "numpy>=1.23"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+simulation = ["pandas>=2,<3"]
 sweep = ["klayout==0.28.17.post1"]
 
 [project.scripts]

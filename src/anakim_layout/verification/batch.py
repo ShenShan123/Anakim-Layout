@@ -64,6 +64,7 @@ class BlockArray:
         self.height = max(self.height, math.ceil(top) - math.floor(bottom) + 100)
         self.x += width
         self.count += 1
+        return dx, dy
 
     def write(self, path):
         if not self.count:
@@ -71,18 +72,30 @@ class BlockArray:
         self.library.write_gds(str(path), timestamp=datetime(2000, 1, 1))
 
 
-def run_lvs(tech, work, cases):
+def run_lvs(tech, work, cases, *, library=False):
     """Run one comparison per schematic with a single KLayout startup."""
-    manifest = work / "manifest.txt"
-    manifest.write_text("".join(f"{stem}\n" for stem, _ in cases))
+    files = []
+    for stem, _ in cases:
+        if library:
+            files.append((stem.with_suffix(".gds"), stem.parent / "reference.cir",
+                          stem.parent / "lvs.lvsdb", stem.parent / "extracted.cir"))
+        else:
+            files.append(tuple(stem.with_suffix(ext) for ext in (".gds", ".cir", ".lvsdb", ".extracted.cir")))
+    manifest = work / "manifest.json"
+    manifest.write_text(json.dumps(files, default=str) + "\n")
     log = work / "lvs.log"
     error = klayout._klayout(
         klayout.DECKS / "batch.rb", log, 600 + len(cases) * 2,
         manifest=manifest, deck=klayout.LVS_DECK, process_data=klayout._process_data(tech),
-        db=work / "lvs.lvsdb", ext=work / "extracted.cir",
     )
     found = re.findall(r"^RESULT (.*)$", log.read_text(errors="replace"), re.M)
     if error or len(found) != len(cases):
         raise RuntimeError(f"LVS batch failed ({error or 'incomplete report'}) for {manifest}")
-    for (_, circuit), text in zip(cases, found, strict=True):
-        yield klayout.compare_result(json.loads(text), klayout.finger_groups(circuit, tech), circuit.ports)
+    for (stem, circuit), (gds, sch, db, ext), text in zip(cases, files, found, strict=True):
+        groups = klayout.finger_groups(circuit, tech)
+        result = klayout.read_result(text, groups, circuit.ports, sch, db, ext)
+        if klayout.retryable_mismatch(result) and any(p.kind == "R" for p in circuit.passives):
+            # Preserve individual databases for ambiguous resistor ladders.
+            result = klayout.lvs(tech, gds, sch.read_text(), groups, circuit.ports,
+                                 stem.parent if library else work / stem.name)
+        yield result

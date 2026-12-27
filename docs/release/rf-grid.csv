@@ -1,0 +1,3 @@
+pdk,category,topology,design_ids,released,grid,planned,tested,generated,drc_clean,lvs_clean,source_sha256
+sky130,pa,ai_pa,32,32,64,64,64,64,64,64,60fbf32e3b8016544d32b48ece3a9d4592ac75496cd3ccfbba259b423eb7c7b9
+sky130,vco,ai_vco,32,32,64,64,64,64,64,64,6750ff46ec93eb08a183b5c85e6ed1e486ea3644495b85e11eb077f147f7795f

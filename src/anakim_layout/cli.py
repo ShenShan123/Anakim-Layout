@@ -14,41 +14,106 @@ from anakim_layout.tech import TECHS
 
 
 def inventory():
-    """Require agreement between the actual DUT tree and the graph releases."""
+    """Check every DUT against released graphs or registered pending imports."""
     duts = {(p.parent.name, p.parent.parent.name) for p in (ANAKIM / "circuits").glob("*/*/dut.sp")}
     tree = circuit.topologies()
-    if not duts or duts != tree.items():
-        raise ValueError(f"circuit inventory differs from release graphs: "
-                         f"only in circuits {sorted(duts - tree.items())}, only in graphs {sorted(tree.items() - duts)}")
+    known = tree | circuit.pending_templates() | circuit.pending_modules() | circuit.pending_sources()
+    if not duts or duts != known.items():
+        def describe(entries):
+            return f"{len(entries)} {sorted(entries)[:8]}" + (" …" if len(entries) > 8 else "")
+
+        raise ValueError("circuit inventory differs from registered designs: "
+                         f"unregistered DUTs {describe(duts - known.items())}, "
+                         f"missing DUTs {describe(known.items() - duts)}")
     representatives = json.loads((CONFIG / "representatives.json").read_text())
-    if set(representatives) != set(tree.values()) or any(tree.get(t) != c for c, t in representatives.items()):
-        raise ValueError("representatives.json must cover every circuit class")
+    categories = set(tree.values())
+    if missing := sorted(c for c in categories if tree.get(representatives.get(c)) != c):
+        raise ValueError(f"representatives.json lacks valid representatives for {missing}")
+    representatives = {c: t for c, t in representatives.items() if c in categories}
     return tree, representatives
+
+
+def category_names(parser, tree, categories, pdks):
+    """Select every released topology in the requested classes on the available processes."""
+    if unknown := set(categories) - set(tree.values()):
+        parser.error(f"unknown circuit categories {sorted(unknown)}")
+    names = {name for name, category in tree.items() if category in categories}
+    cells = circuit.selected_cells(names, pdks)
+    if missing := set(categories) - {tree[t] for t, _ in cells}:
+        parser.error(f"no released sizing for {sorted(missing)} on {sorted(pdks)}")
+    return {t for t, _ in cells}
 
 
 def main():
     parser = argparse.ArgumentParser(prog="anakim-layout", description=__doc__)
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--topology", help="build one named topology")
-    scope.add_argument("--all", action="store_true", help="all topologies instead of one per class")
-    parser.add_argument("--pdk", choices=TECHS, help="default is both processes")
+    scope.add_argument("--category", nargs="+", help="build all released topologies in one or more circuit classes")
+    scope.add_argument("--all", action="store_true", help="all released topologies instead of one per class")
+    scope.add_argument("--modules", action="store_true", help="released hierarchical systems in the module registries")
+    scope.add_argument("--templates", action="store_true", help="preview registered templates awaiting release")
+    parser.add_argument("--pdk", choices=TECHS, help="default is all available processes")
     parser.add_argument("--design-id", help="exact release ID, requires --topology and --pdk")
+    parser.add_argument("--optimized", action="store_true",
+                        help="use the characterized sizing and placement selections where available")
+    parser.add_argument("--short-wires", action="store_true",
+                        help="try shorter routing on the selected sizes, except for specialized array floorplans")
+    parser.add_argument("--mirror-only", action="store_true",
+                        help="keep each differential input in one strip for a mirrored comparison")
     parser.add_argument("--out", type=Path, default=Path("build"), help="output root for this run")
     parser.add_argument("--jobs", type=int, default=6, help="concurrent KLayout jobs, default 6")
+    parser.add_argument("--batch-size", type=int, default=1,
+                        help="maximum layouts per shared DRC array, default 1 (individual reports)")
     args = parser.parse_args()
     if args.design_id and not (args.topology and args.pdk):
         parser.error("--design-id requires --topology and --pdk")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
     if not verify.available():
         parser.error("KLayout is required. Set KLAYOUT to the executable path.")
     tree, representatives = inventory()
+    if args.topology in circuit.pending_modules():
+        parser.error(f"{args.topology} is a hierarchical template awaiting release")
+    if args.topology in circuit.pending_sources():
+        parser.error(f"{args.topology} is a registered source awaiting release")
+    preview = args.templates or args.topology in circuit.pending_templates()
+    if preview:
+        if args.design_id:
+            parser.error("unreleased templates have no design IDs")
+        tree = circuit.pending_templates()
+        if not tree:
+            parser.error("no registered templates awaiting release")
     if args.topology and args.topology not in tree:
         parser.error(f"unknown topology {args.topology}")
-    names = set(tree if args.all else representatives.values())
+    pdks = {args.pdk} if args.pdk else set(TECHS)
+    names = set(tree if args.all or preview else representatives.values())
+    if args.category:
+        names = category_names(parser, tree, args.category, pdks)
+    if args.modules:
+        names = tree.keys() & circuit.modules().keys()
     if args.topology:
         names = {args.topology}
-    pdks = {args.pdk} if args.pdk else set(TECHS)
+    cells = build.template_cells(names, pdks) if preview else circuit.selected_cells(names, pdks)
+    preferred = {}
+    if args.optimized:
+        preferred = {k: v for k, v in build.optimized_designs().items() if k in cells}
+        if not preferred:
+            parser.error("no optimized designs in this selection")
+        if args.design_id and args.design_id not in preferred.values():
+            parser.error("use --short-wires to refine an ID outside the optimized selection")
+    if not (args.topology or args.category or args.all or args.modules or preview):
+        available = {(tree[t], p) for t, p in circuit.selected_cells(tree, pdks)}
+        if missing := available - {(tree[t], p) for t, p in cells}:
+            parser.error(f"representatives.json lacks a released sizing for {sorted(missing)}")
+    if not cells:
+        if preview:
+            parser.error(f"no template for {args.topology or 'this selection'} on {args.pdk}")
+        parser.error(f"no released sizing for {args.topology} on {args.pdk}")
+    names = {name for name, _ in cells}
+    pdks = {pdk for _, pdk in cells}
+    sources = circuit.source_hashes(tree, names)
     categories = sorted({tree[t] for t in names})
     decks = {p: verify.deck_info(TECHS[p]) for p in sorted(pdks)}
     root = args.out.resolve()
@@ -59,23 +124,33 @@ def main():
         path.unlink(missing_ok=True)
     version = subprocess.check_output([verify.KLAYOUT, "-v"], text=True).strip()
     selection = args.topology or f"{len(names)} topologies"
+    if preview:
+        selection += " (template preview, no released sizes)"
     print(f"{version} | {selection} | {', '.join(sorted(pdks))}", flush=True)
-    rows = []
+    rows, retries = [], {}
     with ProcessPoolExecutor(args.jobs) as pool:
         tests = {} if args.topology else {p: pool.submit(controls.check, TECHS[p]) for p in sorted(pdks)}
-        groups = [pool.submit(build.select, cat, {t for t in names if tree[t] == cat}, pdks, args.design_id)
-                  for cat in categories]
-        designs = [r for group in groups for r in group.result()]
+        if preview:
+            designs = [build.preview(t, p) for t, p in sorted(cells)]
+        else:
+            groups = [pool.submit(build.select, cat, {t for t in names if tree[t] == cat}, pdks, args.design_id,
+                                  preferred=preferred)
+                      for cat in categories]
+            designs = [r for group in groups for r in group.result()]
         evidence = {p: test.result() for p, test in tests.items()}
         if evidence:
             print("DRC and LVS negative controls passed", flush=True)
-        tasks = [pool.submit(build.build, row, root) for row in designs]
+        tasks = [pool.submit(build.build_group, group, root, common_centroid=not args.mirror_only,
+                             short_wires=args.short_wires, preferred=preferred)
+                 for group in build.groups(designs, args.batch_size)]
         for task in as_completed(tasks):
-            row = task.result()
-            row["representative"] = row["topology"] == representatives[row["category"]]
-            rows.append(row)
-            print(f"{len(rows):3}/{len(tasks)} {row['pdk']} {row['category']}/{row['topology']} "
-                  f"{row['area_um2']:.2f} um² DRC={row['drc_clean']} LVS={row['lvs_clean']}", flush=True)
+            for row in task.result():
+                if retry := row.pop("stricter_lvs"):
+                    retries[f"{row['pdk']}/{row['topology']}"] = retry
+                row["representative"] = row["topology"] == representatives.get(row["category"])
+                rows.append(row)
+                print(f"{len(rows):3}/{len(designs)} {row['pdk']} {row['category']}/{row['topology']} "
+                      f"{row['area_um2']:.2f} um² DRC={row['drc_clean']} LVS={row['lvs_clean']}", flush=True)
     rows.sort(key=lambda r: (r["pdk"], r["category"], r["topology"]))
     with index.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
@@ -83,12 +158,27 @@ def main():
         writer.writerows(rows)
     passed = [r for r in rows if r["passed"]]
     coverage = {p: sorted({r["category"] for r in passed if r["pdk"] == p}) for p in sorted(pdks)}
-    expected = {(p, t, tree[t]) for p in pdks for t in names}
+    expected = {(p, t, tree[t]) for t, p in cells}
     actual = {(r["pdk"], r["topology"], r["category"]) for r in passed}
-    ok = len(rows) == len(expected) and actual == expected
+    changed = circuit.changed_sources(tree, sources)
+    ok = len(rows) == len(expected) and actual == expected and not changed
     areas = {p: round(sum(r["area_um2"] for r in rows if r["pdk"] == p), 6) for p in sorted(pdks)}
-    summary.write_text(json.dumps(dict(klayout=version, layouts=len(rows), passed=len(passed), clean=ok,
-                                       topologies=len(names), total_area_um2=areas,
-                                       classes_passed=coverage, decks=decks, negative_controls=evidence), indent=2) + "\n")
+    report = dict(klayout=version, layouts=len(rows), passed=len(passed), clean=ok,
+                  topologies=len(names), total_area_um2=areas,
+                  classes_passed=coverage, decks=decks, negative_controls=evidence)
+    if retries:
+        report["stricter_lvs"] = dict(sorted(retries.items()))
+    if args.batch_size > 1:
+        report.update(batch_size=args.batch_size, drc_runs=len(tasks))
+    if preferred:
+        report["optimized"] = {f"{p}/{n}": design for (n, p), design in preferred.items()}
+    if args.short_wires:
+        report["short_wires"] = True
+    if preview:
+        report["template_preview"] = True
+    if changed:
+        report["changed_sources"] = changed
+        print(f"DUTs changed during the build, rerun required for {changed}")
+    summary.write_text(json.dumps(report, indent=2) + "\n")
     print(f"{len(passed)}/{len(rows)} passed. See {index}")
     return 0 if ok else 1

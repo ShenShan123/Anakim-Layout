@@ -96,6 +96,12 @@ def check(tech: Tech) -> dict:
             mos = [replace(c.mos[0], width=width, fingers=count), *c.mos[1:]]
             layout.write_gds(replace(c, mos=mos), tech, bad)
             compare(name, bad)
+        # Move one NMOS from the substrate into a source-tied p-well.
+        mos = [replace(c.mos[0], b=c.mos[0].s), *c.mos[1:]]
+        layout.write_gds(replace(c, mos=mos), tech, bad)
+        compare("body", bad)
+        if checks["lvs"]["body"] != ["netlists differ"]:
+            raise RuntimeError(f"{tech.name} failed to distinguish the isolated body")
         for kind in ("R", "C"):
             parts = [replace(p, value=p.value * 1.25) if p.kind == kind else p for p in c.passives]
             layout.write_gds(replace(c, passives=parts), tech, bad)

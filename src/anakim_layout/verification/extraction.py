@@ -6,13 +6,14 @@ series resistor pairs through otherwise unused internal nodes.
 """
 
 from collections import Counter, defaultdict
-from itertools import permutations, product
 
-import klayout.db as db
+from .parameters import fast_lvs_supported
 
 
 def _extract(tech, path):
     """Use the same physical layers as anakim.lvs in a fresh flat extraction."""
+    import klayout.db as db
+
     layout = db.Layout()
     layout.read(str(path))
     top = layout.top_cell()
@@ -80,61 +81,104 @@ def _extract(tech, path):
 
 
 def _resistors(edges, used):
-    """Join adjacent folds only through unnamed resistor-only nodes of degree two."""
-    while True:
-        links = defaultdict(list)
-        for i, (a, b, _) in enumerate(edges):
+    """Walk resistor chains once, joining only unused junctions of degree two."""
+    links = defaultdict(list)
+    for i, (a, b, _) in enumerate(edges):
+        if a == b:
+            raise ValueError("shorted resistor")
+        links[a].append((i, b))
+        links[b].append((i, a))
+    ends = {n for n, incident in links.items() if n in used or len(incident) != 2}
+    parts, seen = [], set()
+    for a, incident in links.items():
+        if a not in ends:
+            continue
+        for i, b in incident:
+            if i in seen:
+                continue
+            value = 0.0
+            while True:
+                seen.add(i)
+                value += edges[i][2]
+                if b in ends:
+                    break
+                left, right = links[b]
+                i, b = right if left[0] == i else left
             if a == b:
-                raise ValueError("shorted resistor")
-            links[a].append((i, b))
-            links[b].append((i, a))
-        mid = next((x for x in links if x not in used and len(links[x]) == 2), None)
-        if mid is None:
-            return [("R", a, b, value) for a, b, value in edges]
-        (i, a), (j, b) = links[mid]
-        edges.append((a, b, edges.pop(j)[2] + edges.pop(i)[2]))
+                raise ValueError("shorted resistor chain")
+            parts.append(("R", a, b, value))
+    if len(seen) != len(edges):
+        raise ValueError("isolated resistor loop")
+    return parts
 
 
-def _groups(devices, parts, ports):
-    """Only nets with identical incident terminal types can be equivalent."""
-    terminals = defaultdict(list)
-    for kind, width, gate, body, source, drain in devices:
-        for pin, n in zip("GBXX", (gate, body, source, drain)):
-            terminals[n].append((kind, width, pin))
+def _colors(devices, parts, colors, palette):
+    """Refine each net by the terminal roles and current colors of its neighbors."""
+    links = defaultdict(list)
+    for kind, width, g, b, s, d in devices:
+        signature = (kind, width, colors[g], colors[b], *sorted((colors[s], colors[d])))
+        for role, node in zip("GBXX", (g, b, s, d)):
+            links[node].append((role, *signature))
     for kind, a, b, _ in parts:
-        for n in (a, b):
-            terminals[n].append((kind,))
-    groups = defaultdict(list)
-    for net, pins in terminals.items():
-        groups[net if net in ports else None, tuple(sorted(pins))].append(net)
-    return groups
+        links[a].append((kind, colors[b]))
+        links[b].append((kind, colors[a]))
+    out = {}
+    for n, neighbors in links.items():
+        key = (colors[n], tuple(sorted(neighbors)))
+        out[n] = palette.setdefault(key, len(palette))
+    return out
 
 
-def _matches(mos, passive, expected, target, ports):
-    actual = _groups(mos, passive, ports)
-    wanted = _groups(expected, target, ports)
-    if actual.keys() != wanted.keys() or any(len(v) != len(wanted[k]) for k, v in actual.items()):
-        return False
+def _match_nets(mos, passive, expected, target, ports):
+    """Find one bijection, checking all devices under that same net assignment."""
     want_mos = Counter((k, w, g, b, frozenset((s, d))) for k, w, g, b, s, d in expected)
     want_parts = sorted((k, min(a, b), max(a, b), v) for k, a, b, v in target)
-    names = [x for group in actual.values() for x in group]
-    # Enumerate the remaining internal-net symmetries. Compare complete
-    # devices under each single bijection, including parallel copies.
-    for mapping in product(*(permutations(wanted[k]) for k in actual)):
-        ids = dict(zip(names, (x for group in mapping for x in group), strict=True))
+
+    def check(ids):
         got = Counter((k, w, ids[g], ids[b], frozenset((ids[s], ids[d]))) for k, w, g, b, s, d in mos)
-        if want_mos != got:
-            continue
+        if got != want_mos:
+            return False
         parts = sorted((k, min(ids[a], ids[b]), max(ids[a], ids[b]), v) for k, a, b, v in passive)
-        if len(parts) == len(want_parts) and all(x[:3] == y[:3] and abs(x[3] / y[3] - 1) <= .01
-                                                for x, y in zip(parts, want_parts)):
-            return True
-    return False
+        return len(parts) == len(want_parts) and all(x[:3] == y[:3] and abs(x[3] / y[3] - 1) <= .01
+                                                    for x, y in zip(parts, want_parts))
+
+    def match(left, right):
+        # Repeated arrays can have hundreds of identical local signatures.
+        # Propagate differences from fixed ports before resolving any symmetry.
+        while True:
+            count = len(set(left.values()))
+            palette = {}
+            left = _colors(mos, passive, left, palette)
+            right = _colors(expected, target, right, palette)
+            if Counter(left.values()) != Counter(right.values()):
+                return None
+            if len(palette) == count:
+                break
+        actual, wanted = defaultdict(list), defaultdict(list)
+        for n, color in left.items():
+            actual[color].append(n)
+        for n, color in right.items():
+            wanted[color].append(n)
+        ids = {a: b for k in actual for a, b in zip(actual[k], wanted[k])}
+        if check(ids):
+            return ids
+        groups = [k for k in actual if len(actual[k]) > 1]
+        if groups:
+            k = min(groups, key=lambda i: len(actual[i]))
+            left[actual[k][0]] = len(palette)
+            for candidate in wanted[k]:
+                found = match(left.copy(), {**right, candidate: len(palette)})
+                if found is not None:
+                    return found
+        return None
+
+    pins = {name: i for i, name in enumerate(sorted(ports), 1)}
+    return match(defaultdict(int, pins), defaultdict(int, pins))
 
 
 def check_masks(tech, path, circuit):
     """Check a GDS against an instance list already cross-checked with dut.sp."""
-    if circuit.category not in ("ldo", "opamp"):
+    if not fast_lvs_supported(circuit.topology):
         raise ValueError("use the packaged LVS deck for this family")
     extraction = _extract(tech, path)
     top, = extraction.netlist().each_circuit()
@@ -148,13 +192,11 @@ def check_masks(tech, path, circuit):
 
     mos, edges = [], []
     caps = defaultdict(float)
-    used = set(ports)
     for device in top.each_device():
         kind = device.device_class().name
         param = device.parameter
         if kind in ("NMOS", "PMOS"):
             pins = [terminal(device, p) for p in "GBSD"]
-            used.update(pins)
             if round(1000 * param("L")) != tech.length:
                 raise ValueError("wrong channel length")
             mos.append((kind.lower(), round(1000 * param("W")), *pins))
@@ -165,14 +207,28 @@ def check_masks(tech, path, circuit):
         elif kind in ("CPLT", "CMIM"):
             coeff = tech.mim if kind == "CMIM" else tech.plate
             pair = frozenset(terminal(device, p) for p in "AB")
-            used.update(pair)
             caps[pair] += coeff["area"] * param("A") + coeff["edge"] * param("P")
         else:
             raise ValueError(f"unknown device class {kind}")
+    check_network(circuit, mos, edges, caps)
+
+
+def check_network(circuit, mos, edges, caps):
+    """Verify the physical network after collapsing only interconnect parasitics."""
+    ports = set(circuit.ports)
+    used = ports.union(*caps)
+    for _, _, gate, body, source, drain in mos:
+        used.update((gate, body, source, drain))
     passive = _resistors(edges, used)
     for (a, b), value in caps.items():
         passive.append(("C", a, b, value))
     expected = [(m.kind, m.width, m.g, m.b, m.s, m.d) for m in circuit.mos for _ in range(m.fingers)]
-    target = [(p.kind, p.a, p.b, p.value) for p in circuit.passives]
-    if not _matches(mos, passive, expected, target, ports):
+    # A ladder can have unobserved series junctions in the source as well.
+    target = [("C", p.a, p.b, p.value) for p in circuit.passives if p.kind == "C"]
+    fixed = {n for m in circuit.mos for n in (m.g, m.b, m.s, m.d)} | ports
+    fixed.update(n for _, a, b, _ in target for n in (a, b))
+    target += _resistors([(p.a, p.b, p.value) for p in circuit.passives if p.kind == "R"], fixed)
+    mapping = _match_nets(mos, passive, expected, target, ports)
+    if mapping is None:
         raise ValueError("extracted device networks differ")
+    return mapping

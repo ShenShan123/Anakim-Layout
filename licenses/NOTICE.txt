@@ -12,6 +12,14 @@ Planar MOS, cut arrays and guard rings
   The compact placer uses shorter gate leads, tighter implant and tap
   clearances, and cached guard rings. It can widen the channel-facing
   tap bar into a supply rail. Gate lengths and finger widths are unchanged.
+  The expanded generator uses separate body taps, concentric rings and
+  deep n-well isolation for independently biased transistor groups.
+  The symmetry update tightens the routing pitch and adjusts the outer
+  substrate tap offsets to that grid. Matched cells use reflected references
+  with mirrored terminal access. The transistor channel masks are unchanged.
+  The common-centroid variant splits the gate and drain bars, centers a
+  shared source at the group boundary and uses separate diffusion strips
+  for degenerated sources. Width, gate length and total fingers are retained.
   Copyright (c) 2024 OpenFASOC Team. See gLayout-MIT.txt.
 
 KLayout DRC decks under src/anakim_layout/verification/decks/

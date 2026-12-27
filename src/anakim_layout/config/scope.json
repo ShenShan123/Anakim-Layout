@@ -1,4 +1,79 @@
 {
+  "ai_lna": {
+    "RLl0": "series resistance of off-chip winding Ll0",
+    "RLl1": "series resistance of off-chip winding Ll1",
+    "RLl2": "series resistance of off-chip winding Ll2"
+  },
+  "ai_pa": {
+    "RLp0": "series resistance of off-chip winding Lp0",
+    "RLp1": "series resistance of off-chip winding Lp1",
+    "RLp2": "series resistance of off-chip winding Lp2",
+    "RLp3": "series resistance of off-chip winding Lp3",
+    "RLp4": "series resistance of off-chip winding Lp4",
+    "RLp5": "series resistance of off-chip winding Lp5",
+    "RLp6": "series resistance of off-chip winding Lp6",
+    "RLp7": "series resistance of off-chip winding Lp7",
+    "RLp8": "series resistance of off-chip winding Lp8",
+    "RLp9": "series resistance of off-chip winding Lp9",
+    "RLp10": "series resistance of off-chip winding Lp10",
+    "RLp11": "series resistance of off-chip winding Lp11",
+    "RLp12": "series resistance of off-chip winding Lp12",
+    "RLp13": "series resistance of off-chip winding Lp13",
+    "RLp14": "series resistance of off-chip winding Lp14",
+    "RLp15": "series resistance of off-chip winding Lp15",
+    "Rp0": "link between off-chip input windings Lp12 and Lp13",
+    "Rp1": "link between off-chip output windings Lp14 and Lp15"
+  },
+  "ai_receiver": {
+    "RLl0": "series resistance of off-chip winding Ll0",
+    "RLl1": "series resistance of off-chip winding Ll1",
+    "RLl2": "series resistance of off-chip winding Ll2",
+    "RLl3": "series resistance of off-chip winding Ll3",
+    "RLl4": "series resistance of off-chip winding Ll4",
+    "RLl5": "series resistance of off-chip winding Ll5",
+    "Rdcm": "DC return for the AC-coupled receiver test fixture",
+    "Rdcp": "DC return for the AC-coupled receiver test fixture"
+  },
+  "ai_transmitter": {
+    "RLv0": "series resistance of off-chip winding Lv0",
+    "RLv1": "series resistance of off-chip winding Lv1",
+    "RLp0": "series resistance of off-chip winding Lp0",
+    "RLp1": "series resistance of off-chip winding Lp1",
+    "RLp2": "series resistance of off-chip winding Lp2",
+    "RLp3": "series resistance of off-chip winding Lp3",
+    "RLp4": "series resistance of off-chip winding Lp4",
+    "RLp5": "series resistance of off-chip winding Lp5",
+    "RLp6": "series resistance of off-chip winding Lp6",
+    "RLp7": "series resistance of off-chip winding Lp7",
+    "RLp8": "series resistance of off-chip winding Lp8",
+    "RLp9": "series resistance of off-chip winding Lp9",
+    "RLp10": "series resistance of off-chip winding Lp10",
+    "RLp11": "series resistance of off-chip winding Lp11",
+    "RLp12": "series resistance of off-chip winding Lp12",
+    "RLp13": "series resistance of off-chip winding Lp13",
+    "RLp14": "series resistance of off-chip winding Lp14",
+    "RLp15": "series resistance of off-chip winding Lp15",
+    "Rp0": "link between off-chip input windings Lp12 and Lp13",
+    "Rp1": "link between off-chip output windings Lp14 and Lp15",
+    "Rdcm": "external PA input termination",
+    "Rdcp": "external PA input termination"
+  },
+  "ai_vco": {
+    "RLv0": "series resistance of off-chip winding Lv0",
+    "RLv1": "series resistance of off-chip winding Lv1"
+  },
+  "blk_at_1182": {
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7",
+    "RL8": "series resistance of off-chip winding L8",
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10",
+    "RL11": "series resistance of off-chip winding L11"
+  },
   "bridge_readout": {
     "Xgauge.Rp1": "external strain bridge",
     "Xgauge.Rp2": "external strain bridge",
@@ -22,6 +97,90 @@
   "dummy_hold": {
     "Rs": "signal source resistance",
     "Rleak": "leakage model",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "gap_at_0444": {
+    "RL7": "series resistance of off-chip winding L7"
+  },
+  "gap_at_0572": {
+    "RL15": "series resistance of off-chip winding L15",
+    "RL16": "series resistance of off-chip winding L16"
+  },
+  "gap_at_0573": {
+    "RL7": "series resistance of off-chip winding L7",
+    "RL8": "series resistance of off-chip winding L8"
+  },
+  "gap_at_0575": {
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "gap_at_0645": {
+    "RL13": "series resistance of off-chip winding L13"
+  },
+  "gap_at_1122": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "gap_at_1123": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "gap_at_1158": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2"
+  },
+  "gap_at_1160": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "gap_at_1167": {
+    "RL7": "series resistance of off-chip winding L7",
+    "RL8": "series resistance of off-chip winding L8",
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10",
+    "RL11": "series resistance of off-chip winding L11",
+    "RL12": "series resistance of off-chip winding L12"
+  },
+  "gap_at_1171": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2"
+  },
+  "gap_at_1187": {
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7",
+    "RL8": "series resistance of off-chip winding L8"
+  },
+  "git_hd_clockbank": {
+    "Rbleed": "1 Gohm convergence aid"
+  },
+  "git_hd_pwm": {
+    "Csw": "switch-node capacitance model",
+    "Resr": "series resistance of the off-chip inductor",
+    "Cfilter": "off-chip output filter"
+  },
+  "git_hd_samplebank": {
+    "Rbleed": "1 Gohm convergence aid"
+  },
+  "git_hd_sampler": {
+    "Rs": "signal source resistance",
+    "Rbleed": "1 Gohm convergence aid",
+    "Rleak": "leakage model",
+    "Rout": "output resistance of the ideal readout"
+  },
+  "git_hd_sensor": {
+    "Rp1": "external strain bridge",
+    "Rp2": "external strain bridge",
+    "Rm1": "external strain bridge",
+    "Rm2": "external strain bridge",
     "Rout": "output resistance of the ideal readout"
   },
   "gm_c_biquad": {
@@ -63,6 +222,236 @@
     "Xgauge.Rm1": "external strain bridge",
     "Xgauge.Rm2": "external strain bridge",
     "Rout": "output resistance of the ideal readout"
+  },
+  "port_at_0419": {
+    "RL5": "series resistance of off-chip winding L5"
+  },
+  "port_at_0468": {
+    "RL5": "series resistance of off-chip winding L5"
+  },
+  "port_at_0470": {
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0471": {
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0473": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2"
+  },
+  "port_at_0474": {
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6"
+  },
+  "port_at_0475": {
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7"
+  },
+  "port_at_0476": {
+    "RL8": "series resistance of off-chip winding L8",
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10"
+  },
+  "port_at_0481": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3"
+  },
+  "port_at_0482": {
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6"
+  },
+  "port_at_0483": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0484": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0485": {
+    "RL1": "series resistance of off-chip winding L1"
+  },
+  "port_at_0491": {
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5"
+  },
+  "port_at_0521": {
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6"
+  },
+  "port_at_0522": {
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0582": {
+    "RL1": "series resistance of off-chip winding L1"
+  },
+  "port_at_0584": {
+    "RL11": "series resistance of off-chip winding L11",
+    "RL12": "series resistance of off-chip winding L12"
+  },
+  "port_at_0588": {
+    "RL3": "series resistance of off-chip winding L3"
+  },
+  "port_at_0589": {
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_0590": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2"
+  },
+  "port_at_0591": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6"
+  },
+  "port_at_0592": {
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5"
+  },
+  "port_at_1081": {
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7"
+  },
+  "port_at_1085": {
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10"
+  },
+  "port_at_1086": {
+    "RL5": "series resistance of off-chip winding L5"
+  },
+  "port_at_1087": {
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6"
+  },
+  "port_at_1090": {
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10"
+  },
+  "port_at_1100": {
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7",
+    "RL8": "series resistance of off-chip winding L8",
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10",
+    "RL11": "series resistance of off-chip winding L11",
+    "RL12": "series resistance of off-chip winding L12"
+  },
+  "port_at_1104": {
+    "RL13": "series resistance of off-chip winding L13"
+  },
+  "port_at_1107": {
+    "RL47": "series resistance of off-chip winding L47",
+    "RL48": "series resistance of off-chip winding L48",
+    "RL49": "series resistance of off-chip winding L49",
+    "RL50": "series resistance of off-chip winding L50",
+    "RL51": "series resistance of off-chip winding L51",
+    "RL52": "series resistance of off-chip winding L52",
+    "RL53": "series resistance of off-chip winding L53",
+    "RL54": "series resistance of off-chip winding L54",
+    "RL55": "series resistance of off-chip winding L55",
+    "RL56": "series resistance of off-chip winding L56",
+    "RL57": "series resistance of off-chip winding L57",
+    "RL58": "series resistance of off-chip winding L58",
+    "RL59": "series resistance of off-chip winding L59",
+    "RL60": "series resistance of off-chip winding L60",
+    "RL61": "series resistance of off-chip winding L61",
+    "RL62": "series resistance of off-chip winding L62",
+    "RL63": "series resistance of off-chip winding L63",
+    "RL64": "series resistance of off-chip winding L64",
+    "RL65": "series resistance of off-chip winding L65",
+    "RL66": "series resistance of off-chip winding L66",
+    "RL67": "series resistance of off-chip winding L67",
+    "RL68": "series resistance of off-chip winding L68",
+    "RL69": "series resistance of off-chip winding L69"
+  },
+  "port_at_1109": {
+    "RL14": "series resistance of off-chip winding L14",
+    "RL15": "series resistance of off-chip winding L15",
+    "RL16": "series resistance of off-chip winding L16",
+    "RL17": "series resistance of off-chip winding L17"
+  },
+  "port_at_1110": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_1113": {
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4",
+    "RL5": "series resistance of off-chip winding L5",
+    "RL6": "series resistance of off-chip winding L6",
+    "RL7": "series resistance of off-chip winding L7"
+  },
+  "port_at_1115": {
+    "RL9": "series resistance of off-chip winding L9"
+  },
+  "port_at_1118": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2"
+  },
+  "port_at_1126": {
+    "RL14": "series resistance of off-chip winding L14",
+    "RL15": "series resistance of off-chip winding L15"
+  },
+  "port_at_1128": {
+    "RL19": "series resistance of off-chip winding L19",
+    "RL20": "series resistance of off-chip winding L20",
+    "RL21": "series resistance of off-chip winding L21"
+  },
+  "port_at_1130": {
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_1132": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_1133": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_1134": {
+    "RL10": "series resistance of off-chip winding L10",
+    "RL11": "series resistance of off-chip winding L11",
+    "RL12": "series resistance of off-chip winding L12",
+    "RL13": "series resistance of off-chip winding L13"
+  },
+  "port_at_1165": {
+    "RL1": "series resistance of off-chip winding L1",
+    "RL2": "series resistance of off-chip winding L2",
+    "RL3": "series resistance of off-chip winding L3",
+    "RL4": "series resistance of off-chip winding L4"
+  },
+  "port_at_1169": {
+    "RL8": "series resistance of off-chip winding L8",
+    "RL9": "series resistance of off-chip winding L9",
+    "RL10": "series resistance of off-chip winding L10",
+    "RL11": "series resistance of off-chip winding L11",
+    "RL12": "series resistance of off-chip winding L12",
+    "RL13": "series resistance of off-chip winding L13"
   },
   "sallen_key": {
     "Rbp": "bias of an ideal node",

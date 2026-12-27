@@ -48,7 +48,72 @@ def _pack(spans, widths, space):
     return tracks
 
 
-def route(rows, circuit, tech: Tech) -> Channel:
+def _balance_neighbors(tracks, spans, a, b, first, last, fixed):
+    """Reduce asymmetry in parallel runs alongside the two input tracks."""
+    lo, hi = first - 1, last + 1
+    if lo < 0 or hi >= len(tracks) or tracks[lo][1] != tracks[hi][1]:
+        return
+    if any(n in fixed for k in (lo, hi) for n in tracks[k][2]):
+        return
+    intervals = {n: (l, r) for l, r, n in spans}
+
+    def parallel(net, index):
+        left, right = intervals[net]
+        return sum(max(0, min(right, intervals[n][1]) - max(left, intervals[n][0]))
+                   for k in (index - 1, index + 1) for n in tracks[k][2])
+
+    # Swapping equal-width neighbors leaves the input geometry unchanged.
+    before = abs(parallel(a, first) - parallel(b, last))
+    tracks[lo], tracks[hi] = tracks[hi], tracks[lo]
+    if abs(parallel(a, first) - parallel(b, last)) >= before:
+        tracks[lo], tracks[hi] = tracks[hi], tracks[lo]
+
+
+def _balance_inputs(rows, circuit, tech, tracks, spans, outer, pins):
+    """Order packed tracks to offset unequal trunk spans with the two gate risers."""
+    pairs = [(side, p) for side, row in enumerate(rows) for p, _ in row.pairs if p.common_centroid]
+    if not pairs:
+        return tracks
+    gates = {m.name: m.g for m in circuit.mos}
+    lengths = {n: r - l for l, r, n in spans}
+    fixed = set(outer)
+    for side, pair in pairs:
+        a, b = gates[pair.left], gates[pair.right]
+        # Only reorder a pair with two dedicated gate landings on each net.
+        if any(n in fixed or len(pins[n]) != 2 or any(e[0] != side for e in pins[n]) for n in (a, b)):
+            continue
+        if lengths[b] > lengths[a]:
+            a, b = b, a
+        # Keep rails at their respective edges. Whole tracks can move
+        # without changing lateral clearances, track count or channel height.
+        order = tracks[::-1] if side else tracks
+        i, j = (next(k for k, (_, _, group) in enumerate(order) if n in group) for n in (a, b))
+        if i == j or any(n in fixed for k in (i, j) for n in order[k][2]):
+            continue
+        rest = [track for k, track in enumerate(order) if k not in (i, j)]
+        start = int(any(rail[0] == side for rail in outer.values()))
+        stop = len(rest) - int(any(rail[0] != side for rail in outer.values()))
+        # Leave an intervening signal track next to the wide supply
+        # when possible, so neither input alone runs against the rail.
+        if start and stop > start + 1:
+            start += 1
+        gap = (order[i][1] + order[j][1]) // 2 + tech.space
+        target = tech.trunk * (lengths[a] - lengths[b])
+        choices = []
+        for k in range(start, stop + 1):
+            choices.append((abs(target - 2 * tech.riser * gap), k))
+            if k < stop:
+                gap += rest[k][1] + tech.space
+        _, end = min(choices)
+        rest.insert(end, order[j])
+        rest.insert(start, order[i])
+        _balance_neighbors(rest, spans, a, b, start, end + 1, fixed)
+        tracks = rest[::-1] if side else rest
+        fixed.update((a, b))
+    return tracks
+
+
+def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
     pins = defaultdict(list)
     for index, row in enumerate(rows):
         for net, x, y, via in row.pins:
@@ -57,6 +122,10 @@ def route(rows, circuit, tech: Tech) -> Channel:
         raise ValueError(f"unconnected ports {missing}")
     wide = {"VDD", "VSS"} | {net for m in circuit.mos if m.fingers >= 8 for net in (m.s, m.d)}
     widths = {net: tech.trunk * (2 if net in wide else 1) for net in pins}
+    for net, factor in (trunk_multipliers or {}).items():
+        if net not in widths or type(factor) is not int or factor * tech.trunk < widths[net]:
+            raise ValueError(f"invalid trunk width for {net} in {circuit.topology}")
+        widths[net] = factor * tech.trunk
     west = min(row.left for row in rows if row.cells)
     east = max(row.right for row in rows if row.cells)
     limits = {}
@@ -68,8 +137,15 @@ def route(rows, circuit, tech: Tech) -> Channel:
     # share a track only if their complete spans, including vias, clear.
     ports = sorted(circuit.ports, key=lambda n: (sum(limits[n]), n))
     rails = {row.rail[0]: (i, *row.rail[1:]) for i, row in enumerate(rows) if row.rail}
+    well_gap = tech.isolation.well_space if all(row.has_nwell for row in rows) else 0
     best = None
-    for cut in range(len(ports) + 1):
+    cuts = range(len(ports) + 1)
+    if len(ports) > 96:
+        # Flash systems expose hundreds of ideal decision and buffer nets.
+        # Sample quartiles and the split that takes each port to its nearer edge.
+        nearest = sum(sum(limits[n]) <= west + east for n in ports)
+        cuts = sorted({nearest, *(round(i * len(ports) / 4) for i in range(1, 4))})
+    for cut in cuts:
         sides = {net: west if i < cut else east for i, net in enumerate(ports)}
         spans = [(min(l, sides.get(net, l)), max(r, sides.get(net, r)), net)
                  for net, (l, r) in limits.items()]
@@ -80,12 +156,17 @@ def route(rows, circuit, tech: Tech) -> Channel:
                  if len(group) == 1 and group[0] in rails}
         height = sum(w + tech.space for _, w, _ in tracks) + tech.space
         height -= sum(tech.space - edge for _, edge, _ in outer.values())
+        padding = max(0, well_gap - height)
         length = sum(r - l for l, r, _ in spans)
-        if best is None or (height, length) < best[0]:
-            best = (height, length), tracks, spans, sides, outer
+        if best is None or (height + padding, length) < best[0]:
+            best = (height + padding, length), tracks, spans, sides, outer, padding
 
-    (_, length), tracks, spans, sides, outer = best
+    (_, length), tracks, spans, sides, outer, padding = best
     margins = [tech.space if row.cells else 0 for row in rows]
+    if padding:
+        # A supply trunk on a tap must move with its row. Two facing
+        # PMOS banks can use at most one such trunk (VDD).
+        margins[0 if "VDD" in outer and outer["VDD"][0] == 1 else 1] += padding
     for body, (index, edge, centre) in outer.items():
         margins[index] = edge
         # The rail touches the tap directly, so omit its two risers.
@@ -101,7 +182,8 @@ def route(rows, circuit, tech: Tech) -> Channel:
 
     y = margins[0]
     centres = {}
-    for _, width, group in sorted(tracks, key=order):
+    ordered = _balance_inputs(rows, circuit, tech, sorted(tracks, key=order), spans, outer, pins)
+    for _, width, group in ordered:
         for net in group:
             centres[net] = y + width // 2
         y += width + tech.space

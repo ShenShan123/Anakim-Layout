@@ -10,13 +10,13 @@ layers = tech.fetch("layers")
 mask = ->(name) { input(*layers.fetch(name)) }
 
 nwell = mask.call("nwell")
+dnwell = mask.call("dnwell")
 diff = mask.call("diff")
 poly_all = mask.call("poly")
 polyres = mask.call("polyres")
 nplus = mask.call("nplus")
 pplus = mask.call("pplus")
 contact = mask.call("contact")
-bulk = polygon_layer
 met1_all = mask.call("met1")
 via1 = mask.call("via1")
 met2 = mask.call("met2")
@@ -41,6 +41,7 @@ when "sky130"
   low_terminal = met1
 when "gf180mcu"
   # Both taps and source/drain regions use COMP. Both resistors use poly.
+  nwell = nwell | (dnwell - mask.call("lvpwell"))
   tap = sd
   sab = mask.call("sab")
   rhi = poly_all & polyres & sab
@@ -52,6 +53,9 @@ else
   raise "Unsupported process"
 end
 
+# The substrate is continuous outside deep wells. Inside one, only the
+# p-well opening conducts to the local NMOS bodies and their p+ taps.
+bulk = (extent - dnwell) | (dnwell - nwell)
 ngate = (gate & nplus) - nwell
 pgate = gate & pplus & nwell
 nsd = (sd & nplus) - nwell
@@ -74,8 +78,6 @@ connect(via4_mim, met5)
 connect(nwell, ntap)
 connect(bulk, ptap)
 connect(met2, labels(*layers.fetch("label")))
-connect_global(bulk, "SUBSTRATE")
-connect_global(ptap, "SUBSTRATE")
 
 # Convert geometric values to nominal values. Count fingers before reduction.
 fingers = Hash.new(0)

@@ -1,0 +1,43 @@
+cohort,topology,design_id,tool,mos,fingers,length_nm,status,width_nm,height_nm,mask_um2,bbox_um2,markers,drc,lvs,rules,mirror_x,centroid_distance_um,ip_metal_um2,im_metal_um2,metal_mismatch_pct,ip_cuts,im_cuts,ip_edge_um,im_edge_um
+release,ota_5t,001650c11ca34e0641f80adeb3f7655719bbb1733f6ef54d3f50d64fcf0263d1,anakim,5,34,500,generated,40680,9540,388.0872,388.0872,0,True,True,{},,,,,,,,,
+release,ota_5t,001650c11ca34e0641f80adeb3f7655719bbb1733f6ef54d3f50d64fcf0263d1,align,5,34,500,width_grid,,,,,,,,,,,,,,,,,
+release,diode_load,0033c819dc9e5a3d30f83463a9653e78923bb6607953243f4c62baadb3b45aa5,anakim,5,14,500,generated,16280,14560,237.0368,237.0368,0,True,True,{},,,,,,,,,
+release,diode_load,0033c819dc9e5a3d30f83463a9653e78923bb6607953243f4c62baadb3b45aa5,align,5,14,500,width_grid,,,,,,,,,,,,,,,,,
+release,symmetric_mirror,00069b72225f0cf694ddc22d85d4e0f0318d175a8519b841500354661af4a125,anakim,9,29,500,generated,26680,15615,416.6082,416.6082,0,True,True,{},,,,,,,,,
+release,symmetric_mirror,00069b72225f0cf694ddc22d85d4e0f0318d175a8519b841500354661af4a125,align,9,29,500,width_grid,,,,,,,,,,,,,,,,,
+release,folded_cascode,00ac78a72529e18946ef5810f78c8dfdc39fa0901c2270b676c620a83b1a3858,anakim,9,29,500,generated,24280,15615,379.1322,379.1322,0,True,True,{},,,,,,,,,
+release,folded_cascode,00ac78a72529e18946ef5810f78c8dfdc39fa0901c2270b676c620a83b1a3858,align,9,29,500,width_grid,,,,,,,,,,,,,,,,,
+release,telescopic,0002f988120ed9b29052af94f8ca87848aa4602cf9d420b57047fd503e010f52,anakim,9,37,500,generated,34680,15745,546.0366,546.0366,0,True,True,{},,,,,,,,,
+release,telescopic,0002f988120ed9b29052af94f8ca87848aa4602cf9d420b57047fd503e010f52,align,9,37,500,width_grid,,,,,,,,,,,,,,,,,
+release,cmos_driver,0041918d3c24f73f5f3eb9663ab14fc1acbc5271317c24189fc3310d9d22eecd,anakim,6,80,500,generated,40280,9760,393.1328,393.1328,0,True,True,{},,,,,,,,,
+release,cmos_driver,0041918d3c24f73f5f3eb9663ab14fc1acbc5271317c24189fc3310d9d22eecd,align,6,80,500,width_grid,,,,,,,,,,,,,,,,,
+release,ag_quench,0639f2215aa2533ed5690e44462af7d340eaf398619daf5b0e545d5bf4e291a0,anakim,41,41,500,generated,57880,16440,951.5472,951.5472,0,True,True,{},,,,,,,,,
+release,ag_quench,0639f2215aa2533ed5690e44462af7d340eaf398619daf5b0e545d5bf4e291a0,align,41,41,500,width_grid,,,,,,,,,,,,,,,,,
+release,linear_deg_41,007138c482259f7df043a5fde15c97d9e37d7caad3d1f21c3c48b93ffb6db9f1,anakim,206,206,500,generated,788730,21835,17221.91955,17221.91955,0,True,True,{},,,,,,,,,
+release,linear_deg_41,007138c482259f7df043a5fde15c97d9e37d7caad3d1f21c3c48b93ffb6db9f1,align,206,206,500,timeout,,,,,,,,,,,,,,,,,
+release,shunt_series_63,021bae73c71a88df92c5aa2a18e1615108c7bab0ed9d610581c6fcacdb82d9b7,anakim,191,191,500,generated,657105,18460,12130.1583,12130.1583,0,True,True,{},,,,,,,,,
+release,shunt_series_63,021bae73c71a88df92c5aa2a18e1615108c7bab0ed9d610581c6fcacdb82d9b7,align,191,191,500,timeout,,,,,,,,,,,,,,,,,
+release,string_tree_7b,0007092b3e0ba6964cb6d7c07e118d295076cd52c85f7a25e5125eb5f3a039dc,anakim,522,522,500,generated,1496305,28935,43295.585175,43295.585175,0,True,True,{},,,,,,,,,
+release,string_tree_7b,0007092b3e0ba6964cb6d7c07e118d295076cd52c85f7a25e5125eb5f3a039dc,align,522,522,500,timeout,,,,,,,,,,,,,,,,,
+release,flash_preamp_6b,00bcfcebcae787249f7197493527aadf88a5997efa6dca94e7346370a0f76ed8,anakim,883,883,500,generated,1863530,21610,40270.8833,40270.8833,0,True,True,{},,,,,,,,,
+release,flash_preamp_6b,00bcfcebcae787249f7197493527aadf88a5997efa6dca94e7346370a0f76ed8,align,883,883,500,timeout,,,,,,,,,,,,,,,,,
+nf2,ota_5t,,anakim,5,10,150,generated,9080,11665,105.9182,105.9182,0,True,True,{},True,4.8,2.2544,2.1387,5.267,4,4,0.0,0.0
+nf2,ota_5t,,align,5,10,150,generated,13020,15710,204.5442,498.3842,0,True,True,{},True,0.86,0.5885,0.5885,0.0,2,2,2.435,2.38
+nf2,diode_load,,anakim,5,10,150,generated,9080,11220,101.8776,101.8776,0,True,True,{},True,4.8,2.1387,2.023,5.56,4,4,0.0,0.0
+nf2,diode_load,,align,5,10,150,generated,13020,15710,204.5442,498.3842,8,False,True,"{""nsdm.1"": 4, ""psdm.1"": 4}",True,0.86,0.5885,0.5885,0.0,2,2,2.57,1.71
+nf2,symmetric_mirror,,anakim,9,18,150,generated,13880,12555,174.2634,174.2634,0,True,True,{},True,4.8,2.695,2.9264,8.233,4,4,0.0,0.0
+nf2,symmetric_mirror,,align,9,18,150,generated,13020,15710,204.5442,498.3842,0,True,True,{},True,0.86,0.5885,0.5885,0.0,2,2,3.025,2.97
+nf2,folded_cascode,,anakim,9,18,150,generated,14680,12975,190.473,190.473,0,True,True,{},True,4.8,3.1541,3.0384,3.737,4,4,0.0,0.0
+nf2,folded_cascode,,align,9,18,150,generated,13020,23270,302.9754,657.2954,4,False,True,"{""nsdm.1"": 2, ""psdm.1"": 2}",True,0.86,0.5885,0.5885,0.0,2,2,3.025,2.97
+nf2,telescopic,,anakim,9,18,150,generated,13880,13445,186.6166,186.6166,0,True,True,{},True,4.8,3.1578,2.9264,7.607,4,4,0.0,0.0
+nf2,telescopic,,align,9,18,150,generated,13060,15710,205.1726,499.3326,6,False,True,"{""m1.2"": 2, ""nsdm.1"": 2, ""psdm.1"": 2}",True,0.86,0.5885,0.5885,0.0,2,2,2.435,2.38
+nf4,ota_5t,,anakim,5,20,150,generated,11480,11665,133.9142,133.9142,0,True,True,{},True,6.4,2.7288,2.9602,8.135,8,8,0.0,0.0
+nf4,ota_5t,,align,5,20,150,generated,13020,15710,204.5442,498.3842,0,True,True,{},False,0.0,1.3226,0.841,44.518,4,4,2.435,2.38
+nf4,diode_load,,anakim,5,20,150,generated,11480,11220,128.8056,128.8056,0,True,True,{},True,6.4,2.8445,2.7288,4.152,8,8,0.0,0.0
+nf4,diode_load,,align,5,20,150,generated,13020,15710,204.5442,498.3842,0,True,True,{},False,0.0,1.3226,0.841,44.518,4,4,2.435,2.38
+nf4,symmetric_mirror,,anakim,9,36,150,generated,17880,12555,224.4834,224.4834,0,True,True,{},True,6.4,3.6248,3.8562,6.186,8,8,0.0,0.0
+nf4,symmetric_mirror,,align,9,36,150,generated,14750,15710,231.7225,539.4025,0,True,True,{},False,0.0,1.3226,0.841,44.518,4,4,2.435,2.38
+nf4,folded_cascode,,anakim,9,36,150,generated,18680,12975,242.373,242.373,0,True,True,{},True,6.4,4.0839,3.9682,2.874,8,8,0.0,0.0
+nf4,folded_cascode,,align,9,36,150,generated,13020,29150,379.533,780.893,2,False,True,"{""nwell.2a"": 2}",False,0.0,1.3226,0.841,44.518,4,4,2.435,2.38
+nf4,telescopic,,anakim,9,36,150,generated,17880,13445,240.3966,240.3966,0,True,True,{},True,6.4,4.0876,3.8562,5.826,8,8,0.0,0.0
+nf4,telescopic,,align,9,36,150,generated,13490,23270,313.9123,671.9923,0,True,True,{},False,0.0,1.3226,0.841,44.518,4,4,2.14,3.0
