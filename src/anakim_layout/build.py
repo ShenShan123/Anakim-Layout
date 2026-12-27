@@ -15,7 +15,8 @@ from anakim_layout.tech import TECHS
 def _rank(row: Design):
     """Prefer more functional corners, MIM-capable sizes and smaller converter arrays."""
     v = row.sizes
-    minimum_ff = TECHS[row.pdk].mim["minimum"] * 1e15
+    mim = TECHS[row.pdk].mim
+    minimum_ff = mim["minimum"] * 1e15 if mim else 0
     small = sum(v[k] < minimum_ff for k in ("cff", "outff") if k in v)
     if "cpf" in v and v["cpf"] * 1000 < minimum_ff:
         small += 1

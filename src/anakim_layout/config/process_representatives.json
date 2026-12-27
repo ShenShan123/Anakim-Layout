@@ -1,0 +1,6 @@
+{
+  "freepdk45": {
+    "mixer": "ai_mixer",
+    "voltageamp": "ai_cva"
+  }
+}

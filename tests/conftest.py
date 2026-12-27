@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from anakim_layout import circuit
-from anakim_layout.tech import TECHS
 
 
 @pytest.fixture(scope="session")
@@ -16,5 +15,5 @@ def expanded_cells():
         cells = {(r["topology"], r["pdk"]) for r in csv.DictReader(stream)}
     names = {name for name, _ in cells}
     assert len(names) == 1704 and len(cells) == 1906
-    assert cells == circuit.selected_cells(names, TECHS)
+    assert cells == circuit.selected_cells(names, {"sky130", "gf180mcu"})
     return cells

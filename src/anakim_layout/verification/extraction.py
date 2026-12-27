@@ -28,7 +28,8 @@ def _extract(tech, path):
     contact = mask("contact")
     m1, m2, m3, m4, m5 = (mask(f"met{i}") for i in range(1, 6))
     v1, v2, v3, v4 = (mask(f"via{i}") for i in range(1, 5))
-    cap, marker = mask("mimtop"), mask("marker")
+    marker = mask("marker")
+    cap = mask("mimtop") if tech.mim else None
     gate, sd = diff & poly, diff - poly
     if tech.name == "sky130":
         tap = mask("tap")
@@ -42,37 +43,54 @@ def _extract(tech, path):
         hi, lo = poly & polyres & sab, (poly & polyres) - sab
         poly = poly - hi - lo
         low_terminal = poly
+    elif tech.name == "freepdk45":
+        tap = sd
+        gate = gate & mask("vtg")
+        hi = poly & polyres
+        poly = poly - hi
+        lo = low_terminal = None
     else:
         raise ValueError(tech.name)
 
-    bulk = db.Region()
-    l2n.register(bulk, "BULK")
-    nsd, psd = (sd & nplus) - well, sd & pplus & well
-    ptap, ntap = (tap & pplus) - well, tap & nplus & well
-    for kind, active, gates, body in (("NMOS", nsd, (gate & nplus) - well, bulk),
+    if "pwell" in layers:
+        bulk = mask("pwell")
+        l2n.connect(bulk)
+        ngate, nsd, ptap = (region & bulk for region in (gate & nplus, sd & nplus, tap & pplus))
+    else:
+        bulk = db.Region()
+        l2n.register(bulk, "BULK")
+        ngate, nsd, ptap = (region - well for region in (gate & nplus, sd & nplus, tap & pplus))
+    psd, ntap = sd & pplus & well, tap & nplus & well
+    for kind, active, gates, body in (("NMOS", nsd, ngate, bulk),
                                       ("PMOS", psd, gate & pplus & well, well)):
         l2n.extract_devices(db.DeviceExtractorMOS4Transistor(kind),
                             dict(SD=active, G=gates, W=body, tS=active, tD=active, tG=poly, tW=body))
     for kind, body, wire in (("RHI", hi, poly), ("RLO", lo, low_terminal)):
-        l2n.extract_devices(db.DeviceExtractorResistor(kind, 1), dict(R=body, C=wire, tA=wire, tB=wire))
-    for kind, a, b, bot, top in (("CMIM", m4 & cap, cap, m4, cap), ("CPLT", m2 & marker, m3 & marker, m2, m3)):
-        l2n.extract_devices(db.DeviceExtractorCapacitor(kind, 1), dict(P1=a, P2=b, tA=bot, tB=top))
+        if body is not None:
+            l2n.extract_devices(db.DeviceExtractorResistor(kind, 1), dict(R=body, C=wire, tA=wire, tB=wire))
+    if cap is not None:
+        l2n.extract_devices(db.DeviceExtractorCapacitor("CMIM", 1), dict(P1=m4 & cap, P2=cap, tA=m4, tB=cap))
+    l2n.extract_devices(db.DeviceExtractorCapacitor("CPLT", 1), dict(P1=m2 & marker, P2=m3 & marker, tA=m2, tB=m3))
 
     for layer in (nsd, psd, ptap, ntap, poly):
         l2n.connect(layer)
         l2n.connect(layer, contact)
-    cap_via = v4 & cap
-    chain = [contact, m1, v1, m2, v2, m3, v3, m4, v4 - cap, m5]
-    for layer in chain + [cap_via, cap, well]:
+    chain = [contact, m1, v1, m2, v2, m3, v3, m4, v4 - cap if cap is not None else v4, m5]
+    for layer in chain + [well]:
         l2n.connect(layer)
     for a, b in zip(chain, chain[1:]):
         l2n.connect(a, b)
-    l2n.connect(cap, cap_via)
-    l2n.connect(cap_via, m5)
+    if cap is not None:
+        cap_via = v4 & cap
+        l2n.connect(cap)
+        l2n.connect(cap_via)
+        l2n.connect(cap, cap_via)
+        l2n.connect(cap_via, m5)
     l2n.connect(well, ntap)
     l2n.connect(bulk, ptap)
-    l2n.connect_global(bulk, "SUBSTRATE")
-    l2n.connect_global(ptap, "SUBSTRATE")
+    if "pwell" not in layers:
+        l2n.connect_global(bulk, "SUBSTRATE")
+        l2n.connect_global(ptap, "SUBSTRATE")
     l2n.connect(m2, l2n.make_text_layer(layout.layer(*layers["label"]), "labels"))
     l2n.extract_netlist()
     if list(l2n.each_error()):

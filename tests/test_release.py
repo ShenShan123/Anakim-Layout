@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _audit_index(root, cells, decks):
     tree, choices = cli.inventory()
+    representative_cells = cli.representative_cells(tree, choices, decks)
     summary = json.loads((root / "summary.json").read_text())
     with (root / "index.csv").open() as stream:
         rows = list(csv.DictReader(stream))
@@ -31,18 +32,19 @@ def _audit_index(root, cells, decks):
     for r in rows:
         assert r["passed"] == r["drc_clean"] == r["lvs_clean"] == "True" and r["drc_violations"] == "0"
         assert r["category"] == tree[r["topology"]]
-        assert r["representative"] == str(choices[r["category"]] == r["topology"])
-    for pdk in TECHS:
+        assert r["representative"] == str((r["topology"], r["pdk"]) in representative_cells)
+    for pdk in decks:
         total = sum(float(r["area_um2"]) for r in rows if r["pdk"] == pdk)
         assert summary["total_area_um2"][pdk] == round(total, 6)
         categories = {tree[t] for t, p in cells if p == pdk}
         assert summary["classes_passed"][pdk] == sorted(categories)
         examples = [r for r in rows if r["pdk"] == pdk and r["representative"] == "True"]
         assert {r["category"] for r in examples} == categories
-        # These examples have no functional schematic corners on SKY130.
+        # Schematic corner results in the source release, independent of layout checks.
+        exceptions = {"sky130": {"clockbank": 0, "tuning": 0, "receiver": 0, "transmitter": 0},
+                      "freepdk45": {"pa": 2, "receiver": 0, "transmitter": 1}}
         for r in examples:
-            inactive = {"clockbank", "tuning", "receiver", "transmitter"}
-            assert r["functional_corners"] == ("0" if r["category"] in inactive else "3")
+            assert int(r["functional_corners"]) == exceptions.get(pdk, {}).get(r["category"], 3)
         controls = summary["negative_controls"][pdk]
         assert all(controls["lvs"][k] for k in ("open", "short", "swapped_inputs", "width", "fingers", "R", "C"))
     return rows
@@ -52,8 +54,8 @@ def test_fixed_release(expanded_cells):
     root = ROOT / "docs/release"
     cells = circuit.selected_cells(circuit.topologies(), TECHS)
     rows = _audit_index(root, cells, {p: verify.deck_info(t) for p, t in TECHS.items()})
-    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7279
-    assert sum(r["representative"] == "True" for r in rows) == 66
+    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7490
+    assert sum(r["representative"] == "True" for r in rows) == 97
     with (ROOT / "docs/expanded/index.csv").open() as stream:
         previous = list(csv.DictReader(stream))
     assert [r for r in rows if (r["topology"], r["pdk"]) in expanded_cells] == previous
@@ -73,14 +75,43 @@ def test_fixed_release(expanded_cells):
         assert int(r["design_ids"]) == circuit.release_cells()[r["topology"], r["pdk"]]
 
 
+def test_freepdk45_extremes():
+    root = ROOT / "docs/release"
+    summary = json.loads((root / "freepdk45-extremes.json").read_text())
+    with (root / "freepdk45-extremes.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    pdk = "freepdk45"
+    tree = circuit.topologies()
+    cells = circuit.selected_cells(tree, {pdk})
+    assert len(rows) == len(cells) == 211
+    assert {(r["topology"], r["pdk"]) for r in rows} == cells
+    assert summary["clean"] and summary["extremes"] and not summary["errors"]
+    assert summary["tested"] == sum(int(r["tested"]) for r in rows) == 4258
+    assert summary["design_ids"] == sum(int(r["design_ids"]) for r in rows) == 251756
+    assert summary["released"] == sum(int(r["released"]) for r in rows) == 163831
+    assert summary["decks"] == {pdk: verify.deck_info(TECHS[pdk])}
+    assert verify.REQUIRED_RULES[pdk] <= summary["negative_controls"][pdk]["drc"].keys()
+    sources = circuit.source_hashes(tree, [r["topology"] for r in rows])
+    for r in rows:
+        name = r["topology"]
+        assert r["category"] == tree[name] and r["source_sha256"] == sources[name]
+        assert int(r["design_ids"]) == circuit.release_cells()[name, pdk]
+        axes = parameters.axes(name, pdk)
+        assert int(r["grid"]) == prod(map(len, axes.values()))
+        count = prod(map(len, parameters.extremes(axes).values()))
+        assert all(int(r[k]) == count for k in ("planned", "tested", "generated", "drc_clean", "lvs_clean"))
+
+
 def test_expanded_sweep(expanded_cells):
     report = ROOT / "docs/expanded"
-    rows = _audit_index(report, expanded_cells, {p: verify.deck_info(t) for p, t in TECHS.items()})
+    # The archived sweep and optimized study used the same pre-FreePDK45 LVS deck.
+    decks = json.loads((ROOT / "docs/release/optimized.json").read_text())["decks"]
+    rows = _audit_index(report, expanded_cells, decks)
     summary = json.loads((report / "summary.json").read_text())
     controls = summary["negative_controls"]
-    assert all(controls[p]["lvs"]["body"] == ["netlists differ"] for p in TECHS)
+    assert all(controls[p]["lvs"]["body"] == ["netlists differ"] for p in decks)
     retries = summary["stricter_lvs"]
-    assert set(retries) == {f"{p}/{n}" for p in TECHS for n in ("bank_sensorhub_direct_104", "sys_sensorhub_direct_96")}
+    assert set(retries) == {f"{p}/{n}" for p in decks for n in ("bank_sensorhub_direct_104", "sys_sensorhub_direct_96")}
     assert all(v["resistor_tolerance"] == .005 for v in retries.values())
     assert max(int(r["mos"]) for r in rows) == 1532
     systems = [r for r in rows if r["topology"] in circuit.modules()]
@@ -91,7 +122,7 @@ def test_expanded_sweep(expanded_cells):
     # The fixed-design comparison predates the module release.
     comparable = [r for r in rows if r["topology"] not in circuit.modules()]
     assert before.keys() == {(r["pdk"], r["topology"], r["design_id"]) for r in comparable}
-    for pdk in TECHS:
+    for pdk in decks:
         subset = [r for r in rows if r["pdk"] == pdk]
         assert all(len(r["gds_sha256"]) == 64 for r in subset)
         assert sum(float(r["area_um2"]) for r in comparable if r["pdk"] == pdk) < sum(
@@ -146,8 +177,8 @@ def test_all_saved_layouts(tmp_path):
         decks = {p: verify.deck_info(t) for p, t in TECHS.items()}
     else:
         # The original corpus and its exhaustive parameter report used the same decks.
-        cells = {(n, p) for (n, p), count in circuit.release_cells().items() if p in TECHS and count == 4096}
         decks = json.loads((ROOT / "docs/parameters.json").read_text())["decks"]
+        cells = {(n, p) for (n, p), count in circuit.release_cells().items() if p in decks and count == 4096}
     rows = _audit_index(root, cells, decks)
     with (ROOT / "docs/expanded/index.csv").open() as stream:
         current = {(r["topology"], r["pdk"]): r for r in csv.DictReader(stream)}

@@ -16,6 +16,8 @@ import numpy as np
 from anakim_layout import circuit
 from anakim_layout.tech import TECHS
 
+MAGIC_VARIANTS = {"sky130": "sky130A", "gf180mcu": "gf180mcuC"}
+
 
 # Read an already flattened GDS. A bank's n-well and its PMOS devices live
 # in different GDS cells and need to be interpreted together during import.
@@ -206,7 +208,9 @@ def verified_block(block, tech_file):
             and sha256(gds.read_bytes()).hexdigest() == record["gds_sha256"]):
         raise ValueError("a verified block with the original GDS checksum is required")
     c = circuit.load(record["topology"], record["pdk"], record["sizes"])
-    variant = {"sky130": "sky130A", "gf180mcu": "gf180mcuC"}[c.pdk]
+    if c.pdk not in MAGIC_VARIANTS:
+        raise ValueError(f"Magic extraction is unavailable for {c.pdk}")
+    variant = MAGIC_VARIANTS[c.pdk]
     if tech_file.stem != variant or not tech_file.is_file():
         raise ValueError(f"expected the {variant}.tech file for {c.pdk}")
     if set(record["ports_nm"]) != set(c.ports):

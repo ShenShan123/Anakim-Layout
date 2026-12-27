@@ -1,14 +1,48 @@
 {
   "klayout": "KLayout 0.29.12",
-  "layouts": 7279,
-  "passed": 7279,
+  "layouts": 7490,
+  "passed": 7490,
   "clean": true,
   "topologies": 7077,
   "total_area_um2": {
+    "freepdk45": 85729547.695875,
     "gf180mcu": 76832210.4759,
     "sky130": 39547029.85945
   },
   "classes_passed": {
+    "freepdk45": [
+      "adc",
+      "bandgap",
+      "buck",
+      "chargepump",
+      "comparator",
+      "converter",
+      "currentdac",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "flash",
+      "gainbank",
+      "ldo",
+      "linearizer",
+      "lna",
+      "mixer",
+      "mux",
+      "opamp",
+      "ota",
+      "pa",
+      "powergate",
+      "rdac",
+      "receiver",
+      "sampler",
+      "sensor",
+      "sensorhub",
+      "shunt",
+      "transmitter",
+      "vco",
+      "voltageamp"
+    ],
     "gf180mcu": [
       "adc",
       "bandgap",
@@ -81,6 +115,19 @@
     ]
   },
   "decks": {
+    "freepdk45": {
+      "drc": {
+        "file": "freepdk45.drc",
+        "sha256": "b1549c02625ee356d62c8226c325a897555764dde4f535a4d83a2f0051553af9",
+        "options": {},
+        "process_data_sha256": "6db1fc1c31eed18a57a0c2533667d1c40a839f58e507f0ef0f5981396271627e"
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
+        "process_data_sha256": "6db1fc1c31eed18a57a0c2533667d1c40a839f58e507f0ef0f5981396271627e"
+      }
+    },
     "gf180mcu": {
       "drc": {
         "file": "gf180mcu.drc",
@@ -95,7 +142,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "9e709f0545361d09c1cd8923deff58e47c3c30c8185a632dd024c4dffa0d71a6",
+        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
         "process_data_sha256": "e80c09a2b30b2adee6027b4817284c373ae6f97e668689b0b649796a5b7807ac"
       }
     },
@@ -107,12 +154,66 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "9e709f0545361d09c1cd8923deff58e47c3c30c8185a632dd024c4dffa0d71a6",
+        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
         "process_data_sha256": "130864d8c8043f941253f2661d9ec25828bc1ec05c7f21e4541ba58608c55e98"
       }
     }
   },
   "negative_controls": {
+    "freepdk45": {
+      "drc": {
+        "metal2_OFFGRID": 4,
+        "WELL.1": 1,
+        "VT.1": 1,
+        "ACTIVE.3": 1,
+        "ACTIVE.4": 1,
+        "POLY.1": 1,
+        "IMPLANT.2": 1,
+        "IMPLANT.ACTIVE": 1,
+        "CONTACT.1": 1,
+        "CONTACT.WIDTH": 2,
+        "METAL1.3": 1,
+        "METAL2.1": 1,
+        "METAL2.2": 1,
+        "METAL2.4": 1,
+        "METAL2.5": 1,
+        "METAL2.6": 1,
+        "METAL2.7": 1,
+        "METAL2.8": 1,
+        "METAL2.9": 1,
+        "PLATE.1": 1,
+        "POLYRES.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
     "gf180mcu": {
       "drc": {
         "M2.1": 1,
@@ -192,23 +293,31 @@
     }
   },
   "stricter_lvs": {
+    "freepdk45/bank_sensorhub_direct_104": {
+      "resistor_tolerance": 0.005,
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+    },
+    "freepdk45/sys_sensorhub_direct_96": {
+      "resistor_tolerance": 0.005,
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+    },
     "gf180mcu/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "92a577007fbd905367565ebddfe7bd8308875114a706a240a4ca3db32804c486"
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
     },
     "gf180mcu/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "92a577007fbd905367565ebddfe7bd8308875114a706a240a4ca3db32804c486"
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
     },
     "sky130/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "92a577007fbd905367565ebddfe7bd8308875114a706a240a4ca3db32804c486"
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
     },
     "sky130/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "92a577007fbd905367565ebddfe7bd8308875114a706a240a4ca3db32804c486"
+      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
     }
   },
   "batch_size": 64,
-  "drc_runs": 179
+  "drc_runs": 215
 }

@@ -26,13 +26,23 @@ def _bad_geometry(tech: Tech, path: Path):
     box("met2", 10, 0, 1, 1)
     box("met3", 9.5, -.5, 2, 2)
     size = tech.cut["via2"][0] / 1000
-    box("via2", 10.005, .3, size, size)      # 5 nm enclosure
+    box("via2", 10.005, .005 if tech.name == "freepdk45" else .3, size, size)
     if tech.name == "sky130":
         box((65, 44), 14, 0, .27, .27)      # insufficient tap enclosure
         box("contact", 14.05, .05, .17, .17)
         box("met1", 13.9, -.1, .47, .47)
         box("mimtop", 20, 0, 3, 3)
         box("met4", 19.95, -.05, 3.1, 3.1)  # insufficient bottom plate enclosure
+    elif tech.name == "freepdk45":
+        box("nwell", 14, 0, 1, 1)
+        box("pwell", 14.5, 0, 1, 1)         # overlapping banks without VTG
+        box("diff", 17, 0, .2, .2)          # missing well and implant
+        box("contact", 17.05, .05, .06, .06)
+        box(tech.marker, 20, 0, 1, 1)       # missing plates
+        box("polyres", 23, 0, 1, 1)         # missing strip
+        box("met2", 26, 0, 5, 5)
+        box("met2", 32, 0, .13, 5)          # insufficient spacing to a wide plate
+        box("poly", 34, 0, .04, 1)          # below minimum poly width
     lib.write_gds(str(path))
 
 
@@ -43,8 +53,9 @@ def check(tech: Tech) -> dict:
         bad = work / "bad.gds"
         _bad_geometry(tech, bad)
         result = verify.drc(tech, bad, work)
-        required = ({"licon.7", "capm.3", "m1.1", "m1.2", "via.4a", "m1_OFFGRID"} if tech.name == "sky130"
-                    else {"M2.1", "M2.2a", "V2.3b", "metal2_OFFGRID"})
+        required = verify.REQUIRED_RULES[tech.name]
+        if tech.name == "gf180mcu":
+            required = {"M2.1", "M2.2a", "V2.3b", "metal2_OFFGRID"}
         if result["error"] or not required.issubset(result["violations"]):
             raise RuntimeError(f"{tech.name} DRC control failed: {result}")
         checks = {"drc": result["violations"], "lvs": {}}

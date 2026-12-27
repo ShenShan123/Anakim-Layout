@@ -20,6 +20,8 @@ Planar MOS, cut arrays and guard rings
   The common-centroid variant splits the gate and drain bars, centers a
   shared source at the group boundary and uses separate diffusion strips
   for degenerated sources. Width, gate length and total fingers are retained.
+  FreePDK45 support adds tapped p-wells, coincident VTG masks and grid-aligned
+  cuts spanning an odd number of grid steps.
   Copyright (c) 2024 OpenFASOC Team. See gLayout-MIT.txt.
 
 KLayout DRC decks under src/anakim_layout/verification/decks/
@@ -33,3 +35,11 @@ KLayout DRC decks under src/anakim_layout/verification/decks/
   Modified by Anakim-Layout on 2026-12-24 to enable FEOL, apply licon.7
   to tap contacts and use the metal 3 capacitor stack for the CAPM checks.
   Distributed under GNU GPLv3. See GPL-3.0.txt.
+
+  freepdk45.drc
+  Written for Anakim-Layout using the published NC State FreePDK45 1.4
+  rule dimensions. The FreePDK45 entries in tech.py also use NC State's
+  interconnect data and the base kit stream layer numbers.
+  https://eda.ncsu.edu/freepdk/freepdk45/
+  https://github.com/baichen318/FreePDK45/tree/a75cb116a3efd1d3ae05b695285452e6ffbc7ca5/FreePDK45
+  No Calibre rules, technology files or model cards are distributed here.

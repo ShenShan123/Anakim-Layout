@@ -117,8 +117,12 @@ def _components(wires, ports):
 def adapt(spice, c, models, *, probes=None):
     """Return a checked ngspice DUT, including the instance in extracted port order."""
     tech = TECHS[c.pdk]
-    kinds = ({model: kind for kind, model in models.items()} if c.pdk == "sky130"
-             else {"nfet_03v3": "nmos", "pfet_03v3": "pmos"})
+    if c.pdk == "sky130":
+        kinds = {model: kind for kind, model in models.items()}
+    elif c.pdk == "gf180mcu":
+        kinds = {"nfet_03v3": "nmos", "pfet_03v3": "pmos"}
+    else:
+        raise ValueError(f"no Magic netlist adapter for {c.pdk}")
     spice = re.sub(r"\n\+\s*", " ", spice)
     lines = [s.split() for s in spice.splitlines() if s.strip() and not s.startswith("*")]
     header, *devices, end = lines

@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import replace
 from hashlib import sha256
+from itertools import product
 import json
 import sys
 
@@ -10,7 +11,7 @@ import pytest
 
 from anakim_layout import circuit, cli, layout, reference
 from anakim_layout.matching import match_block
-from anakim_layout.tech import SKY130
+from anakim_layout.tech import SKY130, TECHS
 from anakim_layout.verification import families, klayout, parameters, spice, sweep
 
 
@@ -125,11 +126,11 @@ def test_category_batch_keeps_individual_schematics_and_gds(monkeypatch, tmp_pat
                                       "--batch-size", "8", "--out", str(tmp_path)])
     assert cli.main() == 0
     summary = json.loads((tmp_path / "summary.json").read_text())
-    assert summary["classes_passed"] == {"sky130": ["lna", "vco"]}
-    assert summary["passed"] == 2 and summary["drc_runs"] == 1
-    for cat in ("lna", "vco"):
+    assert summary["classes_passed"] == {"sky130": ["lna", "vco"], "freepdk45": ["lna", "vco"]}
+    assert summary["passed"] == 4 and summary["drc_runs"] == 2
+    for pdk, cat in product(("sky130", "freepdk45"), ("lna", "vco")):
         name = "ai_" + cat
-        work = tmp_path / "sky130" / cat / name
+        work = tmp_path / pdk / cat / name
         record = json.loads((work / "result.json").read_text())
         directory = tmp_path / record["drc"]["batch"]
         members = json.loads((directory / "members.json").read_text())
@@ -139,7 +140,7 @@ def test_category_batch_keeps_individual_schematics_and_gds(monkeypatch, tmp_pat
         for path in ("extracted.cir", "reference.cir"):
             assert f".SUBCKT {name.upper()} " in (work / path).read_text()
         assert (work / "lvs.lvsdb").read_text().startswith("#%lvsdb-klayout")
-        c = circuit.load(name, "sky130", record["sizes"])
+        c = circuit.load(name, pdk, record["sizes"])
         other = tmp_path / f"{name}.gds"
-        layout.write_gds(c, SKY130, other)
+        layout.write_gds(c, TECHS[pdk], other)
         assert other.read_bytes() == (work / record["gds"]).read_bytes()

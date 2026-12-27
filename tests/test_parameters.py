@@ -43,8 +43,8 @@ def test_all_passive_values_and_aspect_ratios(tech):
             choices = [[option[0] for option in grid[field,]] for field in fields]
             for selected in product(*choices):
                 values[words[0][0].upper()].add(circuit.evaluate(expr, dict(zip(fields, selected, strict=True))))
-    # The two SKY130 LNA networks add 32 distinct 10k/vb values each.
-    assert len(values["R"]) == (2354 if tech.name == "sky130" else 2290)
+    # The LNA and receiver each add 32 distinct 10k/vb values on their processes.
+    assert len(values["R"]) == (2354 if ("ai_lna", tech.name) in circuit.release_cells() else 2290)
     assert len(values["C"]) == 182
     for aspect in placement.ASPECTS:
         for value in values["R"]:
@@ -198,7 +198,8 @@ def test_parameter_report_covers_original_4096_design_grids():
     with (Path(__file__).resolve().parents[1] / "docs/parameters.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     tree = circuit.topologies()
-    original = {(p, n) for (n, p), count in circuit.release_cells().items() if p in TECHS and count == 4096}
+    original = {(p, n) for (n, p), count in circuit.release_cells().items()
+                if p in {"sky130", "gf180mcu"} and count == 4096}
     assert len(rows) == len(original) == 120
     assert {(r["pdk"], r["topology"]) for r in rows} == original
     for r in rows:

@@ -1,19 +1,22 @@
 # Layouts for the fixed Anakim release
 
-The [layout index](index.csv) and [KLayout report](summary.json) cover **7,279 verified blocks**. Each row identifies one released design. The two process libraries cover 585,616 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
+The [layout index](index.csv) and [KLayout report](summary.json) cover **7,490 verified blocks**. Each row identifies one released design. The three process libraries cover 837,372 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
 
 | Process | Circuit categories | Topologies | Representatives | Released design IDs |
 | --- | ---: | ---: | ---: | ---: |
 | SKY130 | 42 | 7,077 | 42 | 334,148 |
 | GF180MCU | 24 | 202 | 24 | 251,468 |
+| FreePDK45 | 31 | 211 | 31 | 251,756 |
 
-All 7,077 topologies have SKY130 sizes. The additional 202 rows use GF180MCU sizes of the same topologies. The generator keeps the design ID, width per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
+All 7,077 topologies have SKY130 sizes. The other 413 rows use GF180MCU and FreePDK45 sizes of the same topologies. The generator keeps the design ID, width per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
 
 ## Verification
 
-KLayout 0.29.12 ran 179 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
+KLayout 0.29.12 ran 215 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
 
-Both processes passed the negative controls. Four sensor hubs required the existing stricter 0.5% resistor tolerance. We checked all 179 reports, the 7,279 individual LVS databases and netlists, source hashes, port sets, finger groups and batch memberships. All 66 separately verified representatives matched their batched GDS hashes. All 1,906 rows of the [earlier index](../expanded/index.csv) are identical in the new sweep. The original library in `layouts/` remains available.
+All three processes passed the negative controls. Two sensor hubs on each process required the stricter 0.5% resistor tolerance. We checked all 215 reports, the 7,490 individual LVS databases and netlists, source hashes, port sets, finger groups and batch memberships. All 97 separately verified representatives matched their batched GDS hashes. The 7,279 existing SKY130 and GF180MCU rows are unchanged, including all 1,906 rows of the [earlier index](../expanded/index.csv). The original library in `layouts/` remains available.
+
+The [FreePDK45 endpoint sweep](freepdk45-extremes.csv) passed readback, DRC and LVS on all 4,258 combinations. The [summary](freepdk45-extremes.json) records the deck hashes and controls. See the [FreePDK45 guide](../freepdk45.md) for the VTG geometry, well assumptions and nominal passive models.
 
 The [nine-category sizing check](sizes.csv) covered the 128 current-port, voltage-amplifier, RF-stage, LNA, mixer, PA, VCO, receiver and transmitter topologies. The [summary](sizes.json) records 1,716 released SKY130 designs and 1,464 distinct physical inputs. All passed GDS readback, DRC and LVS. This includes 216 physical inputs across the nine AICircuit adaptations. The [PA and VCO grids](rf-grid.csv) also passed with the routing refinement enabled for all 128 combinations of pilot widths. See the [grid summary](rf-grid.json).
 
@@ -33,7 +36,7 @@ See [physical scope](../scope.md) for the exact boundary. The circuits retain th
 
 ## RF simulations
 
-The [optimized index](optimized.csv) and [physical report](optimized.json) cover all 66 representatives. The 61 layouts from the [previous study](../optimized/current_index.csv) have the same design IDs and GDS hashes. The two new selections apply only with `--optimized`. Each uses a published design and the routing refinement. Explicit sizing with `--design-id` remains available.
+The [optimized index](optimized.csv) and [physical report](optimized.json) cover the 66 SKY130 and GF180MCU representatives. The 61 layouts from the [previous study](../optimized/current_index.csv) have the same design IDs and GDS hashes. The two new selections apply only with `--optimized`. Each uses a published design and the routing refinement. Explicit sizing with `--design-id` remains available.
 
 The [corner results](radio.csv) record 24 paired schematic and extracted simulations from Magic 8.3.720 and ngspice 36. Each row names the actual GDS, design, condition, supply treatment and sizing. The scoring uses Anakim's transient functionality criteria. TT, SS and FF refer to the released model and temperature conditions. The same parasitic network is used at all three corners.
 
@@ -61,13 +64,15 @@ These checks do not cover transformer layout, EM coupling, phase noise, extracte
 Use the [repository setup](../../README.md#setup) and separate output directories. The optional simulations also need [Magic technology files and model cards](../postlayout/README.md#run-the-checks).
 
 ```bash
-.venv/bin/anakim-layout --all --jobs 18 --batch-size 64 --out build/release
-.venv/bin/anakim-layout --jobs 8 --out build/default-examples
+.venv/bin/anakim-layout --all --jobs 16 --batch-size 64 --out build/release
+.venv/bin/anakim-layout --jobs 6 --out build/default-examples
 .venv/bin/anakim-layout --optimized --jobs 8 --out build/optimized-examples
-.venv/bin/python -m anakim_layout.verification.sweep --released-only --jobs 7 \
+.venv/bin/python -m anakim_layout.verification.sweep --pdk freepdk45 --extremes --jobs 14 \
+  --out build/freepdk45-endpoints
+.venv/bin/python -m anakim_layout.verification.sweep --pdk sky130 --released-only --jobs 7 \
   --category currentport voltageamp rfstage lna mixer pa vco receiver transmitter \
   --out build/new-sizes
-.venv/bin/python -m anakim_layout.verification.sweep --category pa vco \
+.venv/bin/python -m anakim_layout.verification.sweep --pdk sky130 --category pa vco \
   --short-wires --jobs 5 --out build/rf-grid
 
 export OPENBLAS_NUM_THREADS=1

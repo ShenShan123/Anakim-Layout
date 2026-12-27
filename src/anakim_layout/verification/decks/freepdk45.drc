@@ -1,0 +1,86 @@
+# Anakim block checks for the generated FreePDK45 1.4 layers.
+# Dimensions from https://eda.ncsu.edu/freepdk/freepdk45/
+# The generator uses only integer-nm points on the 2.5 nm grid, i.e. multiples of 5 nm.
+require "json"
+source($input)
+report("Anakim FreePDK45 block checks", $report)
+layers = JSON.parse($process_data).fetch("layers")
+mask = ->(name) { polygons(*layers.fetch(name)) }
+active, nw, pw, vt, ni, pi, poly, co = %w[diff nwell pwell vtg nplus pplus poly contact].map(&mask)
+m1, v1, m2, v2, m3 = %w[met1 via1 met2 via2 met3].map(&mask)
+plate, resistor = %w[marker polyres].map(&mask)
+
+%w[active nwell pwell vtg nimplant pimplant poly contact metal1 via1 metal2 via2 metal3 plate polyres].zip(
+  [active, nw, pw, vt, ni, pi, poly, co, m1, v1, m2, v2, m3, plate, resistor]
+).each do |name, layer|
+  layer.ongrid(5.nm).output("#{name}_OFFGRID", "Off the integer manufacturing grid")
+end
+
+wells = nw | pw
+(nw & pw).output("WELL.1", "Overlapping n-well and p-well")
+# Keep separate banks apart even when they may be tied to the same potential.
+wells.space(225.nm).output("WELL.2", "Well spacing between banks")
+nw.separation(pw, 225.nm).output("WELL.NP", "Opposite well spacing")
+wells.width(200.nm).output("WELL.4", "Well width")
+(vt ^ wells).output("VT.1", "VTG must coincide with the wells")
+
+active.width(90.nm).output("ACTIVE.1", "Active width")
+active.space(80.nm).output("ACTIVE.2", "Active spacing")
+(active.sized(55.nm) - wells).output("ACTIVE.3", "Well enclosure around active")
+(active - wells).output("ACTIVE.4", "Active outside a well")
+gate = active & poly
+poly.width(50.nm).output("POLY.1", "Poly width")
+gate.space(140.nm).output("POLY.2", "Gate spacing")
+poly.enclosing(gate, 55.nm, projection).polygons.without_area(0).output("POLY.3", "Poly extension")
+active.enclosing(gate, 70.nm, projection).polygons.without_area(0).output("POLY.4", "Source/drain extension")
+poly.separation(active, 50.nm).output("POLY.5", "Field poly to active")
+poly.space(75.nm).output("POLY.6", "Poly spacing")
+
+implants = ni | pi
+(gate.sized(70.nm) - ((ni & pw) | (pi & nw))).output("IMPLANT.1", "Channel implant polarity and enclosure")
+((co & active).sized(25.nm) - implants).output("IMPLANT.2", "Implant enclosure of active contacts")
+[ni, pi].each do |implant|
+  implant.width(45.nm).output("IMPLANT.3", "Implant width")
+  implant.space(45.nm).output("IMPLANT.4", "Implant spacing")
+end
+(ni & pi).output("IMPLANT.5", "Overlapping implants")
+(active - implants).output("IMPLANT.ACTIVE", "Unimplanted active")
+
+[[co, "CONTACT", 65, 75], [v1, "VIA1", 65, 75], [v2, "VIA2", 70, 85]].each do |cut, name, size, space|
+  cut.without_area(size * size).output("#{name}.1", "Cut area in the 1 nm database")
+  cut.width(size.nm).output("#{name}.WIDTH", "Cut width")
+  cut.space(space.nm).output("#{name}.2", "Cut spacing")
+end
+(co - (active | poly)).output("CONTACT.3", "Contact outside poly or active")
+((co & active).sized(5.nm) - active).output("CONTACT.4", "Active enclosure of contact")
+((co & poly).sized(5.nm) - poly).output("CONTACT.5", "Poly enclosure of contact")
+co.separation(poly, 35.nm).output("CONTACT.6", "Contact to unrelated poly")
+(co & gate).output("CONTACT.GATE", "Contact on channel")
+
+metals = [[m1, "METAL1", 65, co, v1], [m2, "METAL2", 70, v1, v2], [m3, "METAL3", 70, v2, nil]]
+metals.each do |metal, name, width, lower, upper|
+  metal.width(width.nm).output("#{name}.1", "Minimum width")
+  metal.space(width.nm).output("#{name}.2", "Minimum spacing")
+  # Enclosure on either pair of opposite edges, including full cut containment.
+  x = metal.sized(-35.nm, 0.nm)
+  y = metal.sized(0.nm, -35.nm)
+  [lower, upper].compact.each_with_index do |cut, i|
+    cut.not_inside(x).not_inside(y).output("#{name}.#{i + 3}", "Cut enclosure on opposite sides")
+  end
+  # Apply the wide-line spacings conservatively, including short parallel runs.
+  [90, 270, 500, 900, 1500].each_with_index do |limit, i|
+    half = (limit / 2).nm
+    wide = metal.sized(-half).sized(half)
+    # Only compare exterior edges. A narrow lead joining a plate shares
+    # an internal boundary with the wide part of the same conductor.
+    edges = wide.edges & metal.edges
+    gaps = edges.space(limit.nm) + edges.separation(metal.edges - edges, limit.nm)
+    gaps.output("#{name}.#{i + 5}", "Wide metal spacing")
+  end
+end
+
+# Recognition markers are specific to the Anakim nominal passive models.
+(plate - (m2 & m3)).output("PLATE.1", "Marked capacitor outside the plate overlap")
+(plate & v2).output("PLATE.2", "Via through capacitor")
+(resistor - poly).output("POLYRES.1", "Marked resistor outside poly")
+(resistor & (active | co)).output("POLYRES.2", "Resistor body intersects active or a contact")

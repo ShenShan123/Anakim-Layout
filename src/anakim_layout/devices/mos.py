@@ -22,18 +22,20 @@ def _array(center, length, pitch, enclosure=0, reserve=0):
     return range(start, start + count * pitch, pitch)
 
 
-def _square(cell, layer, x, y, side):
-    r = side // 2
-    cell.rect(layer, x - r, y - r, x + r, y + r)
+def _square(cell, tech, name, x, y, side):
+    # A 65 nm cut spans an odd number of grid steps. Shift its centre by half
+    # a step so both edges stay on grid and the cut keeps its full size.
+    r = side // (2 * tech.grid) * tech.grid
+    cell.rect(tech.layers[name], x - r, y - r, x - r + side, y - r + side)
 
 
 def _stack(cell, tech, x, y, include_contact=True):
     """A via1 cut and its lower pad, with met2 supplied by the surrounding bar."""
     if include_contact:
-        _square(cell, tech.layers["contact"], x, y, tech.cut["contact"][0])
-    _square(cell, tech.layers["via1"], x, y, tech.cut["via1"][0])
+        _square(cell, tech, "contact", x, y, tech.cut["contact"][0])
+    _square(cell, tech, "via1", x, y, tech.cut["via1"][0])
     pad = max(tech.mos.via_bottom, tech.mos.contact_pad) if include_contact else tech.mos.via_bottom
-    _square(cell, tech.layers["met1"], x, y, pad)
+    _square(cell, tech, "met1", x, y, pad)
 
 
 def _bar_positions(tech, width):
@@ -99,9 +101,9 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
         bar = source if i % 2 == source_parity else drain
         cell.rect(layers["met1"], x - strap, bar - bottom, x + strap, high)
         for y in contacts:
-            _square(cell, layers["contact"], x, y, contact)
+            _square(cell, tech, "contact", x, y, contact)
         for y in vias:
-            _square(cell, layers["via1"], x, y, tech.cut["via1"][0])
+            _square(cell, tech, "via1", x, y, tech.cut["via1"][0])
         if bottom > strap:
             cell.rect(layers["met1"], x - bottom, vias[0] - bottom, x + bottom, vias[-1] + bottom)
         cell.rect(layers["met2"], x - half, low, x + half, high)
@@ -181,9 +183,12 @@ def guard_ring(tech: Tech, width: int, height: int, well: bool, *, deep=False) -
             cell.rect(layer, -outer, y, width + outer, y + outer + inset)
         for x in (-outer, width - inset):
             cell.rect(layer, x, inset, x + outer + inset, height - inset)
-    if well:
+    if well or "pwell" in layers:
         margin = tap + r.tap_implant + tech.well
-        cell.rect(layers["nwell"], -margin, -margin, width + margin, height + margin)
+        bounds = -margin, -margin, width + margin, height + margin
+        cell.rect(layers["nwell" if well else "pwell"], *bounds)
+        if "vtg" in layers:
+            cell.rect(layers["vtg"], *bounds)
 
     vhalf = max(tap, r.contact_pad) // 2
     hhalf = max(tap, r.via_top, r.contact_pad) // 2
@@ -193,15 +198,15 @@ def guard_ring(tech: Tech, width: int, height: int, well: bool, *, deep=False) -
     for x in (-tap // 2, width + tap // 2):
         cell.rect(layers["met1"], x - vhalf, -tap // 2 - hhalf, x + vhalf, height + tap // 2 + hhalf)
         for y in ys:
-            _square(cell, layers["contact"], x, y, tech.cut["contact"][0])
+            _square(cell, tech, "contact", x, y, tech.cut["contact"][0])
     for side, y in (("S", -tap // 2), ("N", height + tap // 2)):
         cell.pins[side] = Pin(y - hhalf, y + hhalf)
         edge = tap // 2 + vhalf
         cell.rect(layers["met2"], -edge, y - hhalf, width + edge, y + hhalf)
         cell.rect(layers["met1"], xs[0] - pad // 2, y - pad // 2, xs[-1] + pad // 2, y + pad // 2)
         for x in xs:
-            _square(cell, layers["contact"], x, y, tech.cut["contact"][0])
-            _square(cell, layers["via1"], x, y, tech.cut["via1"][0])
+            _square(cell, tech, "contact", x, y, tech.cut["contact"][0])
+            _square(cell, tech, "via1", x, y, tech.cut["via1"][0])
         # Align each corner via stack to the outside of the vertical strap.
         for x in (-edge + hhalf, width + edge - hhalf):
             _stack(cell, tech, x, y, include_contact=False)

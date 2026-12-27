@@ -2,7 +2,9 @@
 
 ## Fixed release
 
-The [current sweep](release/index.csv) covers one design for each of 7,279 supported topology and process pairs. Across SKY130 and GF180MCU there are 585,616 released design IDs. The physical grids contain 47,131,540 combinations, including unreleased combinations. The full grid has 41,366 combinations of axis endpoints.
+The [current sweep](release/index.csv) covers one design for each of 7,490 supported topology and process pairs. Across SKY130, GF180MCU and FreePDK45 there are 837,372 released design IDs. The physical grids contain 58,637,970 combinations, including unreleased combinations. The full grid has 45,624 combinations of axis endpoints.
+
+The [FreePDK45 sizing sweep](release/freepdk45-extremes.csv) checked all 4,258 endpoint combinations across 211 topologies, including mixed extremes. All passed GDS readback, DRC and LVS. See the [summary](release/freepdk45-extremes.json) and [model assumptions](freepdk45.md).
 
 The [additional sizing sweep](release/sizes.csv) checked all 1,716 released design IDs in the nine categories added since the 33-category archive. These project onto 1,464 distinct physical inputs across 128 SKY130 topologies. All passed GDS readback, DRC and LVS. The [optimized PA and VCO sweep](release/rf-grid.csv) additionally checked all 128 width combinations with `--short-wires`.
 
@@ -90,7 +92,7 @@ Run from the repository root with the dataset available at `../Anakim-main` or v
 # Rebuild and read back every distinct released input
 .venv/bin/python -m anakim_layout.verification.sweep --released-only --readback-only --jobs 6 --out build/released
 
-# Every distinct released physical input on both processes
+# Every distinct released physical input on all supported processes
 .venv/bin/python -m anakim_layout.verification.sweep --released-only --jobs 6 --out build/release-grid
 
 # Full grid, including combinations absent from the release

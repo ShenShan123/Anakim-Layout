@@ -38,12 +38,12 @@ class Row:
     width: int = 0  # Reserved placement width, including lateral clearance
     rail: tuple | None = None  # Body net, inner edge and centre of an unobstructed tap bar
     bank: tuple | None = None  # Polarity and body net of a single bank
-    has_nwell: bool = False  # PMOS wells extend to the channel edge.
+    has_well: bool = False  # A well mask extends to the channel edge.
     mim_bottom: dict = field(default_factory=dict)  # Physical bottom plate net by capacitor name
 
     def append(self, block, x):
         self.rail = None if self.cells else block.rail
-        self.has_nwell |= block.has_nwell
+        self.has_well |= block.has_well
         if not self.cells:
             self.left = x + block.left
         self.cells.extend((name, cell, px + x, y) for name, cell, px, y in block.cells)
@@ -60,7 +60,7 @@ def _bank(tech, devices, pairs, local):
     """Share a tap only between devices of the same polarity and body potential."""
     kind, body = devices[0].kind, devices[0].b
     well = kind == "pmos"
-    isolated = not well and body != "VSS"
+    isolated = not well and body != "VSS" and "dnwell" in tech.layers
     # Nest the matched branches around one axis, with the differential
     # inputs innermost. A lone tail or bias device sits on the axis.
     by_name = {m.name: m for m in devices}
@@ -97,7 +97,7 @@ def _bank(tech, devices, pairs, local):
     margin = tech.isolation.substrate_tap if isolated else 0
     origin = tech.pitch + margin
     block = Row(left=origin + left, right=origin + right, height=high - low,
-                width=width + 2 * origin, bank=(kind, body), has_nwell=well)
+                width=width + 2 * origin, bank=(kind, body), has_well=well or "pwell" in tech.layers)
     block.cells.append((body + "_TAP", ring, origin, -high))
     if isolated:
         taps = [(body, "B", 0), ("VDD", "VDD", tech.slot), ("VSS", "VSS", margin)]
@@ -141,6 +141,8 @@ def _bank(tech, devices, pairs, local):
 
 def _passive(tech, p, cell: Cell):
     left, low, right, high = cell.bounds()
+    if cell.info["style"] == "CPLT":
+        high += tech.plate.get("clearance", 0)
     block = Row(left=left, right=right, height=high - low, width=cell.slots * tech.slot)
     block.cells.append((p.name, cell, 0, -high))
     if cell.info["style"] == "CMIM":
@@ -148,7 +150,7 @@ def _passive(tech, p, cell: Cell):
     for key, net, slot in (("A", p.a, 0), ("B", p.b, cell.slots - 1)):
         pin = cell.pins[key]
         for s in pin.slots or (slot,):
-            block.pins.append((net, s * tech.slot + tech.pitch, snap(pin.y - high, tech.grid), pin.slots is None))
+            block.pins.append((net, s * tech.slot + tech.pitch, snap(pin.y - high, tech.grid), pin.via))
     return block
 
 
@@ -261,7 +263,7 @@ def _join(blocks, tech):
         # already include the spacing for their marker and plate layers.
         if row.cells:
             x = max(x, math.ceil((row.right + tech.cell_gap - block.left) / tech.slot) * tech.slot)
-        if block.bank and block.bank[0] == "pmos":
+        if block.has_well:
             if last_well is not None:
                 x = max(x, math.ceil((last_well + tech.isolation.well_space - block.left) / tech.slot) * tech.slot)
             last_well = x + block.right

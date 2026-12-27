@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, eq=False)
 class Resistor:
-    """One resistor style. Total resistance is ends + per_um * length for each strip, from the foundry model."""
+    """Each strip contributes ends + per_um * length to the nominal resistance."""
 
     name: str
     widths: dict  # drawn width in nm: (both end resistances in ohm, ohm per um of length)
@@ -33,13 +33,13 @@ class Planar:
 
 @dataclass(frozen=True, eq=False)
 class Isolation:
-    """Well spacing and concentric offsets from the opening of an NMOS body tap, in nm."""
+    """Well spacing and optional deep-well offsets from the NMOS body tap, in nm."""
 
     well_space: int
-    pwell_edge: int
-    deep_edge: int
-    deep_tap: int
-    substrate_tap: int
+    pwell_edge: int | None = None
+    deep_edge: int | None = None
+    deep_tap: int | None = None
+    substrate_tap: int | None = None
     nwell_edge: int | None = None
 
 
@@ -59,12 +59,13 @@ class Tech:
     space: int  # met2 and met3 spacing used by the router
     row_gap: int  # Clearance between a guard ring and the devices inside it
     cell_gap: int
-    well: int  # N-well margin around its ring
+    well: int  # Well margin around its ring
     isolation: Isolation
     strip_gap: int  # Edge spacing of parallel resistor strips
     resistor_margin: int  # Half pitch allowance for implant and marker spacing
+    resistor_overhead: int  # Extra height for terminals in the fold search
     resistors: tuple
-    mim: dict
+    mim: dict | None
     plate: dict
     marker: tuple = (250, 1)  # Non-mask layer marking plate capacitors for LVS
 
@@ -89,7 +90,7 @@ SKY130 = Tech(
     pitch=400, riser=260, riser_end=165, trunk=280, space=165, row_gap=200, cell_gap=380, well=400,
     isolation=Isolation(well_space=1270, pwell_edge=1200, deep_edge=2800, deep_tap=2300,
                         substrate_tap=7200, nwell_edge=3350),
-    strip_gap=520, resistor_margin=670,
+    strip_gap=520, resistor_margin=670, resistor_overhead=5270,
     resistors=(
         # sky130_fd_pr__res_high_po_<w>: rcon and rsheet of the width-specific foundry models.
         Resistor("RHI", {350: (589.99, 1112.41), 690: (389.90, 491.36), 1410: (254.77, 230.05), 2850: (130.36, 113.56),
@@ -117,7 +118,7 @@ GF180 = Tech(
     # A 380 nm landing plus the 280 nm routing clearance.
     pitch=660, riser=380, riser_end=190, trunk=380, space=280, row_gap=400, cell_gap=400, well=500,
     isolation=Isolation(well_space=1400, pwell_edge=1200, deep_edge=4080, deep_tap=2720, substrate_tap=6600),
-    strip_gap=400, resistor_margin=610,
+    strip_gap=400, resistor_margin=610, resistor_overhead=2900,
     resistors=(
         # ppolyf_u: 350 ohm/sq, width loss 2 x 25.5 nm, 60 ohm.um per terminal.
         Resistor("RHI", {w: (2 * 60 / (w / 1000 - 0.051), 350 / (w / 1000 - 0.051))
@@ -130,4 +131,31 @@ GF180 = Tech(
     plate=dict(area=59.027e-18, edge=49.021e-18, side_min=1000),  # Same dielectric thickness as metal2 over metal1
 )
 
-TECHS = {t.name: t for t in (SKY130, GF180)}
+# FreePDK45 1.4, NCSU base kit. The released VTG models use L=100 nm.
+# A 5 nm subset of the 2.5 nm process grid keeps all GDS coordinates in integer nm.
+FREEPDK45 = Tech(
+    name="freepdk45", length=100, grid=5,
+    mos=Planar(poly_gap=35, poly_end=80, gate_space=60, diff_enclosure=20, implant=80,
+               contact_pad=140, via_bottom=140, via_top=140, met1_space=90, met2_space=100,
+               tap_width=160, tap_implant=40),
+    layers={"diff": (1, 0), "tap": (1, 0), "pwell": (2, 0), "nwell": (3, 0),
+            "nplus": (4, 0), "pplus": (5, 0), "vtg": (6, 0), "poly": (9, 0), "contact": (10, 0),
+            "met1": (11, 0), "via1": (12, 0), "met2": (13, 0), "label": (13, 0),
+            "via2": (14, 0), "met3": (15, 0), "via3": (16, 0), "met4": (17, 0),
+            "via4": (18, 0), "met5": (19, 0), "polyres": (250, 2)},  # Non-mask resistor recognition
+    cut={"contact": (65, 75), "via1": (65, 75), "via2": (70, 85), "via3": (70, 85), "via4": (140, 160)},
+    # Equal-width horizontal and vertical wires balance matched inputs. Ends
+    # enclose via2 by 35 nm, and a double-width supply stays below 270 nm.
+    pitch=240, riser=130, riser_end=70, trunk=130, space=100, row_gap=150, cell_gap=240, well=40,
+    isolation=Isolation(well_space=225),
+    strip_gap=180, resistor_margin=240, resistor_overhead=280,
+    # 7.8 ohm/sq poly. Two ends add 75 nm of poly and two parallel banks of 8 ohm contacts.
+    resistors=(Resistor("RHI", {w: (16 / n + 7.8 * 75 / w, 7800 / w)
+                                for n, w in ((1, 80), (2, 220), (4, 500), (8, 1060))}, 0.0),),
+    # No dedicated MIM layer. Nominal M2-M3 parallel plates with 120 nm of k=2.5 dielectric.
+    mim=None,
+    plate=dict(area=8.8541878128e-12 * 2.5 / 120e-9 * 1e-12, edge=0.0, side_min=1200,
+               side_max=3_000_000, clearance=1500),
+)
+
+TECHS = {t.name: t for t in (SKY130, GF180, FREEPDK45)}

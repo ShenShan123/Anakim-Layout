@@ -241,7 +241,7 @@ def main():
                         help="omit VDD and VSS wire resistance for an explicitly reduced comparison")
     parser.add_argument("--refine", action="store_true",
                         help="use a fourfold smaller maximum step for both sides of non-OTA transient comparisons")
-    for pdk in TECHS:
+    for pdk in pex.MAGIC_VARIANTS:
         parser.add_argument(f"--{pdk}", type=Path, help=f"compiled Magic technology for {pdk}")
     parser.add_argument("--corners", nargs="+", choices=CORNERS, default=CORNERS)
     parser.add_argument("--out", type=Path, required=True, help="new directory for decks, traces and results")
@@ -265,6 +265,11 @@ def main():
     else:
         with (args.library / "index.csv").open(newline="") as stream:
             entries = [r for r in csv.DictReader(stream) if not args.representatives or r["representative"] == "True"]
+        if unsupported := {r["pdk"] for r in entries} - pex.MAGIC_VARIANTS.keys():
+            print(f"Skipping library processes without Magic extraction: {sorted(unsupported)}")
+            entries = [r for r in entries if r["pdk"] in pex.MAGIC_VARIANTS]
+            if not entries:
+                parser.error("no layouts with supported Magic extraction in this library")
         available = {r["category"] for r in entries}
         if args.family_study:
             entries = [r for r in entries if study_entry(r)]
@@ -275,6 +280,8 @@ def main():
     records = [json.loads((block / "result.json").read_text()) for block in blocks]
     if not records or len({(r["pdk"], r["topology"]) for r in records}) != len(records):
         parser.error("expected one layout per topology and process")
+    if unsupported := {r["pdk"] for r in records} - pex.MAGIC_VARIANTS.keys():
+        parser.error(f"Magic extraction is unavailable for {sorted(unsupported)}")
     techs = [getattr(args, r["pdk"]) for r in records]
     if not all(t and t.is_file() for t in techs):
         parser.error("supply --sky130 and/or --gf180mcu technology files for the selected layouts")

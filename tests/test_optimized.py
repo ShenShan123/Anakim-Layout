@@ -34,7 +34,7 @@ def test_optimized_selection_is_scoped_and_rejects_missing_designs(monkeypatch):
     assert all(r.design_id == "a" for r in build.select(*args))
     opt = {("tg_mux", "gf180mcu"): "b"}
     choices = build.select(*args, preferred=opt)
-    assert {r.pdk: r.design_id for r in choices} == {"gf180mcu": "b", "sky130": "a"}
+    assert {r.pdk: r.design_id for r in choices} == {"gf180mcu": "b", "sky130": "a", "freepdk45": "a"}
     with pytest.raises(ValueError, match="no matching design"):
         build.select(*args, preferred={("tg_mux", "gf180mcu"): "missing"})
 

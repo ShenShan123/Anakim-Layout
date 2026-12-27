@@ -137,7 +137,7 @@ def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
     # share a track only if their complete spans, including vias, clear.
     ports = sorted(circuit.ports, key=lambda n: (sum(limits[n]), n))
     rails = {row.rail[0]: (i, *row.rail[1:]) for i, row in enumerate(rows) if row.rail}
-    well_gap = tech.isolation.well_space if all(row.has_nwell for row in rows) else 0
+    well_gap = tech.isolation.well_space if all(row.has_well for row in rows) else 0
     best = None
     cuts = range(len(ports) + 1)
     if len(ports) > 96:

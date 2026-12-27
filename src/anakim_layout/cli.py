@@ -44,6 +44,13 @@ def category_names(parser, tree, categories, pdks):
     return {t for t, _ in cells}
 
 
+def representative_cells(tree, choices, pdks):
+    """Keep the original examples where available and apply process-specific selections."""
+    overrides = json.loads((CONFIG / "process_representatives.json").read_text())
+    return {(t, p) for t, p in circuit.selected_cells(tree, pdks)
+            if t == overrides.get(p, {}).get(tree[t], choices[tree[t]])}
+
+
 def main():
     parser = argparse.ArgumentParser(prog="anakim-layout", description=__doc__)
     scope = parser.add_mutually_exclusive_group()
@@ -88,14 +95,23 @@ def main():
     if args.topology and args.topology not in tree:
         parser.error(f"unknown topology {args.topology}")
     pdks = {args.pdk} if args.pdk else set(TECHS)
-    names = set(tree if args.all or preview else representatives.values())
+    examples = set() if preview else representative_cells(tree, representatives, pdks)
+    names = set(tree)
     if args.category:
         names = category_names(parser, tree, args.category, pdks)
     if args.modules:
         names = tree.keys() & circuit.modules().keys()
     if args.topology:
         names = {args.topology}
-    cells = build.template_cells(names, pdks) if preview else circuit.selected_cells(names, pdks)
+    if preview:
+        cells = build.template_cells(names, pdks)
+    elif args.topology or args.category or args.all or args.modules:
+        cells = circuit.selected_cells(names, pdks)
+    else:
+        cells = examples
+        available = {(tree[t], p) for t, p in circuit.selected_cells(tree, pdks)}
+        if missing := available - {(tree[t], p) for t, p in cells}:
+            parser.error(f"no released representative for {sorted(missing)}")
     preferred = {}
     if args.optimized:
         preferred = {k: v for k, v in build.optimized_designs().items() if k in cells}
@@ -103,10 +119,6 @@ def main():
             parser.error("no optimized designs in this selection")
         if args.design_id and args.design_id not in preferred.values():
             parser.error("use --short-wires to refine an ID outside the optimized selection")
-    if not (args.topology or args.category or args.all or args.modules or preview):
-        available = {(tree[t], p) for t, p in circuit.selected_cells(tree, pdks)}
-        if missing := available - {(tree[t], p) for t, p in cells}:
-            parser.error(f"representatives.json lacks a released sizing for {sorted(missing)}")
     if not cells:
         if preview:
             parser.error(f"no template for {args.topology or 'this selection'} on {args.pdk}")
@@ -136,7 +148,8 @@ def main():
             groups = [pool.submit(build.select, cat, {t for t in names if tree[t] == cat}, pdks, args.design_id,
                                   preferred=preferred)
                       for cat in categories]
-            designs = [r for group in groups for r in group.result()]
+            # Two processes can use different representatives of the same class.
+            designs = [r for group in groups for r in group.result() if (r.topology, r.pdk) in cells]
         evidence = {p: test.result() for p, test in tests.items()}
         if evidence:
             print("DRC and LVS negative controls passed", flush=True)
@@ -147,7 +160,7 @@ def main():
             for row in task.result():
                 if retry := row.pop("stricter_lvs"):
                     retries[f"{row['pdk']}/{row['topology']}"] = retry
-                row["representative"] = row["topology"] == representatives.get(row["category"])
+                row["representative"] = (row["topology"], row["pdk"]) in examples
                 rows.append(row)
                 print(f"{len(rows):3}/{len(designs)} {row['pdk']} {row['category']}/{row['topology']} "
                       f"{row['area_um2']:.2f} um² DRC={row['drc_clean']} LVS={row['lvs_clean']}", flush=True)

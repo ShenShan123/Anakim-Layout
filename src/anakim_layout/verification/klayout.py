@@ -19,14 +19,17 @@ KLAYOUT = os.environ.get("KLAYOUT", "klayout")
 DRC_DECKS = {
     "sky130": (DECKS / "sky130.lydrc", {}),
     "gf180mcu": (DECKS / "gf180mcu.drc", dict(run_mode="flat", metal_top="9K", metal_level="5LM", mim_option="B", thr=1)),
+    "freepdk45": (DECKS / "freepdk45.drc", {}),
 }
 LVS_DECK = DECKS / "anakim.lvs"
 # Distinct rule names emitted by the packaged decks with the options above.
-RULE_COUNTS = {"sky130": 381, "gf180mcu": 696}
+RULE_COUNTS = {"sky130": 381, "gf180mcu": 696, "freepdk45": 80}
 # Sanity checks on the FEOL, interconnect, capacitor and grid sections.
 REQUIRED_RULES = {
     "sky130": {"licon.7", "m1.1", "m1.2", "via.4a", "capm.3", "m1_OFFGRID"},
     "gf180mcu": {"DF.14_3.3V", "M2.1", "M2.2a", "V2.3b", "MIMTM.3", "metal2_OFFGRID"},
+    "freepdk45": {"WELL.1", "VT.1", "ACTIVE.4", "POLY.1", "CONTACT.1", "METAL2.1", "METAL2.2",
+                  "METAL2.4", "METAL2.9", "PLATE.1", "POLYRES.1", "metal2_OFFGRID"},
 }
 
 
@@ -48,6 +51,8 @@ def drc(tech: Tech, gds: Path, work: Path, timeout: int = 600) -> dict:
     work, gds = Path(work).resolve(), Path(gds).resolve()
     work.mkdir(parents=True, exist_ok=True)
     script, options = DRC_DECKS[tech.name]
+    if tech.name == "freepdk45":
+        options = dict(options, process_data=_process_data(tech))
     report, log = work / "drc.lyrdb", work / "drc.log"
     report.unlink(missing_ok=True)
     error = _klayout(script, log, timeout, input=gds, report=report, **options)
@@ -72,23 +77,29 @@ def drc(tech: Tech, gds: Path, work: Path, timeout: int = 600) -> dict:
 
 
 def _process_data(tech: Tech) -> str:
-    """Pass layer numbers and model coefficients to the shared KLayout LVS deck."""
+    """Pass layer numbers and nominal model coefficients to KLayout."""
+    capacitors = {"CPLT": [tech.plate["area"], tech.plate["edge"]]}
+    if tech.mim:
+        capacitors["CMIM"] = [tech.mim["area"], tech.mim["edge"]]
     return json.dumps({
         "name": tech.name,
         "layers": {**tech.layers, "marker": tech.marker},
         "resistors": {r.name: r.widths for r in tech.resistors},
-        "capacitors": {"CMIM": [tech.mim["area"], tech.mim["edge"]],
-                       "CPLT": [tech.plate["area"], tech.plate["edge"]]},
+        "capacitors": capacitors,
     }, sort_keys=True, separators=(",", ":"))
 
 
 def deck_info(tech: Tech) -> dict:
     """Identify the exact rule files and run settings behind a verification sweep."""
     script, options = DRC_DECKS[tech.name]
+    data_hash = sha256(_process_data(tech).encode()).hexdigest()
+    drc = {"file": script.name, "sha256": sha256(script.read_bytes()).hexdigest(), "options": options}
+    if tech.name == "freepdk45":
+        drc["process_data_sha256"] = data_hash
     return {
-        "drc": {"file": script.name, "sha256": sha256(script.read_bytes()).hexdigest(), "options": options},
+        "drc": drc,
         "lvs": {"file": LVS_DECK.name, "sha256": sha256(LVS_DECK.read_bytes()).hexdigest(),
-                "process_data_sha256": sha256(_process_data(tech).encode()).hexdigest()},
+                "process_data_sha256": data_hash},
     }
 
 

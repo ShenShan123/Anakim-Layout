@@ -26,14 +26,19 @@ def test_representatives_cover_actual_dut_tree(expanded_cells):
     assert set(choices) == set(tree.values())
     assert all(tree[t] == cat for cat, t in choices.items())
     cells = circuit.selected_cells(tree, TECHS)
-    assert (len(tree), len(choices), len(cells)) == (7077, 42, 7279)
-    assert sum(circuit.release_cells()[key] for key in cells) == 585_616
+    assert (len(tree), len(choices), len(cells)) == (7077, 42, 7490)
+    assert sum(circuit.release_cells()[key] for key in cells) == 837_372
     assert {t for t, p in cells if p == "sky130"} == set(tree)
     assert sum(p == "gf180mcu" for _, p in cells) == 202
-    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 112
+    assert sum(p == "freepdk45" for _, p in cells) == 211
+    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 168
+    examples = cli.representative_cells(tree, choices, TECHS)
+    assert len(examples) == 97
+    assert {("ai_cva", "freepdk45"), ("ai_mixer", "freepdk45"),
+            ("port_at_0235", "sky130"), ("port_at_0497", "sky130")} <= examples
     for pdk in TECHS:
         assert {tree[t] for t, p in cells if p == pdk} == {
-            cat for cat, name in choices.items() if (name, pdk) in cells}
+            tree[t] for t, p in examples if p == pdk}
 
 
 @pytest.mark.parametrize("name", ["gap_gym_fe_09", "gap_gym_fe_25"])
@@ -41,7 +46,7 @@ def test_facing_pmos_wells_keep_clearance_and_tap_access(name, tmp_path):
     tech = SKY130
     c = circuit.load(name, tech.name, dict(width=1100, mir=750))
     rows, channel = layout.plan(c, tech)
-    assert all(row.has_nwell for row in rows)
+    assert all(row.has_well for row in rows)
     side, = (i for i, row in enumerate(rows) if row.rail)
     net, edge, _ = rows[side].rail
     _, _, y, width = channel.trunks[net]
@@ -259,12 +264,14 @@ def test_independent_body_wells(tech, tmp_path):
     parameters.check_readback(c, tech, gds, info)
     lib = gdstk.read_gds(str(gds))
     top, = lib.top_level()
-    layer, dt = tech.layers["dnwell"]
-    assert len(top.get_polygons(layer=layer, datatype=dt)) == 5
+    # Five independently biased NMOS groups, plus the VSS bank on twin-well FreePDK45.
+    explicit = "pwell" in tech.layers
+    layer, dt = tech.layers["pwell" if explicit else "dnwell"]
+    assert len(top.get_polygons(layer=layer, datatype=dt)) == (6 if explicit else 5)
     ref = reference.spice(name, c.sizes, c.ports, tech.length / 1000)
     assert verify.drc(tech, gds, tmp_path)["clean"]
     assert verify.lvs(tech, gds, ref, verify.finger_groups(c, tech), c.ports, tmp_path)["clean"]
-    # Remove the deep well mask while leaving the body contacts and routing intact.
+    # Remove the well mask while leaving the body contacts and routing intact.
     for cell in lib.cells:
         cell.remove(*(p for p in cell.polygons if (p.layer, p.datatype) == (layer, dt)))
     lib.write_gds(str(gds))
@@ -405,7 +412,7 @@ def test_riser_columns_and_grid(tech, tmp_path):
 @pytest.mark.skipif(not verify.available(), reason="requires the KLayout executable")
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
 def test_shared_lvs_deck(tech, tmp_path):
-    """Exercise both layer maps, MOS extraction and the R and C models in KLayout."""
+    """Exercise each layer map, MOS extraction and the R and C models in KLayout."""
     c = circuit.load("dual_stage", tech.name, dict(width=2000, rtk=8, rlk=16))
     gds = tmp_path / "dual_stage.gds"
     layout.write_gds(c, tech, gds)

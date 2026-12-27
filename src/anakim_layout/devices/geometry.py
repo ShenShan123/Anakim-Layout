@@ -9,11 +9,12 @@ from anakim_layout.tech import Tech
 
 @dataclass
 class Pin:
-    """A met2 bar that any slot can reach, or a met3 pad at fixed slots."""
+    """An access bar. Metal 2 needs a via to the riser, metal 3 connects directly."""
 
     y0: int
     y1: int
     slots: tuple | None = None  # None for a bar
+    via: bool = True
 
     @property
     def y(self) -> int:

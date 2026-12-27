@@ -10,7 +10,7 @@ layers = tech.fetch("layers")
 mask = ->(name) { input(*layers.fetch(name)) }
 
 nwell = mask.call("nwell")
-dnwell = mask.call("dnwell")
+dnwell = mask.call("dnwell") if layers.key?("dnwell")
 diff = mask.call("diff")
 poly_all = mask.call("poly")
 polyres = mask.call("polyres")
@@ -26,7 +26,7 @@ via3 = mask.call("via3")
 met4 = mask.call("met4")
 via4 = mask.call("via4")
 met5 = mask.call("met5")
-mimtop = mask.call("mimtop")
+mimtop = mask.call("mimtop") if layers.key?("mimtop")
 marker = mask.call("marker")
 
 gate = diff & poly_all
@@ -49,32 +49,52 @@ when "gf180mcu"
   poly = poly_all - rhi - rlo
   met1 = met1_all
   low_terminal = poly
+when "freepdk45"
+  # Each VTG bank has an explicit body mask and its own active tap.
+  gate = gate & mask.call("vtg")
+  bulk = mask.call("pwell")
+  tap = sd
+  rhi = poly_all & polyres
+  poly = poly_all - rhi
+  met1 = met1_all
 else
   raise "Unsupported process"
 end
 
-# The substrate is continuous outside deep wells. Inside one, only the
-# p-well opening conducts to the local NMOS bodies and their p+ taps.
-bulk = (extent - dnwell) | (dnwell - nwell)
-ngate = (gate & nplus) - nwell
+if dnwell
+  # The substrate is continuous outside deep wells. Inside one, only the
+  # p-well opening conducts to the local NMOS bodies and their p+ taps.
+  bulk = (extent - dnwell) | (dnwell - nwell)
+  ngate = (gate & nplus) - nwell
+  nsd = (sd & nplus) - nwell
+  ptap = (tap & pplus) - nwell
+else
+  ngate = gate & nplus & bulk
+  nsd = sd & nplus & bulk
+  ptap = tap & pplus & bulk
+end
 pgate = gate & pplus & nwell
-nsd = (sd & nplus) - nwell
 psd = sd & pplus & nwell
-ptap = (tap & pplus) - nwell
 ntap = tap & nplus & nwell
 extract_devices(mos4("NMOS"), { "SD" => nsd, "G" => ngate, "W" => bulk, "tS" => nsd, "tD" => nsd, "tG" => poly, "tW" => bulk })
 extract_devices(mos4("PMOS"), { "SD" => psd, "G" => pgate, "W" => nwell, "tS" => psd, "tD" => psd, "tG" => poly, "tW" => nwell })
 extract_devices(resistor("RHI", 1.0), { "R" => rhi, "C" => poly, "tA" => poly, "tB" => poly })
-extract_devices(resistor("RLO", 1.0), { "R" => rlo, "C" => low_terminal, "tA" => low_terminal, "tB" => low_terminal })
-extract_devices(capacitor("CMIM", 1.0), { "P1" => met4 & mimtop, "P2" => mimtop, "tA" => met4, "tB" => mimtop })
+if rlo
+  extract_devices(resistor("RLO", 1.0), { "R" => rlo, "C" => low_terminal, "tA" => low_terminal, "tB" => low_terminal })
+end
+if mimtop
+  extract_devices(capacitor("CMIM", 1.0), { "P1" => met4 & mimtop, "P2" => mimtop, "tA" => met4, "tB" => mimtop })
+end
 extract_devices(capacitor("CPLT", 1.0), { "P1" => met2 & marker, "P2" => met3 & marker, "tA" => met2, "tB" => met3 })
 
 [nsd, psd, ptap, ntap, poly].each { |l| connect(l, contact) }
-via4_mim = via4 & mimtop
-via4_wire = via4 - mimtop
+via4_wire = mimtop ? via4 - mimtop : via4
 [contact, met1, via1, met2, via2, met3, via3, met4, via4_wire, met5].each_cons(2) { |a, b| connect(a, b) }
-connect(mimtop, via4_mim)
-connect(via4_mim, met5)
+if mimtop
+  via4_mim = via4 & mimtop
+  connect(mimtop, via4_mim)
+  connect(via4_mim, met5)
+end
 connect(nwell, ntap)
 connect(bulk, ptap)
 connect(met2, labels(*layers.fetch("label")))
@@ -108,11 +128,11 @@ netlist.each_circuit do |c|
 end
 netlist.simplify
 schematic.simplify
-%w[RHI RLO].each do |r|
+tech.fetch("resistors").each_key do |r|
   same_device_classes(r, "RES")
   tolerance(r, "R", :relative => 0.01)
 end
-%w[CMIM CPLT].each do |c|
+tech.fetch("capacitors").each_key do |c|
   same_device_classes(c, "CAP")
   tolerance(c, "C", :relative => 0.01)
 end
