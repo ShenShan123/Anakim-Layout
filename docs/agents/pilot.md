@@ -18,6 +18,14 @@ All five passed GDS readback, standalone KLayout DRC (381 rules, zero markers), 
 
 The capacitor kept its terminals, nominal 50 fF and cell geometry. The two plates exchanged net assignments, changing access and routing. Magic's `flat.ext` gives substrate plus incident coupling capacitance at OUT with other nodes held fixed, using [`pex._capacitances`](../../src/anakim_layout/verification/pex.py). This excludes the intentional MIM device and intrinsic transistor capacitance. Magic reported 9 distributed nets out of 78, with no explicit lumping fallback. The simulations use one RC network across device corners. These small simulated differences establish neither silicon performance nor a universal plate rule.
 
+## Reading the visual feedback
+
+![CO wiring before and after the plate swap, alongside the SS output difference during the high measurement window.](mux-feedback.svg)
+
+The two panels show the same rectangle of the Short and Plate GDS files. Clip M2, M3 and VIA2 to `[29700, -820, 32700, 1280]` nm in top-cell coordinates. The left and right M3 access columns lead to the bottom and top plates respectively. The plates themselves are outside these three displayed layers. Compare the VIA2 centers at x = 30,800 and 31,600 nm. The two y coordinates exchange places, and the OUT track extends 800 nm. The [capacitor geometry](../../src/anakim_layout/devices/passives.py) and the per-block `mim_bottom` record identify the two connections.
+
+The plot shows the extracted output difference at SS (125 °C, 1.8 V). For each standard-step `sim/sky130/tg_mux/SS/post/traces.dat`, the first two columns are time and OUT voltage. Linearly interpolate both traces at their combined sample times within 11–12 ns, including the endpoints, and subtract Short from Plate. The time-weighted mean is +42.11 µV. The mean OUT voltage moved closer to its 1.44 V target, reducing the mux error by the same amount. The [measurement routine](../../src/anakim_layout/verification/families.py) integrates over the nonuniform time grid. This comparison uses the recorded simulations and does not establish how well a model can interpret the views.
+
 ## Reproduce in a fresh directory
 
 Follow the [post-layout setup](../postlayout/README.md#run-the-checks). The experiment used generator revision `ddc9c2e`, Anakim `6636d55`, gdstk 0.9.62, KLayout 0.29.12, Magic 8.3.720, open_pdks 196b1cb and ngspice 36. Use the compiled SKY130A technology with its adjacent includes.

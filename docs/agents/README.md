@@ -1,8 +1,8 @@
 # An agent interface for verified analog layout
 
-**Design proposal.** Give the agent a verified starting layout, a menu of changes that apply to that layout, and a way to compare descendants. Keep the best verified result available through failures, restarts and budget limits. The agent chooses a hypothesis and where to spend evaluations. Anakim generates the geometry, measures the result and decides whether it qualifies.
+**Design proposal.** Give the agent a verified starting layout and let it see what each edit changes. At each decision, pair the relevant layout images, layer views or waveforms with named objects, exact measurements and available actions. The agent identifies a spatial pattern, checks it against the underlying data, proposes a change and inspects the result. Anakim generates the geometry, verifies the result and keeps the best verified layout available through failures, restarts and budget limits.
 
-The first engineering task is to **save and replay the exact routed plan**. Without that, a request to change one capacitor can silently trigger a new floorplan search and confound the comparison. Build a Python library with a versioned JSON interface for CLI clients. A Model Context Protocol (MCP) server can expose the same operations later.
+The first engineering task is to **replay the exact routed plan and render it in a stable coordinate system**. A new floorplan search or an automatically recentered camera can hide the effect of moving one device. Build a Python library with a versioned JSON interface for CLI clients and media attachments for multimodal clients. A Model Context Protocol (MCP) server can expose the same operations later.
 
 ## Why one more move matters
 
@@ -15,6 +15,10 @@ In a [five-layout SKY130 mux experiment](pilot.md), we started from a released d
 | Put CO's bottom plate on VSS | 0 | +800 nm | −0.354 fF | −42.11 µV |
 
 The last two have identical area and total channel wire. Their electrical results differ. A wire-only filter would reject the best candidate for mux error. The [archived PA data](../release/radio.csv) show a larger consequence. At one design ID and SS condition, going from `trial` to `optimized` **increased** area and wire but lifted the weaker tone from 0.446 to 0.510 mV, clearing the 0.500 mV requirement.
+
+![Aligned GDS crops show two via cuts swapping columns at CO. The extracted SS output rises by an average of 42.11 µV over the 11–12 ns measurement window.](mux-feedback.svg)
+
+**Read the image, then query the connection.** Follow the left orange riser from CO's bottom plate. Before the edit, the white via connects it to OUT. After the edit, the riser crosses OUT without a via and continues to VSS. A model looking at metal overlap alone could report a short. A layer query at `(30800, 305)` nm finds the VIA2 cut only in the parent. The child's cut is at `(30800, 890)` nm. Confirm the plate binding and extracted connectivity, then compare the voltage traces. The [pilot](pilot.md#reading-the-visual-feedback) explains the measurements. This figure illustrates the proposed feedback using the saved layouts and simulations.
 
 ## What an agent can do today
 
@@ -35,15 +39,15 @@ We compared [`placement.plan`](../../src/anakim_layout/placement.py) with and wi
 
 ## Proposed tool contract
 
-The agent sends typed requests to a worker that owns the generator and verifier. The worker accepts only named actions and object IDs. It never executes model-supplied code or accepts raw polygon patches, arbitrary output paths or agent-authored pass flags. Each candidate ID resolves to an immutable plan within one session. Responses include units, status, remaining budget and links to evidence. The names below are proposals.
+The agent sends typed requests to a worker that owns the generator and verifier. Read-only queries can select points or image regions. Edits require named actions and object IDs. The worker never executes model-supplied code or accepts raw polygon patches, arbitrary output paths or agent-authored pass flags. Each candidate ID resolves to an immutable plan within one session. Responses include units, status, remaining budget and evidence. The names below are proposals.
 
 | Operation | Contract |
 | --- | --- |
-| `start` | Resolve topology, PDK and optional release ID once. Freeze constraints, objective, budget and tool versions. Generate and verify the baseline, or return the blocking stage. |
-| `inspect` | Return a compact summary for a session or candidate. Expand a named net, group, violating region, corner or history entry on request. List applicable actions, targets, bounds and exclusions. |
-| `propose` | Take a parent ID and a batch of independent edits or bounded ranges. Validate, rebuild affected groups, reroute and return estimates, changed nets and child IDs. No verification claim. |
-| `evaluate` | Run specified candidates through physical checks, extraction or paired simulations. Enforce prerequisite checks. Return a job ID for long work. Poll with `inspect`. |
-| `compare` | Compute deltas from parent and baseline, violated constraints, worst corners, trade-offs and sensitivity to solver settings. Flag incomparable evidence. |
+| `start` | Resolve topology, PDK and optional release ID once. Freeze constraints, objective, budget and tool versions. Generate and verify the baseline. Return an annotated overview and a linked circuit graph, or the blocking stage. |
+| `inspect` | Zoom into a net, group, marker or selected image region. Return layer views, cross-sections, measurements, matching object IDs and applicable actions. |
+| `propose` | Take a parent ID and independent edits or bounded ranges. Validate, rebuild affected groups and reroute. Return estimates, changed nets and child IDs with preview thumbnails for shortlisted candidates. |
+| `evaluate` | Run physical checks, extraction or paired simulations in prerequisite order. Attach marker crops on failure and traces when simulated. Poll long jobs with `inspect`. |
+| `compare` | Align parent and child images, highlight geometry and binding changes, and compare worst corners, margins and solver sensitivity. Offer a replay of the branch. Flag incomparable evidence. |
 | `promote` | Replay a finalist in a fresh directory, recheck required evidence and atomically advance the session's best result if the declared policy allows it. Keep the prior candidate accessible. |
 
 For example, suppose the goal is to reduce worst-corner mux error without increasing area. Inspecting `OUT` shows that CO has `OUT` on its bottom plate, permits `VSS` there and sits opposite a movable upper row. The agent can test two ideas in a single request. IDs are illustrative. The deltas come from the [pilot](mux.csv).
@@ -64,13 +68,39 @@ The first child exceeds the area cap and can be dropped before simulation. After
   "delta":{"area_um2":0,"routing_length_nm":800,"out_parasitic_ff":-0.35444,
            "worst_max_error_v":-0.000042109},
   "changed":{"mim_bottom":{"CO":["OUT","VSS"]}},
+  "attachments":[{"id":"co-access","kind":"aligned_crops"},
+                 {"id":"out-ss","kind":"waveform_delta","window_ns":[11,12]}],
   "next":"confirm_with_finer_timestep"
 }
 ```
 
-Expose a small state by default. Show the current objective gap, top contributing nets, protected pairs, previous attempts and remaining evaluations. For a selected net, [`routing.Channel`](../../src/anakim_layout/routing.py) already has trunk span, width, riser endpoints and vias. Report channel length separately from extracted resistance and capacitance. Include geometry overlays and full logs only on demand.
+## Multimodal feedback at each decision
 
-### A plan the agent can change
+Send the model the actual image or selected frames alongside the JSON. A path alone is insufficient for a model without filesystem access. Start with a block overview. After an edit, send a matched pair of crops covering the changed region and the most relevant measurement. On a failure, prioritize the failing location. Let the agent zoom out for context, isolate layers, request a different projection or inspect the full trace.
+
+| Question the agent needs to answer | Evidence to show | How to use it |
+| --- | --- | --- |
+| Where can a group move? | Top-down placement and routing images with whitespace, taps, wells, pins, routing tracks and locked symmetry axes | Select a whole group, query its allowed moves and check the resulting footprint and access. |
+| What caused a rule violation? | Marker crop in context, isolated offending layers and a clearance heatmap with the nearest edges marked | Query the exact rule and distance, identify the affected group and try an allowed alternative. Rerun the deck. |
+| Are matched devices seeing the same surroundings? | [Gate order and centroid views](../align/centroid.svg), reflected mask differences, via counts, neighboring wire lengths and spacing maps | Locate asymmetry, then measure path resistance and capacitance mismatch where extraction is available. |
+| Do these crossing wires connect? | Layer-isolated masks, an exploded 3D stack and a vertical section through the selected via column | Trace the conducting path layer by layer. Check exact cuts, enclosures and extracted net identities before changing routing. |
+| What is loading a sensitive node? | Linked schematic and layout highlights, per-net RC graph, coupling pairs, and [waveforms](../optimized/response.png) with scoring windows | Select the node, inspect its neighbors and test a plate or routing change. Distinguish geometric estimates from extracted values. |
+| When did the problem appear? | A short video or contact sheet of the parent, intervening edits and regression, with a fixed camera and synchronized scores | Jump to the first changed frame, inspect its action and branch from the preceding verified layout. |
+
+**Ground every observation.** Give each view an ID, candidate and source hash, evidence stage, layer list, legend, units and renderer version. For 2D include the viewport in integer nm and the pixel-to-layout transform. For 3D include the camera, object selection map and layer order. Use schematic vertical spacing unless a validated process stack supplies physical heights. Label any exaggeration. For a waveform record the corner, time axis, probe and raw trace. For video, map frames to candidate IDs and actions. Keep optimization steps distinct from simulated time.
+
+For example, the agent can check the apparent crossing in the figure with a point query, then request a section through the same column.
+
+```json
+{"op":"inspect","candidate":"plate","point_nm":[30800,305],
+ "layers":["met2","via2","met3"],"views":["crop","section_x","stack_3d"]}
+```
+
+A pixel selection must resolve through the stored view to exact shapes and object IDs. Here the query should return M2 on OUT, M3 on VSS and no VIA2 at the crossing. If multiple shapes overlap, list them by layer. If resolution hides a feature, zoom or query the geometry. Only confirmed IDs can be targets of an edit. Reject a selection from a stale view.
+
+**Compare like with like.** Use the same physical bounds, orientation, scale, net colors and numeric ranges for both candidates. Show additions and removals per layer and separately flag changed net assignments on unchanged shapes. For a selected net, [`routing.Channel`](../../src/anakim_layout/routing.py) provides trunk span, width, riser endpoints and vias. Use [GDS connectivity tracing](../../benchmarks/compare_align.py) as a starting point for linking actual masks to nets. Label previews, GDS readback, extracted quantities and simulated results separately. A visual hypothesis can trigger a check. Only independent verification can establish legality.
+
+## A plan the agent can change
 
 Capture the winning groups and offset from `_search` and carry them through `_shorten` and `_characterized`. Save row membership and order, bank arrangement, passive variants and splits, plate bindings, upper offset, trunk settings and resolved routing decisions. Give groups stable identities based on hierarchy, members, body domain and occurrence. Split capacitors can reuse names. On replay, reconstitute cells from trusted process data, rerun the pinned router and compare resolved tracks, ports and GDS hash. Avoid mutating cached banks or cells.
 
@@ -98,7 +128,7 @@ Return `rejected` for an invalid action, `unchanged` for a no-op, `failed` for a
 
 ### Resume and rollback
 
-Store an immutable session manifest and a journal under a fresh `build/<session>/`. Give each candidate its own root, parent ID, normalized recipe, observed deltas, evidence hashes, costs and failure records. The current CLI replaces its index, shared DRC groups are keyed by topology and the post-layout library expects unique designs. Use individual block runs for siblings.
+Store an immutable session manifest and a journal under a fresh `build/<session>/`. Give each candidate its own root, parent ID, normalized recipe, observed deltas, evidence hashes, costs and failure records. Keep the selected views, object IDs, hypothesis and measured outcome together so a later agent can replay the comparison. The current CLI replaces its index, shared DRC groups are keyed by topology and the post-layout library expects unique designs. Use individual block runs for siblings.
 
 On restart, load the best verified ID, outstanding jobs, tried recipes and remaining budget. Resume from any saved parent by creating another branch. Check that the incumbent ID is still current at promotion time so a late job cannot overwrite a better result.
 
@@ -109,21 +139,25 @@ Only reuse checks if the exact GDS, reference, expectations, tools, decks and pr
 Define hard requirements and objective order before the search. For example, preserve mux function at TT, SS and FF and keep actual area within 2% of the compact baseline. Minimize the largest extracted `max_error_v` across corners, then area, then wire. Other circuits need different metrics, such as the weakest required tone in a PA or input loading and mismatch in an OTA. Define an engineering tolerance per metric so small numerical changes can count as ties.
 
 - Start with the compact baseline and same-ID short-wire results. Keep a physically verified fallback even when both miss an electrical target. If no candidate qualifies, return the unmet requirements and label the fallback accurately.
-- Let the agent choose a group or net and an edit family based on observed bottlenecks. Let deterministic code enumerate small ranges and reroute in batches. Keep several distinct orders, plate bindings and routing choices even when they share a footprint. The current `_floorplans` collapses equal dimensions and `_shorten` explores up to 1,024 trials from one seed.
+- Have the agent point to the suspected bottleneck, identify its objects, and predict which measurement should change. For example, after seeing two long parallel input routes, measure their overlap and coupling before choosing a move. Let deterministic code enumerate small ranges and reroute in batches. Keep distinct orders, plate bindings and routes even at equal footprint. The current `_floorplans` collapses equal dimensions and `_shorten` explores up to 1,024 trials from one seed.
 - Spend checks on promising candidates and at least one alternative that tests a different electrical hypothesis. Keep separate sets of nondominated candidates at comparable evidence levels. A proxy estimate cannot displace a verified incumbent. Compare signed spec margins at each corner before optimizing softer preferences.
-- Record which change produced which result. Branch from a previous parent after a regression, change the hypothesis after repeated no-ops, and stop at the declared target, exhausted actions, improvement tolerance or budget. Confirm borderline electrical improvements with a finer step when supported. Return the chosen recipe, verified GDS, alternatives, measured trade-offs and stopping reason.
+- Check the predicted change against the aligned views and measured deltas. If the route changed but the target metric did not, inspect a different contributor. Branch from a previous parent after a regression. Stop at the declared target, exhausted actions, improvement tolerance or budget. Confirm borderline improvements with a finer step when supported. Return the recipe, verified GDS, visual comparison, alternatives, measured trade-offs and stopping reason.
 
 A starting budget **to test**, beyond common baselines, is 128 routed trials, 8 standalone physical checks, 3 extracted candidates with paired TT/SS/FF runs and 1 fresh confirmation of the selected candidate. Reserve that confirmation up front. Charge failed attempts and bound wall time. A geometric objective can omit simulation. These counts are tunable, and the mux pilot used its own five-candidate protocol.
+
+Budget media separately. Render only shortlisted trials, cache views by source and rendering settings, and request high-resolution tiles or video when they answer a specific question. Use fixed-angle images for clients without native 3D support, indexed keyframes for clients without video, and structured shape measurements for text-only clients.
 
 ## Implementation and evaluation plan
 
 | Milestone | Deliverable and exit test |
 | --- | --- |
-| 1. Replay | Separate plan selection from emission in [placement](../../src/anakim_layout/placement.py) and [layout](../../src/anakim_layout/layout.py). Keep existing CLI defaults. Verify unchanged baseline hashes for all 139 representatives, including the 32 dedicated plans, and replay the five pilot hashes. |
-| 2. Agent tools | Add typed actions, candidate isolation, per-net summaries, resumable jobs and structured errors. Reject stale targets, broken pairs, invalid widths, wrong pins or fingers and missing reports. Test cancellation, cache invalidation and concurrent siblings. |
-| 3. Search | Implement deterministic local search over the same menu available to the LLM. Test on the mux, `ota_5t` for ABBA, `n_latch` for paired passives, the PA for trunk widths and a flash array for explicit exclusions. Confirm that no failed or incomplete candidate can be promoted. |
-| 4. Measure the agent's contribution | Compare compact, same-ID short-wire, seeded random search, deterministic local search and agent-guided search. Give the search methods identical starting evidence, actions, physical and simulation budgets and time limits. Repeat seeds and log inference cost. |
+| 1. Replay and 2D views | Separate plan selection from emission in [placement](../../src/anakim_layout/placement.py) and [layout](../../src/anakim_layout/layout.py). Preserve all 139 representative hashes and replay the five pilot hashes. Render the same crop twice, check its transform against GDS, and locate both CO vias in each variant. |
+| 2. Agent tools | Add typed actions, visual selection, candidate isolation, per-net summaries, resumable jobs and structured errors. Test mirrored instances, ambiguous overlaps, stale targets, broken pairs, invalid widths, wrong pins or fingers and missing reports. Test cancellation, cache invalidation and concurrent siblings. |
+| 3. Search and richer views | Add deterministic local search, layer sections, 3D views, trace comparisons and branch video. Test the mux crossing, `ota_5t` for ABBA, `n_latch` for paired passives, the PA for trunk widths and a flash array for exclusions. Check each frame against its saved candidate. Confirm that no failed or incomplete candidate can be promoted. |
+| 4. Measure the agent's contribution | Compare compact, same-ID short-wire, seeded random search, deterministic local search and agent-guided search. Give the search methods identical starting designs, actions, physical and simulation budgets and time limits. Repeat seeds and account for rendering and inference costs. |
 | 5. Expand coverage | Add specialized array controls and new constraints after the general planner works. For shared generator changes run [parameter extremes](../parameters.md), representative controls on all four processes and a full release sweep. Review intentional mask differences separately from trial results. |
+
+**Measure the value of each modality.** Hold model, numerical evidence, candidate menu and budgets fixed. Compare structured data alone with the same data plus aligned 2D images. Then add 3D sections, waveform plots or branch video one at a time. Test whether the agent selects the correct net and layer, distinguishes crossings from contacts, and finds the edit that introduced a regression. Track verified improvements per unit time and cost, including image tokens and retries. Keep richer views where they improve decisions.
 
 **Retrospective benchmark.** Join the [OTA](../postlayout/results.csv) and [other family](../postlayout/families/results.csv) comparisons to the [release index](../release/index.csv) by design ID, topology, PDK and GDS hash. Of 261 layouts, 170 have exactly TT/SS/FF, all schematic replays reproduced and functional, and no explicitly lumped nets recorded. Of those, 138 use the general planner. Assign every topology that is a representative on any PDK to development (38 layouts). The other 100 span 63 topologies, with 38 SKY130 and 62 GF180MCU cases. Historically, 14 lost function on 27 corners and 86 retained it. Rebuild the baselines under the evaluation environment and report any drift.
 

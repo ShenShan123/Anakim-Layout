@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 494" width="1200" height="494" font-family="DejaVu Sans, sans-serif" fill="#112e43">
+  <title>SKY130 tg_mux capacitor access and extracted output change</title>
+  <desc>Two aligned GDS crops show the bottom plate of CO moving from OUT to VSS. Squares mark via cuts. In the second view, M3 crosses OUT on the way to VSS without a via at OUT. The extracted SS output increases by a mean of 42.11 microvolts during the high measurement window.</desc>
+  <rect width="1200" height="494" fill="#fafcfe"/>
+  <text x="32" y="42" font-size="27" font-weight="bold">CO plate connections</text>
+  <text x="33" y="72" font-size="17" fill="#466278">SKY130  /  tg_mux     ·     3.0 × 2.1 µm per crop</text>
+  <g font-size="17">
+    <rect x="544" y="28" width="29" height="16" fill="#225581"/>
+    <text x="584" y="43">M2 tracks</text>
+    <rect x="709" y="22" width="16" height="29" fill="#e99536"/>
+    <text x="738" y="43">M3 risers</text>
+    <rect x="864" y="28" width="16" height="16" fill="white" stroke="#112e43" stroke-width="2"/>
+    <text x="893" y="43">VIA2 cuts</text>
+    <path d="M1030 29v13h110V29" fill="none" stroke="#112e43" stroke-width="2"/>
+    <text x="1085" y="66" text-anchor="middle">1 µm</text>
+  </g>
+  <path d="M32 93H1168" stroke="#c5d5df"/>
+  <g font-weight="bold" font-size="20">
+    <text x="32" y="128">Before · Short</text>
+    <text x="402" y="128">After · CO bottom to VSS</text>
+    <text x="783" y="128">OUT change at SS (µV)</text>
+  </g>
+  <!-- GDS coordinates in nm, clipped to [29700,-820,32700,1280]. -->
+  <g fill="#e6eff5">
+    <rect x="32" y="150.2" width="330" height="231"/>
+    <rect x="402" y="150.2" width="330" height="231"/>
+  </g>
+  <g id="short" transform="translate(32 291) scale(.11 -.11) translate(-29700 0)">
+    <g fill="#225581" id="short-met2">
+      <rect x="29700" y="610" width="3000" height="560"/>
+      <rect x="29700" y="165" width="1265" height="280"/>
+    </g>
+    <g fill="#e99536" fill-opacity=".88" id="short-met3">
+      <path d="M30600 -820H31000V0H30930V470H30670V0H30600Z"/>
+      <path d="M31400 -820H31800V0H31730V1055H31470V0H31400Z"/>
+    </g>
+    <g fill="white" stroke="#112e43" stroke-width="18" id="short-via2">
+      <rect x="30725" y="230" width="150" height="150"/>
+      <rect x="31525" y="815" width="150" height="150"/>
+    </g>
+  </g>
+  <g id="plate" transform="translate(402 291) scale(.11 -.11) translate(-29700 0)">
+    <g fill="#225581" id="plate-met2">
+      <rect x="29700" y="610" width="3000" height="560"/>
+      <rect x="29700" y="165" width="2065" height="280"/>
+    </g>
+    <g fill="#e99536" fill-opacity=".88" id="plate-met3">
+      <path d="M30600 -820H31000V0H30930V1055H30670V0H30600Z"/>
+      <path d="M31400 -820H31800V0H31730V470H31470V0H31400Z"/>
+    </g>
+    <g fill="white" stroke="#112e43" stroke-width="18" id="plate-via2">
+      <rect x="30725" y="815" width="150" height="150"/>
+      <rect x="31525" y="230" width="150" height="150"/>
+    </g>
+  </g>
+  <g fill="white" font-size="17" font-weight="bold">
+    <text x="45" y="199">VSS</text><text x="45" y="264">OUT</text>
+    <text x="415" y="199">VSS</text><text x="415" y="264">OUT</text>
+  </g>
+  <g font-size="16" text-anchor="middle">
+    <text x="153" y="406">Bottom</text><text x="241" y="406">Top</text>
+    <text x="523" y="406">Bottom</text><text x="611" y="406">Top</text>
+  </g>
+  <!-- Delta V(OUT) in microvolts on the union of both ngspice time grids. -->
+  <path d="M825 158H1155M825 228H1155M825 298H1155M825 368H1155" stroke="#c5d5df"/>
+  <g font-size="16" text-anchor="end" fill="#466278">
+    <text x="814" y="164">60</text><text x="814" y="234">50</text>
+    <text x="814" y="304">40</text><text x="814" y="374">30</text>
+  </g>
+  <path d="M825 283.24H1155" stroke="#426980" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="833" y="273" font-size="16" fill="#426980">Mean</text>
+  <polyline id="delta-uv" transform="translate(825 578) scale(.33 -7)"
+    points="0,55.95053 46.543,54.45598 47.134,54.33045 146.543,51.31139 147.134,51.19408 246.543,48.34240 247.134,48.23286 346.543,45.53702 347.134,45.43466 446.543,42.88971 447.134,42.79415 546.543,40.38925 547.134,40.29995 646.543,38.03086 647.134,37.94750 746.543,35.80405 747.134,35.72616 846.543,33.70477 847.134,33.63208 946.543,31.72321 947.134,31.66775 1000,30.68390"
+    fill="none" stroke="#00796d" stroke-width="0.95" stroke-linejoin="round"/>
+  <g font-size="16" text-anchor="middle" fill="#466278">
+    <text x="825" y="400">11 ns</text><text x="990" y="400">11.5 ns</text><text x="1155" y="400">12 ns</text>
+  </g>
+  <path d="M32 429H1168" stroke="#c5d5df"/>
+  <g font-size="18">
+    <text x="32" y="466">OUT parasitic C</text>
+    <text x="197" y="466" font-weight="bold">19.828 fF</text>
+    <text x="402" y="466">OUT parasitic C</text>
+    <text x="567" y="466" font-weight="bold">19.474 fF</text>
+    <text x="783" y="466">Mean after − before</text>
+    <text x="990" y="466" font-weight="bold" fill="#00796d">+42.11 µV</text>
+  </g>
+</svg>
