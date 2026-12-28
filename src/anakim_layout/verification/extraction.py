@@ -18,13 +18,22 @@ def _extract(tech, path):
     layout.read(str(path))
     top = layout.top_cell()
     top.flatten(True)
+    if tech.fin_pitch:
+        # Create the extent in the same layout so the substrate subtraction
+        # stays in KLayout's hierarchical region store.
+        extent = layout.layer(db.LayerInfo("substrate_extent"))
+        top.shapes(extent).insert(top.bbox())
     l2n = db.LayoutToNetlist(db.RecursiveShapeIterator(layout, top, []))
     layers = dict(tech.layers, marker=tech.marker)
 
     def mask(name):
         return l2n.make_polygon_layer(layout.layer(*layers[name]), name)
 
-    well, diff, poly, polyres, nplus, pplus = map(mask, ("nwell", "diff", "poly", "polyres", "nplus", "pplus"))
+    well, diff, poly, nplus, pplus = map(mask, ("nwell", "diff", "poly", "nplus", "pplus"))
+    if tech.fin_pitch:
+        poly = poly - mask("gcut")
+    else:
+        polyres = mask("polyres")
     contact = mask("contact")
     m1, m2, m3, m4, m5 = (mask(f"met{i}") for i in range(1, 6))
     v1, v2, v3, v4 = (mask(f"via{i}") for i in range(1, 5))
@@ -49,11 +58,21 @@ def _extract(tech, path):
         hi = poly & polyres
         poly = poly - hi
         lo = low_terminal = None
+    elif tech.fin_pitch:
+        tap = sd
+        hi = m1 & mask("met1res")
+        m1 = m1 - hi
+        lo = low_terminal = None
+        crossings = gate & mask("fin")
+        inset = (tech.fin_pitch - tech.mos.fin_width) // 2
+        if (not (gate ^ crossings.sized(0, inset, 2)).is_empty()
+                or any(p.bbox().height() != tech.mos.fin_width for p in crossings.each())):
+            raise ValueError("fin geometry differs from active channels")
     else:
         raise ValueError(tech.name)
 
-    if "pwell" in layers:
-        bulk = mask("pwell")
+    if tech.fin_pitch or "pwell" in layers:
+        bulk = l2n.make_polygon_layer(extent, "extent") - well if tech.fin_pitch else mask("pwell")
         l2n.connect(bulk)
         ngate, nsd, ptap = (region & bulk for region in (gate & nplus, sd & nplus, tap & pplus))
     else:
@@ -65,16 +84,26 @@ def _extract(tech, path):
                                       ("PMOS", psd, gate & pplus & well, well)):
         l2n.extract_devices(db.DeviceExtractorMOS4Transistor(kind),
                             dict(SD=active, G=gates, W=body, tS=active, tD=active, tG=poly, tW=body))
-    for kind, body, wire in (("RHI", hi, poly), ("RLO", lo, low_terminal)):
+    for kind, body, wire in (("RHI", hi, m1 if tech.fin_pitch else poly), ("RLO", lo, low_terminal)):
         if body is not None:
             l2n.extract_devices(db.DeviceExtractorResistor(kind, 1), dict(R=body, C=wire, tA=wire, tB=wire))
     if cap is not None:
         l2n.extract_devices(db.DeviceExtractorCapacitor("CMIM", 1), dict(P1=m4 & cap, P2=cap, tA=m4, tB=cap))
     l2n.extract_devices(db.DeviceExtractorCapacitor("CPLT", 1), dict(P1=m2 & marker, P2=m3 & marker, tA=m2, tB=m3))
 
-    for layer in (nsd, psd, ptap, ntap, poly):
+    if tech.fin_pitch:
+        sdt, lisd, lig = map(mask, ("sdt", "lisd", "lig"))
+        for layer in (sdt, lisd, lig):
+            l2n.connect(layer)
+        for a, b in ((sdt, lisd), (lig, lisd), (lig, contact), (lisd, contact)):
+            l2n.connect(a, b)
+    else:
+        sdt = lig = contact
+    for layer in (nsd, psd, ptap, ntap):
         l2n.connect(layer)
-        l2n.connect(layer, contact)
+        l2n.connect(layer, sdt)
+    l2n.connect(poly)
+    l2n.connect(poly, lig)
     chain = [contact, m1, v1, m2, v2, m3, v3, m4, v4 - cap if cap is not None else v4, m5]
     for layer in chain + [well]:
         l2n.connect(layer)
@@ -88,7 +117,7 @@ def _extract(tech, path):
         l2n.connect(cap_via, m5)
     l2n.connect(well, ntap)
     l2n.connect(bulk, ptap)
-    if "pwell" not in layers:
+    if not tech.fin_pitch and "pwell" not in layers:
         l2n.connect_global(bulk, "SUBSTRATE")
         l2n.connect_global(ptap, "SUBSTRATE")
     l2n.connect(m2, l2n.make_text_layer(layout.layer(*layers["label"]), "labels"))
@@ -217,7 +246,10 @@ def check_masks(tech, path, circuit):
             pins = [terminal(device, p) for p in "GBSD"]
             if round(1000 * param("L")) != tech.length:
                 raise ValueError("wrong channel length")
-            mos.append((kind.lower(), round(1000 * param("W")), *pins))
+            size, remainder = divmod(round(1000 * param("W")), tech.fin_pitch or 1)
+            if remainder:
+                raise ValueError("fractional fin count")
+            mos.append((kind.lower(), size, *pins))
         elif kind in ("RHI", "RLO"):
             style = next(x for x in tech.resistors if x.name == kind)
             ends, slope = style.widths[round(1000 * param("W"))]

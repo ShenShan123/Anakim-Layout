@@ -188,6 +188,9 @@ def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
             centres[net] = y + width // 2
         y += width + tech.space
     y += margins[1] - tech.space
+    if tech.fin_pitch and rows[1].cells:
+        # The upper bank is reflected about the channel, including its fin grid.
+        y += -y % tech.fin_pitch
     trunks = {net: (l, r, centres[net], widths[net]) for l, r, net in spans}
     labels = {n: (x + (tech.riser_end if x == west else -tech.riser_end), centres[n]) for n, x in sides.items()}
     length += sum((y - centres[n] if top else centres[n]) - py

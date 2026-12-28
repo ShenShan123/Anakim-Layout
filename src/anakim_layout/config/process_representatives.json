@@ -1,4 +1,19 @@
 {
+  "asap7": {
+    "biasref": "gap_at_0112",
+    "clockbank": "port_at_0814",
+    "currentport": "port_at_0238",
+    "currentstage": "gap_at_0239",
+    "gainstage": "gap_at_0009",
+    "lcstage": "blk_at_1410",
+    "mixer": "ai_mixer",
+    "passbank": "blk_at_2237",
+    "rfstage": "port_at_0449",
+    "samplebank": "blk_at_0386",
+    "slicer": "blk_at_0749",
+    "tuning": "blk_at_1148",
+    "voltageamp": "ai_csva"
+  },
   "freepdk45": {
     "mixer": "ai_mixer",
     "voltageamp": "ai_cva"

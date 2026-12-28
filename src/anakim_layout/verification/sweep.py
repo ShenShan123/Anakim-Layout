@@ -49,7 +49,8 @@ def _verify(job):
                     if not released:
                         totals["lvs_clean"] += 1
                         continue
-                stem.with_suffix(".cir").write_text(reference.spice(name, sizes, c.ports, tech.length / 1000))
+                stem.with_suffix(".cir").write_text(reference.spice(
+                    name, sizes, c.ports, tech.length / 1000, fin_pitch_nm=tech.fin_pitch))
                 deck_cases.append((stem, c))
             except Exception as exc:
                 failures.append(dict(sizes=sizes, error=repr(exc)))

@@ -26,14 +26,16 @@ def test_representatives_cover_actual_dut_tree(expanded_cells):
     assert set(choices) == set(tree.values())
     assert all(tree[t] == cat for cat, t in choices.items())
     cells = circuit.selected_cells(tree, TECHS)
-    assert (len(tree), len(choices), len(cells)) == (7077, 42, 7490)
-    assert sum(circuit.release_cells()[key] for key in cells) == 837_372
+    assert (len(tree), len(choices), len(cells)) == (7077, 42, 7710)
+    assert sum(circuit.release_cells()[key] for key in cells) == 1_089_196
     assert {t for t, p in cells if p == "sky130"} == set(tree)
     assert sum(p == "gf180mcu" for _, p in cells) == 202
     assert sum(p == "freepdk45" for _, p in cells) == 211
-    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 168
+    assert sum(p == "asap7" for _, p in cells) == 220
+    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 224
     examples = cli.representative_cells(tree, choices, TECHS)
-    assert len(examples) == 97
+    assert len(examples) == 139
+    assert {("ai_csva", "asap7"), ("ai_mixer", "asap7"), ("blk_at_1410", "asap7")} <= examples
     assert {("ai_cva", "freepdk45"), ("ai_mixer", "freepdk45"),
             ("port_at_0235", "sky130"), ("port_at_0497", "sky130")} <= examples
     for pdk in TECHS:
@@ -175,7 +177,9 @@ def test_sky130_blocks_and_external_winding_resistance():
         pytest.skip("no building-block registry")
     pending = blocks.keys() & circuit.pending_templates().keys()
     released = circuit.selected_cells(blocks, TECHS)
-    assert released | build.template_cells(pending, TECHS) == {(n, "sky130") for n in blocks}
+    extra = {"blk_at_0386", "blk_at_0749", "blk_at_1148", "blk_at_1410", "blk_at_2237"}
+    assert released | build.template_cells(pending, TECHS) == (
+        {(n, "sky130") for n in blocks} | {(n, "asap7") for n in extra})
     for name in ("blk_at_1781_output", "blk_at_0757_clock"):
         c = circuit.load(name, "sky130", dict(width=1100, mir=1100))
         reference.check_instances(c)
@@ -224,7 +228,8 @@ def test_imported_external_devices_and_supply_names():
     ("sys_flash_edge_128", 1532, 128),
 ])
 def test_large_arrays(tech, name, mos_count, resistors, tmp_path):
-    c = circuit.load(name, tech.name, dict(width=600, mir=600, rk=40))
+    width = 1 if tech.fin_pitch else 600
+    c = circuit.load(name, tech.name, dict(width=width, mir=width, rk=40))
     reference.check_instances(c)
     assert (len(c.mos), len(c.passives)) == (mos_count, resistors)
     if c.category == "rdac":
@@ -265,14 +270,20 @@ def test_independent_body_wells(tech, tmp_path):
     lib = gdstk.read_gds(str(gds))
     top, = lib.top_level()
     # Five independently biased NMOS groups, plus the VSS bank on twin-well FreePDK45.
-    explicit = "pwell" in tech.layers
-    layer, dt = tech.layers["pwell" if explicit else "dnwell"]
-    assert len(top.get_polygons(layer=layer, datatype=dt)) == (6 if explicit else 5)
-    ref = reference.spice(name, c.sizes, c.ports, tech.length / 1000)
+    if tech.fin_pitch:
+        layer, dt = tech.layers["nwell"]
+        assert sum(ref.cell_name.startswith("ring_iso_") for ref in top.references) == 5
+    else:
+        explicit = "pwell" in tech.layers
+        layer, dt = tech.layers["pwell" if explicit else "dnwell"]
+        assert len(top.get_polygons(layer=layer, datatype=dt)) == (6 if explicit else 5)
+    ref = reference.spice(name, c.sizes, c.ports, tech.length / 1000, fin_pitch_nm=tech.fin_pitch)
     assert verify.drc(tech, gds, tmp_path)["clean"]
     assert verify.lvs(tech, gds, ref, verify.finger_groups(c, tech), c.ports, tmp_path)["clean"]
     # Remove the well mask while leaving the body contacts and routing intact.
     for cell in lib.cells:
+        if tech.fin_pitch and not cell.name.startswith("ring_iso_"):
+            continue
         cell.remove(*(p for p in cell.polygons if (p.layer, p.datatype) == (layer, dt)))
     lib.write_gds(str(gds))
     result = verify.lvs(tech, gds, ref, verify.finger_groups(c, tech), c.ports, tmp_path)
@@ -294,8 +305,9 @@ def test_hierarchical_devices_and_external_ports():
 
 
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
-def test_planar_gate_dimensions(tech):
-    for kind, width, fingers in (("nmos", 600, 1), ("pmos", 1800, 3), ("nmos", 3000, 32)):
+def test_gate_dimensions(tech):
+    sizes = (1, 5, 12) if tech.fin_pitch else (600, 1800, 3000)
+    for kind, width, fingers in zip(("nmos", "pmos", "nmos"), sizes, (1, 3, 32)):
         cell = mos.transistor(tech, kind, width, fingers)
         assert cell.pins["D"].y < cell.pins["S"].y < cell.pins["G"].y
         masks = to_gdstk(cell, {})
@@ -306,7 +318,7 @@ def test_planar_gate_dimensions(tech):
         for gate in gates:
             (x0, y0), (x1, y1) = gate.bounding_box()
             assert round((x1 - x0) * 1000) == tech.length
-            assert round((y1 - y0) * 1000) == width
+            assert round((y1 - y0) * 1000) == width * (tech.fin_pitch or 1)
 
 
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
@@ -355,7 +367,7 @@ def test_short_gf180_resistors_clear_minimum_salicide_block_area():
 
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
 def test_shared_tracks_and_matched_passives(tech):
-    c = circuit.load("flash_3b", tech.name, dict(width=1100, rk=2, slope=10))
+    c = circuit.load("flash_3b", tech.name, dict(width=3 if tech.fin_pitch else 1100, rk=2, slope=10))
     rows, channel = layout.plan(c, tech)
     west = min(r.left for r in rows)
     east = max(r.right for r in rows)
@@ -387,7 +399,8 @@ def test_matched_phase_order_and_converter_area(tmp_path):
 
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
 def test_riser_columns_and_grid(tech, tmp_path):
-    c = circuit.load("cmos_driver", tech.name, dict(highw=3000, loww=600))
+    sizes = dict(highw=12, loww=1) if tech.fin_pitch else dict(highw=3000, loww=600)
+    c = circuit.load("cmos_driver", tech.name, sizes)
     reference.check_instances(c)
     assert len(c.mos) == 6 and not c.passives
     assert sum(m.fingers for m in c.mos) == 80
@@ -396,6 +409,12 @@ def test_riser_columns_and_grid(tech, tmp_path):
     assert len(set(xs)) == len(xs)
     assert all(b - a >= tech.pitch for a, b in zip(sorted(xs), sorted(xs)[1:]))
     for index, row in enumerate(rows):
+        if tech.fin_pitch:
+            assert row.rail is None
+            body = row.cells[0][0].removesuffix("_TAP")
+            assert channel.trunks[body][3] == 2 * tech.trunk
+            assert sum(i == index and via for i, _, _, via in channel.pins[body]) >= 2
+            continue
         net, edge, _ = row.rail
         _, _, y, width = channel.trunks[net]
         assert width == 2 * tech.trunk
@@ -413,10 +432,10 @@ def test_riser_columns_and_grid(tech, tmp_path):
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
 def test_shared_lvs_deck(tech, tmp_path):
     """Exercise each layer map, MOS extraction and the R and C models in KLayout."""
-    c = circuit.load("dual_stage", tech.name, dict(width=2000, rtk=8, rlk=16))
+    c = circuit.load("dual_stage", tech.name, dict(width=4 if tech.fin_pitch else 2000, rtk=8, rlk=16))
     gds = tmp_path / "dual_stage.gds"
     layout.write_gds(c, tech, gds)
-    schematic = reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000)
+    schematic = reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000, fin_pitch_nm=tech.fin_pitch)
     result = verify.lvs(tech, gds, schematic, verify.finger_groups(c, tech), c.ports, tmp_path)
     assert result["clean"], result
     assert not list(tmp_path.glob("*.lvs"))

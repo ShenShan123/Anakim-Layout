@@ -1,20 +1,23 @@
 # Layouts for the fixed Anakim release
 
-The [layout index](index.csv) and [KLayout report](summary.json) cover **7,490 verified blocks**. Each row identifies one released design. The three process libraries cover 837,372 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
+The [layout index](index.csv) and [KLayout report](summary.json) cover **7,710 verified blocks**. Each row identifies one released design. The four process libraries cover 1,089,196 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
 
 | Process | Circuit categories | Topologies | Representatives | Released design IDs |
 | --- | ---: | ---: | ---: | ---: |
 | SKY130 | 42 | 7,077 | 42 | 334,148 |
 | GF180MCU | 24 | 202 | 24 | 251,468 |
 | FreePDK45 | 31 | 211 | 31 | 251,756 |
+| ASAP7 | 42 | 220 | 42 | 251,824 |
 
-All 7,077 topologies have SKY130 sizes. The other 413 rows use GF180MCU and FreePDK45 sizes of the same topologies. The generator keeps the design ID, width per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
+All 7,077 topologies have SKY130 sizes. The other 633 rows use GF180MCU, FreePDK45 and ASAP7 sizes of the same topologies. The generator keeps the design ID, size per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
 
 ## Verification
 
-KLayout 0.29.12 ran 215 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
+KLayout 0.29.12 ran 251 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
 
-All three processes passed the negative controls. Two sensor hubs on each process required the stricter 0.5% resistor tolerance. We checked all 215 reports, the 7,490 individual LVS databases and netlists, source hashes, port sets, finger groups and batch memberships. All 97 separately verified representatives matched their batched GDS hashes. The 7,279 existing SKY130 and GF180MCU rows are unchanged, including all 1,906 rows of the [earlier index](../expanded/index.csv). The original library in `layouts/` remains available.
+All four processes passed the negative controls. Two sensor hubs on each process required the stricter 0.5% resistor tolerance. We checked all 251 reports, the 7,710 individual LVS databases and netlists, source hashes, port sets, finger groups and batch memberships. All 139 separately verified representatives matched their batched GDS hashes. The 7,490 existing SKY130, GF180MCU and FreePDK45 rows are unchanged, including all 1,906 rows of the [earlier index](../expanded/index.csv). The original library in `layouts/` remains available.
+
+The [ASAP7 endpoint sweep](asap7-extremes.csv) passed readback, DRC and LVS on all 4,298 combinations of fin counts, finger multiplicities and other physical parameters. The [summary](asap7-extremes.json) includes a missing-fin control. The [ASAP7 guide](../asap7.md) explains the drawn channel height used by the comparator, the well model and passive estimates.
 
 The [FreePDK45 endpoint sweep](freepdk45-extremes.csv) passed readback, DRC and LVS on all 4,258 combinations. The [summary](freepdk45-extremes.json) records the deck hashes and controls. See the [FreePDK45 guide](../freepdk45.md) for the VTG geometry, well assumptions and nominal passive models.
 
@@ -67,6 +70,7 @@ Use the [repository setup](../../README.md#setup) and separate output directorie
 .venv/bin/anakim-layout --all --jobs 16 --batch-size 64 --out build/release
 .venv/bin/anakim-layout --jobs 6 --out build/default-examples
 .venv/bin/anakim-layout --optimized --jobs 8 --out build/optimized-examples
+.venv/bin/python -m anakim_layout.verification.sweep --pdk asap7 --extremes --jobs 18 --out build/asap7-endpoints
 .venv/bin/python -m anakim_layout.verification.sweep --pdk freepdk45 --extremes --jobs 14 \
   --out build/freepdk45-endpoints
 .venv/bin/python -m anakim_layout.verification.sweep --pdk sky130 --released-only --jobs 7 \

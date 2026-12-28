@@ -31,6 +31,18 @@ class Planar:
     tap_implant: int
 
 
+@dataclass(frozen=True)
+class FinFET:
+    fin_pitch: int
+    fin_width: int
+    gate_pitch: int
+    max_fins: int
+    sdt_width: int
+    active_end: int  # Extension past either outer source/drain contact centre
+    lig_height: int
+    met2_space: int
+
+
 @dataclass(frozen=True, eq=False)
 class Isolation:
     """Well spacing and optional deep-well offsets from the NMOS body tap, in nm."""
@@ -46,7 +58,7 @@ class Isolation:
 @dataclass(frozen=True, eq=False)
 class Tech:
     name: str
-    mos: Planar
+    mos: Planar | FinFET
     length: int
     layers: dict
     grid: int
@@ -72,6 +84,14 @@ class Tech:
     @property
     def slot(self) -> int:
         return 2 * self.pitch
+
+    @property
+    def fin_pitch(self) -> int | None:
+        return self.mos.fin_pitch if isinstance(self.mos, FinFET) else None
+
+    @property
+    def size_unit(self) -> str:
+        return "fin" if self.fin_pitch else "nm"
 
 
 SKY130 = Tech(
@@ -158,4 +178,28 @@ FREEPDK45 = Tech(
                side_max=3_000_000, clearance=1500),
 )
 
-TECHS = {t.name: t for t in (SKY130, GF180, FREEPDK45)}
+# ASAP7 r1p7 RVT, real scale. The FIN mask is 7 nm wide. Each fin
+# contributes one 27 nm pitch to the drawn ACTIVE height of a finger.
+ASAP7 = Tech(
+    name="asap7", length=20, grid=1,
+    mos=FinFET(fin_pitch=27, fin_width=7, gate_pitch=54, max_fins=12, sdt_width=24,
+               active_end=8, lig_height=16, met2_space=36),
+    layers={"nwell": (1, 0), "fin": (2, 0), "poly": (7, 0), "gcut": (10, 0),
+            "diff": (11, 0), "tap": (11, 0), "nplus": (12, 0), "pplus": (13, 0),
+            "lig": (16, 0), "lisd": (17, 0), "sdt": (88, 0), "contact": (18, 0),
+            "slvt": (97, 0), "lvt": (98, 0), "sramdrc": (99, 0), "sramvt": (110, 0),
+            "met1": (19, 0), "via1": (21, 0), "met2": (20, 0), "label": (20, 2),
+            "via2": (25, 0), "met3": (30, 0), "via3": (35, 0), "met4": (40, 0),
+            "via4": (45, 0), "met5": (50, 0), "met1res": (250, 2)},
+    cut={"contact": (18, 18), "via1": (18, 18), "via2": (18, 18), "via3": (18, 18), "via4": (24, 33)},
+    pitch=54, riser=18, riser_end=15, trunk=18, space=36, row_gap=108, cell_gap=108, well=108,
+    isolation=Isolation(well_space=108, pwell_edge=216, deep_tap=324, substrate_tap=648, nwell_edge=540),
+    strip_gap=36, resistor_margin=54, resistor_overhead=72,
+    # Nominal BEOL estimates from Clark et al., Table II. Mark M1 body length only.
+    resistors=(Resistor("RHI", {w: (0, 1200 / w) for w in (18, 54, 108)}, 0.0),),
+    mim=None,
+    plate=dict(area=8.8541878128e-12 * 2.9 / 39.6e-9 * 1e-12, edge=0.0, side_min=300,
+               side_max=2_000_000, clearance=54),
+)
+
+TECHS = {t.name: t for t in (SKY130, GF180, FREEPDK45, ASAP7)}

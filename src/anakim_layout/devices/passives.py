@@ -79,6 +79,27 @@ def _contacted_poly(cell, tech, x0, width, strips, length):
                 cell.rect(layers["met1"], x - side, y, x + pitch + width + side, y + pad)
 
 
+def _metal_resistor(cell, tech, x0, width, strips, length):
+    """Fold an M1 wire. Only the two terminals rise to the M2 access bars."""
+    layers = tech.layers
+    pitch, pad = width + tech.strip_gap, tech.resistor_overhead // 2
+    for i in range(strips):
+        x = x0 + i * pitch
+        cell.rect(layers["met1"], x, -pad, x + width, length + pad)
+        cell.rect(layers["met1res"], x, 0, x + width, length)
+        if i < strips - 1:
+            y = length if i % 2 else -pad
+            cell.rect(layers["met1"], x, y, x + pitch + width, y + pad)
+    half, cy = tech.cut["via1"][0] // 2, length + pad // 2
+    for pin, strip, slot in (("A", 0, 0), ("B", strips - 1, cell.slots - 1)):
+        x = x0 + strip * pitch + width // 2
+        cx = slot * tech.slot + tech.pitch
+        cell.rect(layers["via1"], x - half, cy - half, x + half, cy + half)
+        cell.rect(layers["met2"], min(cx, x) - tech.riser_end, cy - half,
+                  max(cx, x) + tech.riser_end, cy + half)
+        cell.pins[pin] = Pin(cy - half, cy + half)
+
+
 @lru_cache(maxsize=None)
 def resistor(tech: Tech, value: float, aspect: float = 1, *, height=None, width_limit=None) -> Cell:
     """A folded resistor, or a straight link with opposite-end pads for low resistance."""
@@ -91,6 +112,9 @@ def resistor(tech: Tech, value: float, aspect: float = 1, *, height=None, width_
     x0 = snap((cell.slots * tech.slot - total) / 2, tech.grid)
     cell.info = dict(kind="R", style=style.name, width=width, strips=strips, length=length, nominal=value,
                      drawn=resistance(style, width, strips, length))
+    if tech.name == "asap7":
+        _metal_resistor(cell, tech, x0, width, strips, length)
+        return cell
     if tech.name == "freepdk45":
         _contacted_poly(cell, tech, x0, width, strips, length)
         return cell

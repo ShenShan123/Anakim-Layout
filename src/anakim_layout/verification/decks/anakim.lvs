@@ -13,7 +13,7 @@ nwell = mask.call("nwell")
 dnwell = mask.call("dnwell") if layers.key?("dnwell")
 diff = mask.call("diff")
 poly_all = mask.call("poly")
-polyres = mask.call("polyres")
+polyres = mask.call("polyres") if layers.key?("polyres")
 nplus = mask.call("nplus")
 pplus = mask.call("pplus")
 contact = mask.call("contact")
@@ -29,6 +29,11 @@ met5 = mask.call("met5")
 mimtop = mask.call("mimtop") if layers.key?("mimtop")
 marker = mask.call("marker")
 
+pitch = tech["fin_pitch"]
+if pitch
+  poly_all = poly_all - mask.call("gcut")
+  fin = mask.call("fin")
+end
 gate = diff & poly_all
 sd = diff - poly_all
 case tech.fetch("name")
@@ -57,6 +62,19 @@ when "freepdk45"
   rhi = poly_all & polyres
   poly = poly_all - rhi
   met1 = met1_all
+when "asap7"
+  # WELL is the sole well mask. An enclosed substrate region has a local tap.
+  bulk = extent - nwell
+  tap = sd
+  poly = poly_all
+  rhi = met1_all & mask.call("met1res")
+  met1 = met1_all - rhi
+  # Reconstruct the channel from the FIN crossings before interpreting W
+  # as a count of drawn pitches. Missing FIN shapes must fail even at fixed W.
+  edge = (pitch - tech.fetch("fin_width")) / 2
+  crossings = gate & fin
+  bad_fins = !(gate ^ crossings.sized(0, edge.nm)).is_empty? ||
+             !crossings.without_bbox_height(tech.fetch("fin_width").nm).is_empty?
 else
   raise "Unsupported process"
 end
@@ -78,7 +96,8 @@ psd = sd & pplus & nwell
 ntap = tap & nplus & nwell
 extract_devices(mos4("NMOS"), { "SD" => nsd, "G" => ngate, "W" => bulk, "tS" => nsd, "tD" => nsd, "tG" => poly, "tW" => bulk })
 extract_devices(mos4("PMOS"), { "SD" => psd, "G" => pgate, "W" => nwell, "tS" => psd, "tD" => psd, "tG" => poly, "tW" => nwell })
-extract_devices(resistor("RHI", 1.0), { "R" => rhi, "C" => poly, "tA" => poly, "tB" => poly })
+terminal = pitch ? met1 : poly
+extract_devices(resistor("RHI", 1.0), { "R" => rhi, "C" => terminal, "tA" => terminal, "tB" => terminal })
 if rlo
   extract_devices(resistor("RLO", 1.0), { "R" => rlo, "C" => low_terminal, "tA" => low_terminal, "tB" => low_terminal })
 end
@@ -87,7 +106,17 @@ if mimtop
 end
 extract_devices(capacitor("CPLT", 1.0), { "P1" => met2 & marker, "P2" => met3 & marker, "tA" => met2, "tB" => met3 })
 
-[nsd, psd, ptap, ntap, poly].each { |l| connect(l, contact) }
+if pitch
+  sdt, lisd, lig = %w[sdt lisd lig].map(&mask)
+  [nsd, psd, ptap, ntap].each { |l| connect(l, sdt) }
+  connect(sdt, lisd)
+  connect(poly, lig)
+  connect(lig, lisd)
+  connect(lig, contact)
+  connect(lisd, contact)
+else
+  [nsd, psd, ptap, ntap, poly].each { |l| connect(l, contact) }
+end
 via4_wire = mimtop ? via4 - mimtop : via4
 [contact, met1, via1, met2, via2, met3, via3, met4, via4_wire, met5].each_cons(2) { |a, b| connect(a, b) }
 if mimtop
@@ -120,6 +149,10 @@ netlist.each_circuit do |c|
       nets = %w[S D G B].map { |t| d.net_for_terminal(t)&.cluster_id || -1 }
       width = (d.parameter("W") * 1000).round
       length = (d.parameter("L") * 1000).round
+      if pitch
+        bad_fins = true unless width % pitch == 0
+        width /= pitch
+      end
       fingers[[kind, nets[0, 2].sort, nets[2], nets[3], width, length]] += 1
     else
       raise "Unexpected device class #{kind}"
@@ -145,5 +178,7 @@ schematic.top_circuit.each_pin do |pin|
 end
 matched = compare
 pins = netlist.top_circuit ? netlist.top_circuit.each_pin.map { |p| p.expanded_name } : []
-puts "RESULT " + JSON.generate({ "matched" => matched, "unknown_resistors" => unknown, "pins" => pins,
-  "fingers" => fingers.map { |k, v| [k[0], k[4], k[5], v] }.sort })
+result = { "matched" => matched, "unknown_resistors" => unknown, "pins" => pins,
+  "fingers" => fingers.map { |k, v| [k[0], k[4], k[5], v] }.sort }
+result["bad_fins"] = bad_fins if pitch
+puts "RESULT " + JSON.generate(result)

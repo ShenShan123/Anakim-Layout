@@ -10,6 +10,7 @@ from functools import lru_cache
 import math
 
 from anakim_layout.tech import Tech
+from . import finfet
 from .geometry import Cell, Pin, snap
 
 
@@ -67,14 +68,17 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
     r, layers = tech.mos, tech.layers
     if kind not in ("nmos", "pmos") or fingers < 1:
         raise ValueError(f"invalid transistor {kind} with {fingers} fingers")
+    if split and (fingers < 4 or fingers % 2):
+        raise ValueError("a split strip needs two equal groups of at least two fingers")
+    if tech.fin_pitch:
+        cell, gate, s, d = finfet.strip(tech, kind, width, fingers, split)
+        return _bars(cell, tech, gate, s, d, fingers, split)
     if width < max(r.contact_pad, r.via_top) or width % (2 * tech.grid):
         raise ValueError(f"unsupported {tech.name} channel width {width} nm")
     contact = tech.cut["contact"][0]
     pitch = tech.length + max(r.contact_pad, contact + 2 * r.poly_gap)
     diff_width = fingers * pitch + max(r.contact_pad, r.via_top) + 2 * r.diff_enclosure
     slots = max(5 if split else 3, math.ceil((diff_width + 2 * r.implant + tech.cell_gap) / tech.slot))
-    if split and (fingers < 4 or fingers % 2):
-        raise ValueError("a split strip needs two equal groups of at least two fingers")
     name = f"{kind}_w{width}_nf{fingers}"
     cell = Cell("AB_" + name if split else name, slots)
     cx = slots * tech.pitch
@@ -121,6 +125,13 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
         for x in _array(center, gate_width, max(r.contact_pad, r.via_bottom) + r.met1_space, via_margin):
             _stack(cell, tech, x, gate.y)
     s, d = Pin(source - half, source + half), Pin(drain - half, drain + half)
+    return _bars(cell, tech, gate, s, d, fingers, split)
+
+
+def _bars(cell, tech, gate, s, d, fingers, split):
+    """Share the access pattern between planar and fin devices."""
+    slots, cx = cell.slots, cell.slots * tech.pitch
+    r, layers, group = tech.mos, tech.layers, fingers // 2
     edge = tech.pitch - tech.riser_end
     end = slots * tech.slot - edge
     if split:
@@ -158,6 +169,8 @@ def centroid_half(tech, kind, width, fingers, shared_source):
     # Degeneration needs separate diffusion and independent source straps.
     unit = transistor(tech, kind, width, fingers // 2)
     cell = Cell("AB_" + unit.name + "_iso", 2 * unit.slots)
+    if tech.fin_pitch:
+        cell.info = dict(nfin=width, fingers=fingers)
     cell.arrays.append((unit, 0, 0, 2, 1, unit.slots * tech.slot, 0))
     count = min((unit.slots - 1) // 2, (fingers + 7) // 8)
     cols = [round(i * (unit.slots - 2) / (2 * count - 1)) for i in range(2 * count)]
@@ -172,6 +185,8 @@ def centroid_half(tech, kind, width, fingers, shared_source):
 @lru_cache(maxsize=256)
 def guard_ring(tech: Tech, width: int, height: int, well: bool, *, deep=False) -> Cell:
     """Shared tap around an opening with lower left at (0, 0). Connect all four corners."""
+    if tech.fin_pitch:
+        return finfet.taps(tech, width, height, well, False)
     r, layers = tech.mos, tech.layers
     kind = "deep" if deep else "n" if well else "p"
     cell = Cell(f"ring_{kind}_{width}_{height}", 0)
@@ -216,6 +231,8 @@ def guard_ring(tech: Tech, width: int, height: int, well: bool, *, deep=False) -
 @lru_cache(maxsize=256)
 def isolated_ring(tech: Tech, width: int, height: int) -> Cell:
     """Local p-well tap, deep n-well tied to VDD, and surrounding substrate tap."""
+    if tech.fin_pitch:
+        return finfet.taps(tech, width, height, False, True)
     iso = tech.isolation
     cell = Cell(f"isolated_{width}_{height}", 0)
     for pin, offset in (("B", 0), ("VDD", iso.deep_tap), ("VSS", iso.substrate_tap)):

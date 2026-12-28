@@ -1,15 +1,60 @@
 {
   "klayout": "KLayout 0.29.12",
-  "layouts": 7490,
-  "passed": 7490,
+  "layouts": 7710,
+  "passed": 7710,
   "clean": true,
   "topologies": 7077,
   "total_area_um2": {
+    "asap7": 25915883.871402,
     "freepdk45": 85729547.695875,
     "gf180mcu": 76832210.4759,
     "sky130": 39547029.85945
   },
   "classes_passed": {
+    "asap7": [
+      "adc",
+      "bandgap",
+      "biasref",
+      "buck",
+      "chargepump",
+      "clockbank",
+      "comparator",
+      "converter",
+      "currentdac",
+      "currentport",
+      "currentstage",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "flash",
+      "gainbank",
+      "gainstage",
+      "lcstage",
+      "ldo",
+      "linearizer",
+      "lna",
+      "mixer",
+      "mux",
+      "opamp",
+      "ota",
+      "pa",
+      "passbank",
+      "powergate",
+      "rdac",
+      "receiver",
+      "rfstage",
+      "samplebank",
+      "sampler",
+      "sensor",
+      "sensorhub",
+      "shunt",
+      "slicer",
+      "transmitter",
+      "tuning",
+      "vco",
+      "voltageamp"
+    ],
     "freepdk45": [
       "adc",
       "bandgap",
@@ -115,6 +160,19 @@
     ]
   },
   "decks": {
+    "asap7": {
+      "drc": {
+        "file": "asap7.drc",
+        "sha256": "3c7c1c8ee9e90a2ed83eea0bfcfe0c082a47c93e50b37ed8931014ef1630a205",
+        "options": {},
+        "process_data_sha256": "30848598e17ca8b7b22aef0e5251dc2b517131be783d6662481fe9b2ea7b1a2d"
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "process_data_sha256": "30848598e17ca8b7b22aef0e5251dc2b517131be783d6662481fe9b2ea7b1a2d"
+      }
+    },
     "freepdk45": {
       "drc": {
         "file": "freepdk45.drc",
@@ -124,7 +182,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
+        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
         "process_data_sha256": "6db1fc1c31eed18a57a0c2533667d1c40a839f58e507f0ef0f5981396271627e"
       }
     },
@@ -142,7 +200,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
+        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
         "process_data_sha256": "e80c09a2b30b2adee6027b4817284c373ae6f97e668689b0b649796a5b7807ac"
       }
     },
@@ -154,12 +212,65 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "32232a5348bd8bda199717f00e4440690e1097efa09202eb856763c94c732d53",
+        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
         "process_data_sha256": "130864d8c8043f941253f2661d9ec25828bc1ec05c7f21e4541ba58608c55e98"
       }
     }
   },
   "negative_controls": {
+    "asap7": {
+      "drc": {
+        "FIN.W.1a": 2,
+        "FIN.W.1": 1,
+        "GATE.W.1": 2,
+        "ACTIVE.W.1": 1,
+        "ACTIVE.W.2": 1,
+        "ACTIVE.AUX.1": 1,
+        "SDT.W.1": 1,
+        "M2.W.1": 1,
+        "V2.M3.EN.2": 1,
+        "V2.AUX.1": 2,
+        "V2.M3.AUX.2": 2,
+        "RVT.1": 1,
+        "SDT.LISD.AUX.4": 1,
+        "SDT.ACTIVE": 1,
+        "ACTIVE.SDT": 1,
+        "PLATE.1": 1,
+        "RES.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "missing_fin": [
+          "fin geometry differs from active channels"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
     "freepdk45": {
       "drc": {
         "metal2_OFFGRID": 4,
@@ -293,31 +404,39 @@
     }
   },
   "stricter_lvs": {
+    "asap7/bank_sensorhub_direct_104": {
+      "resistor_tolerance": 0.005,
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+    },
+    "asap7/sys_sensorhub_direct_96": {
+      "resistor_tolerance": 0.005,
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+    },
     "freepdk45/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     },
     "freepdk45/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     },
     "gf180mcu/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     },
     "gf180mcu/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     },
     "sky130/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     },
     "sky130/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "900954c66cef987e09f4988b1b5ad790cc713f62a1c2cc60442d63f8305081be"
+      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
     }
   },
   "batch_size": 64,
-  "drc_runs": 215
+  "drc_runs": 251
 }

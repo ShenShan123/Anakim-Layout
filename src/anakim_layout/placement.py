@@ -60,7 +60,7 @@ def _bank(tech, devices, pairs, local):
     """Share a tap only between devices of the same polarity and body potential."""
     kind, body = devices[0].kind, devices[0].b
     well = kind == "pmos"
-    isolated = not well and body != "VSS" and "dnwell" in tech.layers
+    isolated = not well and body != "VSS" and "pwell" not in tech.layers
     # Nest the matched branches around one axis, with the differential
     # inputs innermost. A lone tail or bias device sits on the axis.
     by_name = {m.name: m for m in devices}
@@ -91,7 +91,10 @@ def _bank(tech, devices, pairs, local):
     below = tech.row_gap - min(b[1] for b in bounds)
     above = tech.row_gap + max(b[3] for b in bounds)
     width = (sum(c.slots for c in cells) + 1) * tech.slot
-    height = math.ceil((above + below) / (2 * tech.grid)) * 2 * tech.grid
+    if tech.fin_pitch:
+        below = math.ceil(below / tech.fin_pitch) * tech.fin_pitch
+    step = tech.fin_pitch or 2 * tech.grid
+    height = math.ceil((above + below) / step) * step
     ring = isolated_ring(tech, width, height) if isolated else guard_ring(tech, width, height, well)
     left, low, right, high = ring.bounds()
     margin = tech.isolation.substrate_tap if isolated else 0
@@ -103,7 +106,8 @@ def _bank(tech, devices, pairs, local):
         taps = [(body, "B", 0), ("VDD", "VDD", tech.slot), ("VSS", "VSS", margin)]
     else:
         taps = [(body, "N", 0)]
-        if body == ("VDD" if well else "VSS"):
+        # ASAP7 V1 cuts require the upper M2 bar to retain its drawn width.
+        if not tech.fin_pitch and body == ("VDD" if well else "VSS"):
             block.rail = body, ring.pins["N"].y0 - high, ring.pins["N"].y - high
     for net, pin, offset in taps:
         for x in (origin - offset, origin + width + offset):

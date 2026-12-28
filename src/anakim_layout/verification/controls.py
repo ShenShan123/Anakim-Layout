@@ -43,6 +43,16 @@ def _bad_geometry(tech: Tech, path: Path):
         box("met2", 26, 0, 5, 5)
         box("met2", 32, 0, .13, 5)          # insufficient spacing to a wide plate
         box("poly", 34, 0, .04, 1)          # below minimum poly width
+    elif tech.fin_pitch:
+        box("fin", 14, 0, .108, .006)
+        box("poly", 15, 0, .019, .12)
+        box("diff", 16, 0, .1, .025)
+        box("sdt", 17, 0, .022, .054)
+        box("met2", 18, 0, .016, .12)
+        box("via2", 19, 0, .018, .018)      # missing both landings
+        box("lvt", 20, 0, .2, .2)          # only RVT is released
+        box("met1res", 21, 0, .1, .1)
+        box(tech.marker, 22, 0, .1, .1)
     lib.write_gds(str(path))
 
 
@@ -60,10 +70,11 @@ def check(tech: Tech) -> dict:
             raise RuntimeError(f"{tech.name} DRC control failed: {result}")
         checks = {"drc": result["violations"], "lvs": {}}
         # This fixture has two pairs of inputs and both passive types.
-        c = circuit.load("dual_stage", tech.name, dict(width=2000, rtk=8, rlk=16))
+        width = 4 if tech.fin_pitch else 2000
+        c = circuit.load("dual_stage", tech.name, dict(width=width, rtk=8, rlk=16))
         good = work / "good.gds"
         layout.write_gds(c, tech, good)
-        ref = reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000)
+        ref = reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000, fin_pitch_nm=tech.fin_pitch)
         fingers = verify.finger_groups(c, tech)
 
         def compare(name, gds):
@@ -103,8 +114,14 @@ def check(tech: Tech) -> dict:
                 pins["IP"].text, pins["IM"].text = "IM", "IP"
             lib.write_gds(str(bad))
             compare(fault, bad)
-        for name, width, count in (("width", 1600, 1), ("fingers", 1000, 2)):
-            mos = [replace(c.mos[0], width=width, fingers=count), *c.mos[1:]]
+        if tech.fin_pitch:
+            lib = gdstk.read_gds(str(good))
+            device = next(cell for cell in lib.cells if cell.name.startswith("nmos_"))
+            device.remove(next(p for p in device.polygons if (p.layer, p.datatype) == tech.layers["fin"]))
+            lib.write_gds(str(bad))
+            compare("missing_fin", bad)
+        for name, size, count in (("width", 3 if tech.fin_pitch else 1600, 1), ("fingers", width // 2, 2)):
+            mos = [replace(c.mos[0], width=size, fingers=count), *c.mos[1:]]
             layout.write_gds(replace(c, mos=mos), tech, bad)
             compare(name, bad)
         # Move one NMOS from the substrate into a source-tied p-well.

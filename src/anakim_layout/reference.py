@@ -93,13 +93,16 @@ def elements(topology: str, sizes: dict):
             yield (words[0][0].upper(), name, net_name(resolve(words[1])), net_name(resolve(words[2])), value)
 
 
-def spice(topology: str, sizes: dict, ports: list, length_um: float) -> str:
+def spice(topology: str, sizes: dict, ports: list, length_um: float, *, fin_pitch_nm=None) -> str:
+    """Emit per-finger sizes. KLayout's MOS4 W is the drawn channel height for a FinFET."""
     lines = [f".SUBCKT {topology.upper()} {' '.join(ports)}"]
     for e in elements(topology, sizes):
         name = e[1].replace(".", "_").upper()
         if e[0] == "M":
             _, _, d, g, s, b, kind, width, count = e
-            lines.append(f"M{name} {d} {g} {s} {b} {kind.upper()} L={length_um}U W={width / 1000:.4f}U M={count}")
+            nfin = f" NFIN={width}" if fin_pitch_nm else ""
+            height = width * (fin_pitch_nm or 1)
+            lines.append(f"M{name} {d} {g} {s} {b} {kind.upper()} L={length_um}U W={height / 1000:.4f}U{nfin} M={count}")
         else:
             lines.append(f"{e[0]}{name} {e[2]} {e[3]} {e[4]:.8g} {'RES' if e[0] == 'R' else 'CAP'}")
     return "\n".join([*lines, f".ENDS {topology.upper()}", ""])

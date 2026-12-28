@@ -43,3 +43,17 @@ KLayout DRC decks under src/anakim_layout/verification/decks/
   https://eda.ncsu.edu/freepdk/freepdk45/
   https://github.com/baichen318/FreePDK45/tree/a75cb116a3efd1d3ae05b695285452e6ffbc7ca5/FreePDK45
   No Calibre rules, technology files or model cards are distributed here.
+
+  asap7.drc
+  Adapted from flow/platforms/asap7/drc/asap7.lydrc in OpenROAD-flow-scripts.
+  https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts
+  Source SHA-256 dc78ccd8b2b30498f25ef885c2c28a9c2a565c38cb30a87460282c8a36c7765d
+  Copyright (c) 2021, laurentc2. The BSD 2-Clause license is retained
+  in the deck. Anakim-Layout uses the rules through M3 in a flat batch
+  runset, supplies layer numbers from tech.py, separates joined rule names
+  and descriptions, and adds RVT, fin, contact and passive checks.
+  New FinFET geometry follows the ASAP7 r1p7 design rule manual.
+  https://github.com/The-OpenROAD-Project/asap7_pdk_r1p7
+  The nominal BEOL estimates use Table II of Clark et al., "Design Flows
+  and Collateral for the ASAP7 7nm FinFET Predictive Process Design Kit".
+  https://pages.hmc.edu/harris/research/asap7.pdf

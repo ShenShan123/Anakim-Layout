@@ -31,7 +31,7 @@ class Mos:
     g: str
     s: str
     b: str
-    width: int  # nm per finger
+    width: int  # Released size per finger in the process unit (nm or fins)
     fingers: int
 
 
@@ -143,7 +143,7 @@ def modules() -> dict:
 
 @lru_cache
 def blocks() -> dict:
-    """SKY130 cores and buffered variants from the optional building-block registry."""
+    """Cores and buffered variants from the optional building-block registry."""
     return _registry("blocks.json")
 
 

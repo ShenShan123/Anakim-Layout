@@ -93,19 +93,24 @@ def input_geometry(library, top, bounds, tech=SKY130):
         return nets.make_polygon_layer(library.layer(*tech.layers[name]), name)
 
     poly, diff = mask("poly"), mask("diff")
+    if tech.fin_pitch:
+        poly = poly - mask("gcut")
     metals = [mask(f"met{i}") for i in range(1, 6)]
-    chain = [poly, mask("contact"), metals[0]]
+    cuts = [mask("contact")]
+    chain = [poly, mask("lig")] if tech.fin_pitch else [poly]
+    chain.extend([cuts[0], metals[0]])
     for i, metal in enumerate(metals):
         layer, _ = tech.layers[f"met{i + 1}"]
         nets.connect(metal, nets.make_text_layer(library.layer(layer, tech.layers["label"][1]), f"L{i}"))
         if i:
-            chain.extend([mask(f"via{i}"), metal])
+            cuts.append(mask(f"via{i}"))
+            chain.extend([cuts[-1], metal])
     for layer in chain:
         nets.connect(layer)
     for a, b in zip(chain, chain[1:]):
         nets.connect(a, b)
     nets.extract_netlist()
-    gates, areas, cuts, edge = {}, {}, {}, {}
+    gates, areas, cut_counts, edge = {}, {}, {}, {}
     for net in next(nets.netlist().each_circuit()).each_net():
         if net.name not in ("IP", "IM"):
             continue
@@ -122,7 +127,7 @@ def input_geometry(library, top, bounds, tech=SKY130):
             bbox += layer.bbox()
         edge[net.name] = min(bbox.left - bounds.left, bounds.right - bbox.right,
                              bbox.bottom - bounds.bottom, bounds.top - bbox.top)
-        cuts[net.name] = sum(nets.shapes_of_net(net, v, True).count() for v in chain[1::2])
+        cut_counts[net.name] = sum(nets.shapes_of_net(net, v, True).count() for v in cuts)
     if gates.keys() != {"IP", "IM"}:
         return {}
 
@@ -141,7 +146,7 @@ def input_geometry(library, top, bounds, tech=SKY130):
                 centroid_distance_um=round(((ax - bx)**2 + (ay - by)**2)**0.5 * library.dbu, 6),
                 ip_metal_um2=round(areas["IP"] * library.dbu**2, 6),
                 im_metal_um2=round(areas["IM"] * library.dbu**2, 6),
-                metal_mismatch_pct=round(mismatch, 3), ip_cuts=cuts["IP"], im_cuts=cuts["IM"],
+                metal_mismatch_pct=round(mismatch, 3), ip_cuts=cut_counts["IP"], im_cuts=cut_counts["IM"],
                 ip_edge_um=round(edge["IP"] * library.dbu, 6), im_edge_um=round(edge["IM"] * library.dbu, 6))
 
 

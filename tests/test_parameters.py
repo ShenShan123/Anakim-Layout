@@ -152,7 +152,7 @@ def test_readback_measures_channels_even_when_the_cell_name_is_unchanged(tmp_pat
     gds = tmp_path / "altered.gds"
     info = layout.write_gds(c, tech, gds)
     lib = gdstk.read_gds(str(gds))
-    cell = next(part for part in lib.cells if part.name.startswith("nmos_w"))
+    cell = next(part for part in lib.cells if part.name.startswith("nmos_"))
     diff, = (p for p in cell.polygons if (p.layer, p.datatype) == tech.layers["diff"])
     diff.scale(1, 0.5)
     lib.write_gds(str(gds))
@@ -220,8 +220,9 @@ def test_cached_landing_changes_and_array_roundtrip(tech, tmp_path):
     cache = layout.SweepCache()
     array = batch.BlockArray()
     total = 0
-    for width in (600, 1000, 2000):
-        sizes = dict(inp=width, mir=1500, tail=3000, drive=2500, sink=600, ccpf=1)
+    for width in ((1, 4, 9) if tech.fin_pitch else (600, 1000, 2000)):
+        sizes = (dict(inp=width, mir=5, tail=12, drive=9, sink=1, ccpf=1) if tech.fin_pitch
+                 else dict(inp=width, mir=1500, tail=3000, drive=2500, sink=600, ccpf=1))
         c = circuit.load("nested_miller", tech.name, sizes)
         reference.check_instances(c)
         gds = tmp_path / f"{width}.gds"

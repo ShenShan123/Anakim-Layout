@@ -126,9 +126,10 @@ def test_category_batch_keeps_individual_schematics_and_gds(monkeypatch, tmp_pat
                                       "--batch-size", "8", "--out", str(tmp_path)])
     assert cli.main() == 0
     summary = json.loads((tmp_path / "summary.json").read_text())
-    assert summary["classes_passed"] == {"sky130": ["lna", "vco"], "freepdk45": ["lna", "vco"]}
-    assert summary["passed"] == 4 and summary["drc_runs"] == 2
-    for pdk, cat in product(("sky130", "freepdk45"), ("lna", "vco")):
+    processes = ("sky130", "freepdk45", "asap7")
+    assert summary["classes_passed"] == {p: ["lna", "vco"] for p in processes}
+    assert summary["passed"] == 6 and summary["drc_runs"] == 3
+    for pdk, cat in product(processes, ("lna", "vco")):
         name = "ai_" + cat
         work = tmp_path / pdk / cat / name
         record = json.loads((work / "result.json").read_text())

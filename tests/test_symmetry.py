@@ -24,7 +24,8 @@ from anakim_layout.verification import parameters
 def test_reflected_cell_masks(tech, name, expected, tmp_path):
     sizes = next(parameters.combinations(name, tech.name))
     if name == "ota_5t":
-        sizes.update(inp=3000, minp=8, mir=3000, mmir=3)
+        width = 12 if tech.fin_pitch else 3000
+        sizes.update(inp=width, minp=8, mir=width, mmir=3)
     c = circuit.load(name, tech.name, sizes)
     path = tmp_path / "pairs.gds"
     info = layout.write_gds(c, tech, path)

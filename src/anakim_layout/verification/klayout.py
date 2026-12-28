@@ -20,16 +20,19 @@ DRC_DECKS = {
     "sky130": (DECKS / "sky130.lydrc", {}),
     "gf180mcu": (DECKS / "gf180mcu.drc", dict(run_mode="flat", metal_top="9K", metal_level="5LM", mim_option="B", thr=1)),
     "freepdk45": (DECKS / "freepdk45.drc", {}),
+    "asap7": (DECKS / "asap7.drc", {}),
 }
 LVS_DECK = DECKS / "anakim.lvs"
 # Distinct rule names emitted by the packaged decks with the options above.
-RULE_COUNTS = {"sky130": 381, "gf180mcu": 696, "freepdk45": 80}
+RULE_COUNTS = {"sky130": 381, "gf180mcu": 696, "freepdk45": 80, "asap7": 161}
 # Sanity checks on the FEOL, interconnect, capacitor and grid sections.
 REQUIRED_RULES = {
     "sky130": {"licon.7", "m1.1", "m1.2", "via.4a", "capm.3", "m1_OFFGRID"},
     "gf180mcu": {"DF.14_3.3V", "M2.1", "M2.2a", "V2.3b", "MIMTM.3", "metal2_OFFGRID"},
     "freepdk45": {"WELL.1", "VT.1", "ACTIVE.4", "POLY.1", "CONTACT.1", "METAL2.1", "METAL2.2",
                   "METAL2.4", "METAL2.9", "PLATE.1", "POLYRES.1", "metal2_OFFGRID"},
+    "asap7": {"FIN.W.1", "GATE.W.1", "ACTIVE.W.1", "SDT.W.1", "M2.W.1", "V2.AUX.1",
+              "RVT.1", "RES.1", "PLATE.1"},
 }
 
 
@@ -51,7 +54,7 @@ def drc(tech: Tech, gds: Path, work: Path, timeout: int = 600) -> dict:
     work, gds = Path(work).resolve(), Path(gds).resolve()
     work.mkdir(parents=True, exist_ok=True)
     script, options = DRC_DECKS[tech.name]
-    if tech.name == "freepdk45":
+    if tech.name in ("freepdk45", "asap7"):
         options = dict(options, process_data=_process_data(tech))
     report, log = work / "drc.lyrdb", work / "drc.log"
     report.unlink(missing_ok=True)
@@ -81,12 +84,15 @@ def _process_data(tech: Tech) -> str:
     capacitors = {"CPLT": [tech.plate["area"], tech.plate["edge"]]}
     if tech.mim:
         capacitors["CMIM"] = [tech.mim["area"], tech.mim["edge"]]
-    return json.dumps({
+    data = {
         "name": tech.name,
         "layers": {**tech.layers, "marker": tech.marker},
         "resistors": {r.name: r.widths for r in tech.resistors},
         "capacitors": capacitors,
-    }, sort_keys=True, separators=(",", ":"))
+    }
+    if tech.fin_pitch:
+        data.update(fin_pitch=tech.fin_pitch, fin_width=tech.mos.fin_width)
+    return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
 
 def deck_info(tech: Tech) -> dict:
@@ -94,7 +100,7 @@ def deck_info(tech: Tech) -> dict:
     script, options = DRC_DECKS[tech.name]
     data_hash = sha256(_process_data(tech).encode()).hexdigest()
     drc = {"file": script.name, "sha256": sha256(script.read_bytes()).hexdigest(), "options": options}
-    if tech.name == "freepdk45":
+    if tech.name in ("freepdk45", "asap7"):
         drc["process_data_sha256"] = data_hash
     return {
         "drc": drc,
@@ -145,7 +151,7 @@ def _compare(deck, tech, gds, sch, log, expected_fingers, ports, timeout):
     if error is None and len(found) != 1:
         error = f"expected one LVS result, found {len(found)}"
     if error is None:
-        return read_result(found[0], expected_fingers, ports, sch, db, ext)
+        return read_result(found[0], expected_fingers, ports, sch, db, ext, fin_pitch=tech.fin_pitch)
     return dict(clean=False, error=error, reasons=re.findall(r"^ERROR.*$", text, re.M)[:3])
 
 
@@ -154,10 +160,21 @@ def retryable_mismatch(result):
     return result["error"] is None and result["reasons"] in (["netlists differ"], ["LVS database errors"])
 
 
-def read_result(text, expected_fingers, ports, sch, db, ext):
+def read_result(text, expected_fingers, ports, sch, db, ext, *, fin_pitch=None):
     """KLayout can return a match while recording explicit net pairing errors in the database."""
     try:
         result = compare_result(json.loads(text), expected_fingers, ports)
+        if fin_pitch:
+            if type(result.get("bad_fins")) is not bool:
+                raise ValueError("missing fin geometry check")
+            # KLayout compares MOS4 W. Also check the source NFIN annotation
+            # so a changed fin count cannot hide behind an unchanged W.
+            for line in sch.read_text().splitlines():
+                if line.startswith("M"):
+                    fields = dict(s.split("=") for s in line.split()[6:])
+                    fins = int(fields["NFIN"])
+                    if fins < 1 or fields["W"] != f"{fins * fin_pitch / 1000:.4f}U":
+                        raise ValueError("inconsistent NFIN and drawn width")
         database = db.read_bytes()
         extracted = ext.read_bytes()
         if not database.startswith(b"#%lvsdb-klayout") or not database.rstrip().endswith(b")") or not extracted:
@@ -184,6 +201,8 @@ def compare_result(result, expected_fingers, ports):
         reasons.append("netlists differ")
     if result["unknown_resistors"]:
         reasons.append("resistor of unknown width")
+    if result.get("bad_fins"):
+        reasons.append("fin geometry differs from active channels")
     if sorted(result["pins"]) != sorted(ports):
         reasons.append(f"pins {sorted(set(result['pins']) ^ set(ports))}")
     if sorted(map(tuple, result["fingers"])) != sorted(map(tuple, expected_fingers)):
@@ -192,7 +211,7 @@ def compare_result(result, expected_fingers, ports):
 
 
 def finger_groups(circuit, tech: Tech) -> list:
-    """Expected [polarity, width, length, count], merging devices that share all nets and the same width."""
+    """Expected [polarity, size per finger, length in nm, count]. Size uses the released unit."""
     groups = Counter()
     for m in circuit.mos:
         groups[(m.kind.upper(), tuple(sorted((m.s, m.d))), m.g, m.b, m.width)] += m.fingers

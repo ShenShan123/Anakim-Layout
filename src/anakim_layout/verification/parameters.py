@@ -10,6 +10,7 @@ import gdstk
 
 from anakim_layout import circuit, reference
 from anakim_layout.devices.mos import centroid_half, transistor
+from anakim_layout.tech import TECHS
 
 
 @lru_cache
@@ -35,7 +36,10 @@ def axes(name, pdk):
     if name in circuit.pending_templates() and name in circuit.blocks() and pdk != "sky130":
         raise ValueError(f"no template for {name} on {pdk}")
     cat = graph["class"]
-    widths = _config(f"ota_5t/{pdk}")["pilot_sizes"]
+    pilot = _config(f"ota_5t/{pdk}")
+    if pdk in TECHS and pilot["size_unit"] != TECHS[pdk].size_unit:
+        raise ValueError(f"{pdk} size unit differs from the pilot grid")
+    widths = pilot["pilot_sizes"]
     collection = _config("collection")
     if cat == "ota":
         options = [(width, 1) for width in widths]
@@ -125,13 +129,26 @@ def _check_channels(cell, tech, mos):
         layer, datatype = tech.layers[name]
         return cell.get_polygons(layer=layer, datatype=datatype)
 
-    gates = gdstk.boolean(polygons("diff"), polygons("poly"), "and", precision=0.001)
+    poly = polygons("poly")
+    if tech.fin_pitch:
+        poly = gdstk.boolean(poly, polygons("gcut"), "not", precision=.001)
+    gates = gdstk.boolean(polygons("diff"), poly, "and", precision=0.001)
     if len(gates) != mos.fingers:
         raise ValueError(f"wrong finger count for {mos.name} in {cell.name}")
+    height = mos.width * (tech.fin_pitch or 1)
     for gate in gates:
         (x0, y0), (x1, y1) = gate.bounding_box()
-        if (round(1000 * (x1 - x0)), round(1000 * (y1 - y0))) != (tech.length, mos.width):
+        if (round(1000 * (x1 - x0)), round(1000 * (y1 - y0))) != (tech.length, height):
             raise ValueError(f"wrong channel dimensions for {mos.name} in {cell.name}")
+        if tech.fin_pitch:
+            # Measure every crossing. ACTIVE height alone cannot detect a missing fin.
+            fins = gdstk.boolean(gate, polygons("fin"), "and", precision=.001)
+            inset = (tech.fin_pitch - tech.mos.fin_width) // 2
+            actual = sorted((round((b - y0) * 1000), round((d - b) * 1000), round((c - a) * 1000))
+                            for (a, b), (c, d) in (f.bounding_box() for f in fins))
+            expected = [(inset + i * tech.fin_pitch, tech.mos.fin_width, tech.length) for i in range(mos.width)]
+            if actual != expected:
+                raise ValueError(f"wrong fin count or dimensions for {mos.name} in {cell.name}")
 
 
 def check_readback(c, tech, path, geometry):
@@ -173,6 +190,8 @@ def check_readback(c, tech, path, geometry):
             cell = halves.get(m.name) or transistor(tech, m.kind, m.width, m.fingers)
             if ref.cell_name != cell.name:
                 raise ValueError(f"wrong MOS dimensions for {m.name}")
+            if tech.fin_pitch and (rec.get("nfin"), rec.get("fingers")) != (m.width, m.fingers):
+                raise ValueError(f"wrong fin or finger metadata for {m.name}")
             if ref.cell_name not in measured:
                 _check_channels(ref.cell, tech, m)
                 measured.add(ref.cell_name)

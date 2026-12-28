@@ -42,7 +42,9 @@ def _audit_index(root, cells, decks):
         assert {r["category"] for r in examples} == categories
         # Schematic corner results in the source release, independent of layout checks.
         exceptions = {"sky130": {"clockbank": 0, "tuning": 0, "receiver": 0, "transmitter": 0},
-                      "freepdk45": {"pa": 2, "receiver": 0, "transmitter": 1}}
+                      "freepdk45": {"pa": 2, "receiver": 0, "transmitter": 1},
+                      "asap7": {"currentport": 0, "currentstage": 0, "lcstage": 0, "passbank": 0,
+                                "receiver": 0, "slicer": 0, "transmitter": 1, "tuning": 0}}
         for r in examples:
             assert int(r["functional_corners"]) == exceptions.get(pdk, {}).get(r["category"], 3)
         controls = summary["negative_controls"][pdk]
@@ -54,8 +56,8 @@ def test_fixed_release(expanded_cells):
     root = ROOT / "docs/release"
     cells = circuit.selected_cells(circuit.topologies(), TECHS)
     rows = _audit_index(root, cells, {p: verify.deck_info(t) for p, t in TECHS.items()})
-    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7490
-    assert sum(r["representative"] == "True" for r in rows) == 97
+    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7710
+    assert sum(r["representative"] == "True" for r in rows) == 139
     with (ROOT / "docs/expanded/index.csv").open() as stream:
         previous = list(csv.DictReader(stream))
     assert [r for r in rows if (r["topology"], r["pdk"]) in expanded_cells] == previous
@@ -75,20 +77,25 @@ def test_fixed_release(expanded_cells):
         assert int(r["design_ids"]) == circuit.release_cells()[r["topology"], r["pdk"]]
 
 
-def test_freepdk45_extremes():
+@pytest.mark.parametrize("pdk,topologies,endpoints,designs,released", [
+    ("freepdk45", 211, 4258, 251756, 163831),
+    ("asap7", 220, 4298, 251824, 163946),
+])
+def test_process_extremes(pdk, topologies, endpoints, designs, released):
     root = ROOT / "docs/release"
-    summary = json.loads((root / "freepdk45-extremes.json").read_text())
-    with (root / "freepdk45-extremes.csv").open() as stream:
+    summary = json.loads((root / f"{pdk}-extremes.json").read_text())
+    with (root / f"{pdk}-extremes.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    pdk = "freepdk45"
     tree = circuit.topologies()
     cells = circuit.selected_cells(tree, {pdk})
-    assert len(rows) == len(cells) == 211
+    assert len(rows) == len(cells) == topologies
     assert {(r["topology"], r["pdk"]) for r in rows} == cells
     assert summary["clean"] and summary["extremes"] and not summary["errors"]
-    assert summary["tested"] == sum(int(r["tested"]) for r in rows) == 4258
-    assert summary["design_ids"] == sum(int(r["design_ids"]) for r in rows) == 251756
-    assert summary["released"] == sum(int(r["released"]) for r in rows) == 163831
+    assert summary["tested"] == sum(int(r["tested"]) for r in rows) == endpoints
+    assert summary["design_ids"] == sum(int(r["design_ids"]) for r in rows) == designs
+    assert summary["released"] == sum(int(r["released"]) for r in rows) == released
+    if pdk == "asap7":
+        assert summary["negative_controls"][pdk]["lvs"]["missing_fin"] == ["fin geometry differs from active channels"]
     assert summary["decks"] == {pdk: verify.deck_info(TECHS[pdk])}
     assert verify.REQUIRED_RULES[pdk] <= summary["negative_controls"][pdk]["drc"].keys()
     sources = circuit.source_hashes(tree, [r["topology"] for r in rows])
@@ -256,7 +263,8 @@ def _audit_layout(root, row, benches, tmp_path, current=None):
                     assert common[name] == masks
         else:
             assert _device_masks(old, tech) == _device_masks(new, tech)
-    assert reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000) == (work / "reference.cir").read_text()
+    ref = reference.spice(c.topology, c.sizes, c.ports, tech.length / 1000, fin_pitch_nm=tech.fin_pitch)
+    assert ref == (work / "reference.cir").read_text()
     lib = gdstk.read_gds(str(gds))
     top, = lib.top_level()
     (x0, y0), (x1, y1) = top.bounding_box()

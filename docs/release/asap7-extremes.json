@@ -1,0 +1,132 @@
+{
+  "clean": true,
+  "errors": 0,
+  "checks": [
+    "generated",
+    "drc_clean",
+    "lvs_clean"
+  ],
+  "python_extractions": 0,
+  "tested": 4298,
+  "released_only": false,
+  "extremes": true,
+  "klayout": "KLayout 0.29.12",
+  "design_ids": 251824,
+  "released": 163946,
+  "classes": {
+    "asap7": [
+      "adc",
+      "bandgap",
+      "biasref",
+      "buck",
+      "chargepump",
+      "clockbank",
+      "comparator",
+      "converter",
+      "currentdac",
+      "currentport",
+      "currentstage",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "flash",
+      "gainbank",
+      "gainstage",
+      "lcstage",
+      "ldo",
+      "linearizer",
+      "lna",
+      "mixer",
+      "mux",
+      "opamp",
+      "ota",
+      "pa",
+      "passbank",
+      "powergate",
+      "rdac",
+      "receiver",
+      "rfstage",
+      "samplebank",
+      "sampler",
+      "sensor",
+      "sensorhub",
+      "shunt",
+      "slicer",
+      "transmitter",
+      "tuning",
+      "vco",
+      "voltageamp"
+    ]
+  },
+  "negative_controls": {
+    "asap7": {
+      "drc": {
+        "FIN.W.1a": 2,
+        "FIN.W.1": 1,
+        "GATE.W.1": 2,
+        "ACTIVE.W.1": 1,
+        "ACTIVE.W.2": 1,
+        "ACTIVE.AUX.1": 1,
+        "SDT.W.1": 1,
+        "M2.W.1": 1,
+        "V2.M3.EN.2": 1,
+        "V2.AUX.1": 2,
+        "V2.M3.AUX.2": 2,
+        "RVT.1": 1,
+        "SDT.LISD.AUX.4": 1,
+        "SDT.ACTIVE": 1,
+        "ACTIVE.SDT": 1,
+        "PLATE.1": 1,
+        "RES.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "missing_fin": [
+          "fin geometry differs from active channels"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  },
+  "decks": {
+    "asap7": {
+      "drc": {
+        "file": "asap7.drc",
+        "sha256": "3c7c1c8ee9e90a2ed83eea0bfcfe0c082a47c93e50b37ed8931014ef1630a205",
+        "options": {},
+        "process_data_sha256": "30848598e17ca8b7b22aef0e5251dc2b517131be783d6662481fe9b2ea7b1a2d"
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "process_data_sha256": "30848598e17ca8b7b22aef0e5251dc2b517131be783d6662481fe9b2ea7b1a2d"
+      }
+    }
+  }
+}

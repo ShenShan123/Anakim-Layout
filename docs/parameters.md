@@ -2,7 +2,9 @@
 
 ## Fixed release
 
-The [current sweep](release/index.csv) covers one design for each of 7,490 supported topology and process pairs. Across SKY130, GF180MCU and FreePDK45 there are 837,372 released design IDs. The physical grids contain 58,637,970 combinations, including unreleased combinations. The full grid has 45,624 combinations of axis endpoints.
+The [current sweep](release/index.csv) covers one design for each of 7,710 supported topology and process pairs. Across SKY130, GF180MCU, FreePDK45 and ASAP7 there are 1,089,196 released design IDs. The physical grids contain 70,145,088 combinations, including unreleased combinations. The full grid has 49,922 combinations of axis endpoints.
+
+The [ASAP7 sizing sweep](release/asap7-extremes.csv) passed readback, DRC and LVS on all 4,298 endpoint combinations across 220 topologies. The width axis is a count of fins per finger, with the OTA multiplicity linked to that count. Readback measures the individual FIN crossings. See the [summary](release/asap7-extremes.json) and [FinFET geometry](asap7.md).
 
 The [FreePDK45 sizing sweep](release/freepdk45-extremes.csv) checked all 4,258 endpoint combinations across 211 topologies, including mixed extremes. All passed GDS readback, DRC and LVS. See the [summary](release/freepdk45-extremes.json) and [model assumptions](freepdk45.md).
 
@@ -64,7 +66,7 @@ The axes come from `configs/spaces` in the dataset. The process-specific `ota_5t
 
 ## Checks
 
-- The release reader requires a single TT, FF and SS observation per design ID with identical topology, process and sizes. It rejects fractional finger counts and channel widths in nanometres. The reference reader derives the block interface from the original hierarchy, including explicit sense terminals and voltage references inside behavioral expressions.
+- The release reader requires a single TT, FF and SS observation per design ID with identical topology, process and sizes. It rejects fractional multiplicities, fin counts and planar channel widths in nanometres. The reference reader derives the block interface from the original hierarchy, including explicit sense terminals and voltage references inside behavioral expressions.
 - Generation checks the physical instance list against the original schematic. The writer checks the process grid. Readback checks GDS references, labeled ports and the sum of the recorded contributions of each passive. It intersects diffusion and poly in each distinct MOS cell to measure gate count, length and width, including nested strips in common-centroid pairs.
 - Block DRC uses the packaged decks and process settings. Layouts are placed at integer micrometre offsets with approximately 100 µm between blocks. A single violation or incomplete report fails the batch.
 - The packaged LVS deck extracts one layout at a time against its own schematic, including a check of the MOS finger groups before simplification. Each comparison requires a new extracted netlist and LVS database.

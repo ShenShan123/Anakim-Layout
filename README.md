@@ -1,20 +1,21 @@
 # Anakim-Layout
 
-Generate hierarchical GDSII from the Anakim phase1 and phase5 releases and verify each block with KLayout. The package includes planar MOS devices, contact arrays and tap rings adapted from gLayout, on-chip passives, a placer, a channel router and the verification decks. It runs without a separate gLayout or ALIGN checkout.
+Generate hierarchical GDSII from the Anakim phase1 and phase5 releases and verify each block with KLayout. The package includes planar MOS devices, contact arrays and tap rings adapted from gLayout, ASAP7 FinFETs, on-chip passives, a placer, a channel router and the verification decks. It runs without a separate gLayout or ALIGN checkout.
 
 [Release results](docs/release/README.md) · [Layout index](docs/release/index.csv) · [Verification summary](docs/release/summary.json) · [Sizing coverage](docs/parameters.md) · [Class representatives](src/anakim_layout/config/representatives.json) · [Contributor guide](AGENTS.md)
 
-The fixed Anakim release covers **7,077 topologies in 42 categories**. All **7,490** supported topology and process pairs passed GDS readback, KLayout DRC and LVS at one released sizing each. The generator reads each phase's `cells.csv` to find the available processes and sizing counts. It checks the release graphs against `circuits/*/*/dut.sp`. The `smoke/` simulations and `shared/` testbenches are outside this inventory.
+The fixed Anakim release covers **7,077 topologies in 42 categories**. All **7,710** supported topology and process pairs passed GDS readback, KLayout DRC and LVS at one released sizing each. The generator reads each phase's `cells.csv` to find the available processes and sizing counts. It checks the release graphs against `circuits/*/*/dut.sp`. The `smoke/` simulations and `shared/` testbenches are outside this inventory.
 
 | Process | Classes | Released topologies | Examples in the default run |
 | --- | ---: | ---: | ---: |
 | SKY130 | 42 | 7,077 | 42 |
 | GF180MCU | 24 | 202 | 24 |
 | [FreePDK45](docs/freepdk45.md) | 31 | 211 | 31 |
+| [ASAP7](docs/asap7.md) | 42 | 220 | 42 |
 
-The [index](docs/release/index.csv) lists paths relative to the output directory of an `--all` run. Filter on `representative=True` to find the 97 default examples. FreePDK45 uses [two process-specific examples](src/anakim_layout/config/process_representatives.json) because the default mixer and voltage amplifier have only SKY130 sizes.
+The [index](docs/release/index.csv) lists paths relative to the output directory of an `--all` run. Filter on `representative=True` to find the 139 default examples. [Process-specific choices](src/anakim_layout/config/process_representatives.json) cover 13 ASAP7 classes and two FreePDK45 classes where the usual example has no released sizes.
 
-The [earlier sweep](docs/expanded/index.csv) covered 1,906 pairs in 33 categories. All 1,906 GDS hashes match the new build. The 2,129 building blocks in the [preview audit](docs/coverage/README.md) now have released designs. For the nine additional categories, [all 1,464 distinct released physical inputs](docs/release/sizes.csv) passed readback, DRC and LVS.
+The [earlier sweep](docs/expanded/index.csv) covered 1,906 pairs in 33 categories. All 1,906 GDS hashes match the new build. The 2,129 building blocks in the [preview audit](docs/coverage/README.md) now have released designs. For the nine additional categories, [all 1,464 distinct released SKY130 physical inputs](docs/release/sizes.csv) passed readback, DRC and LVS.
 
 ## Compact layouts with matched devices
 
@@ -30,6 +31,8 @@ The floorplan search tries one or two facing rows, different resistor folds, cap
 
 PMOS groups with different body nets occupy separate n-wells. On SKY130 and GF180MCU, a non-substrate NMOS body gets its own p-well with a local tap, a deep n-well tied to VDD and an outer substrate tap tied to VSS. SKY130 defines the p-well by an opening in the n-well mask. GF180MCU uses LVPWELL. FreePDK45 uses explicit tapped p-wells and n-wells with the VTG implant. Its [block model](docs/freepdk45.md) treats separate well regions as separate body nets.
 
+[ASAP7](docs/asap7.md) draws 20 nm gates crossing one to twelve fins per finger. Each bank has dedicated body taps. The block extractor treats enclosed openings in the well mask as separate substrate regions. This assumption preserves the body connections in 19 circuits with independently biased NMOS devices. Physical substrate isolation remains unverified.
+
 The router places labeled ports on either horizontal end of the channel. Disjoint nets can share a track, and a standalone MOS bank can use its tap bar as the supply trunk. The search minimizes the routed bounding-box area among the candidates it evaluates, with shorter wiring breaking ties. The search is bounded and does not prove a global minimum.
 
 The index and each `result.json` give the GDS bounding-box dimensions in `width_nm` and `height_nm`, the area in `area_um2`, the number of horizontal tracks in `routing_tracks` and the gap between rows in `channel_nm`. Check `ports_nm` for the new pin positions. The index includes the GDS SHA-256 and a count of `symmetry_pairs`. In `result.json`, each pair names its left and right instances, role and vertical reflection axis `axis_nm`. For a pair with `pattern` set to `ABBA`, the two physical references contain AB and BA respectively. The device named by `left` occupies the outer groups (A) and `right` the inner groups (B). Instance coordinates are GDS reference origins. Apply `mirrored` across the local x axis before `rotation_deg` and translation.
@@ -42,7 +45,7 @@ The [common-centroid benchmark](docs/align/centroid.md) compares actual GDS geom
 
 The [optimized examples](docs/release/optimized.csv) include two new SKY130 selections. The PA and VCO retained function after extraction at TT, SS and FF. The default PA missed the slow-corner threshold and the default VCO lost oscillation at all three corners. See the [paired measurements and limitations](docs/release/README.md#rf-simulations).
 
-The optional Magic extraction and ngspice flow supports SKY130 and GF180MCU. Library runs skip FreePDK45 with a message. The [optimized representatives](docs/optimized/README.md) passed KLayout DRC and LVS on both supported simulation processes. Magic extraction and ngspice retained all 165 functional schematic cases in the original 171 comparisons. The [four additional SKY130 classes](src/anakim_layout/config/additional_representatives.json) brought the total to 177 retained in 183 comparisons. Six cases were already nonfunctional before extraction. The LC stage passed the published startup test. Separate 20 µs tests confirmed a response to two delayed control pulses at every corner and exposed a difference from the schematic.
+The optional Magic extraction and ngspice flow supports SKY130 and GF180MCU. Library runs skip FreePDK45 and ASAP7 with a message. The [optimized representatives](docs/optimized/README.md) passed KLayout DRC and LVS on both supported simulation processes. Magic extraction and ngspice retained all 165 functional schematic cases in the original 171 comparisons. The [four additional SKY130 classes](src/anakim_layout/config/additional_representatives.json) brought the total to 177 retained in 183 comparisons. Six cases were already nonfunctional before extraction. The LC stage passed the published startup test. Separate 20 µs tests confirmed a response to two delayed control pulses at every corner and exposed a difference from the schematic.
 
 The optional Magic and ngspice flow compares verified layouts with independent schematic replays at the released TT, SS and FF conditions. The [non-OTA study](docs/postlayout/families/README.md) covers 245 layouts in 32 classes. Of 511 functional schematic cases, 466 retained function and 45 lost it after extraction. See the [735 comparisons](docs/postlayout/families/results.csv) for corner-level outcomes and extraction limitations.
 
@@ -72,7 +75,11 @@ The default input is `../Anakim-main` relative to the working directory. Set `AN
 # All 211 FreePDK45 topologies at one released size each
 .venv/bin/anakim-layout --pdk freepdk45 --all --batch-size 64 --out build/freepdk45-all
 
-# Largest flash array on all three processes
+# One ASAP7 FinFET layout, or all 220 released ASAP7 topologies
+.venv/bin/anakim-layout --pdk asap7 --topology ota_5t --out build/asap7-ota
+.venv/bin/anakim-layout --pdk asap7 --all --batch-size 64 --out build/asap7-all
+
+# Largest flash array on all four processes
 .venv/bin/anakim-layout --topology sys_flash_edge_128 --out build/flash
 
 # Hierarchical systems only
@@ -106,7 +113,7 @@ The default input is `../Anakim-main` relative to the working directory. Set `AN
 
 The same CLI is available as `python -m anakim_layout`. Use a separate output directory for each run. The CLI replaces `index.csv` and `summary.json` in that directory and returns a nonzero status on failure.
 
-Default selection prefers the most functional schematic corners, then sizes suitable for MIM capacitors, then smaller converter arrays. The design ID breaks ties. The `functional_corners` field describes the source simulations. Physical verification alone cannot establish electrical performance.
+Default selection prefers the most functional schematic corners, then sizes suitable for MIM capacitors, then smaller converter arrays. The MIM preference applies only to SKY130 and GF180MCU. The design ID breaks ties. The `functional_corners` field describes the source simulations. Physical verification alone cannot establish electrical performance.
 
 Use `--optimized` to select [five specific released IDs](src/anakim_layout/config/optimized.json) and refine their placement. Other layouts keep their usual selection. Use `--short-wires` independently to refine a chosen sizing, including an explicit `--design-id`. It tries whole-bank swaps and MIM plate connections within 2% of the compact area estimate. Two [characterized floorplans](src/anakim_layout/config/floorplans.json) apply to specific SKY130 sizes. Specialized array floorplans keep their existing router. Each block report includes `routing_length_nm` and the bottom-plate nets in `mim_bottom`. See the [simulation commands](docs/release/README.md#reproduce) to verify new builds.
 
@@ -134,9 +141,9 @@ The run's `summary.json` records the KLayout version, DRC options and SHA-256 ha
 
 The physical circuit includes every MOS device and the on-chip resistors and capacitors. Nets shared with external or ideal components become labeled pins. See the [circuit boundaries](docs/scope.md) and [per-instance exclusions](src/anakim_layout/config/scope.json).
 
-- KLayout uses the [packaged DRC decks](src/anakim_layout/verification/decks). GF180MCU uses 5LM, 9K top metal and MIM option B. SKY130 enables FEOL, BEOL and grid checks, uses the metal 3 capacitor stack, and applies the tap enclosure check `licon.7` to tap contacts. The [FreePDK45 deck](docs/freepdk45.md) checks the generated layers through metal 3 and the passive recognition markers. Every reported marker fails the block.
-- The generator independently derives the physical instances, omitted elements and block pins from `dut.sp`, including the sense nodes of ideal controlled sources. LVS compares the extracted layout with the flattened reference, checks pin names, checks MOS widths and counts before parallel reduction, and compares nominal passive values within 1% using the [process models](src/anakim_layout/tech.py).
-- The runner checks the KLayout database and extracted netlist for each comparison. Close resistor values can make the ladder pairing ambiguous. The runner retries those mismatches at 0.5% resistance tolerance and requires a clean result. The [release summary](docs/release/summary.json) identifies all four such retries.
+- KLayout uses the [packaged DRC decks](src/anakim_layout/verification/decks). GF180MCU uses 5LM, 9K top metal and MIM option B. SKY130 enables FEOL, BEOL and grid checks, uses the metal 3 capacitor stack, and applies the tap enclosure check `licon.7` to tap contacts. The [FreePDK45](docs/freepdk45.md) and [ASAP7](docs/asap7.md) decks check the generated layers through metal 3 and the passive recognition markers. Every reported marker fails the block.
+- The generator independently derives the physical instances, omitted elements and block pins from `dut.sp`, including the sense nodes of ideal controlled sources. LVS compares the extracted layout with the flattened reference, checks pin names, checks per-finger width or fin count and multiplicity before parallel reduction, and compares nominal passive values within 1% using the [process models](src/anakim_layout/tech.py).
+- The runner checks the KLayout database and extracted netlist for each comparison. Close resistor values can make the ladder pairing ambiguous. The runner retries those mismatches at 0.5% resistance tolerance and requires a clean result. The [release summary](docs/release/summary.json) identifies each retry.
 - GDS readback measures the gate crossings in each distinct MOS cell, checks the recorded contributions of split passives, and verifies the transforms and reflected access vias of matched pairs. The common-centroid benchmark also traces labeled inputs to the gate channels and checks their area-weighted centers.
 - Sweeps run negative controls for deliberate DRC and LVS faults on each process. The control violations in `summary.json` belong to temporary test cells. The layout index reports violations for the actual designs.
 

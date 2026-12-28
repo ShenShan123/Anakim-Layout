@@ -85,12 +85,12 @@ def _generate(row, out, common_centroid, short_wires):
     tech = TECHS[row.pdk]
     models = json.loads((ANAKIM / "data/releases" / row.phase / "models.json").read_text())
     model = models[row.pdk]
-    if model["size_unit"] != "nm" or model["length_nm"] != tech.length:
+    if model["size_unit"] != tech.size_unit or model["length_nm"] != tech.length:
         raise ValueError(f"{row.pdk} geometry differs from the release model")
     c = circuit.load(row.topology, row.pdk, row.sizes)
     reference.check_instances(c)
     dut = Path("circuits") / c.category / c.topology / "dut.sp"
-    ref = reference.spice(c.topology, c.sizes, c.ports, model["length_nm"] / 1000)
+    ref = reference.spice(c.topology, c.sizes, c.ports, model["length_nm"] / 1000, fin_pitch_nm=tech.fin_pitch)
     work = out / row.pdk / c.category / c.topology
     work.mkdir(exist_ok=True, parents=True)
     result = work / "result.json"
@@ -98,7 +98,7 @@ def _generate(row, out, common_centroid, short_wires):
     gds = work / f"{c.topology}.gds"
     geometry = layout.write_gds(c, tech, gds, common_centroid=common_centroid, short_wires=short_wires)
     parameters.check_readback(c, tech, gds, geometry)
-    record = dict(**asdict(row), length_nm=tech.length, model_revision=model["revision"],
+    record = dict(**asdict(row), length_nm=tech.length, size_unit=tech.size_unit, model_revision=model["revision"],
                   source=str(dut), source_sha256=sha256((ANAKIM / dut).read_bytes()).hexdigest(),
                   left_out=c.left_out, gds=gds.name, gds_sha256=sha256(gds.read_bytes()).hexdigest(),
                   short_wires=short_wires, **geometry)

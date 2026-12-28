@@ -93,7 +93,7 @@ def run_lvs(tech, work, cases, *, library=False):
         raise RuntimeError(f"LVS batch failed ({error or 'incomplete report'}) for {manifest}")
     for (stem, circuit), (gds, sch, db, ext), text in zip(cases, files, found, strict=True):
         groups = klayout.finger_groups(circuit, tech)
-        result = klayout.read_result(text, groups, circuit.ports, sch, db, ext)
+        result = klayout.read_result(text, groups, circuit.ports, sch, db, ext, fin_pitch=tech.fin_pitch)
         if klayout.retryable_mismatch(result) and any(p.kind == "R" for p in circuit.passives):
             # Preserve individual databases for ambiguous resistor ladders.
             result = klayout.lvs(tech, gds, sch.read_text(), groups, circuit.ports,
