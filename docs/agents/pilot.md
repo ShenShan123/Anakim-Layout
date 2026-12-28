@@ -30,7 +30,7 @@ The plot shows the extracted output difference at SS (125 °C, 1.8 V). For each 
 
 Follow the [post-layout setup](../postlayout/README.md#run-the-checks). The experiment used generator revision `ddc9c2e`, Anakim `6636d55`, gdstk 0.9.62, KLayout 0.29.12, Magic 8.3.720, open_pdks 196b1cb and ngspice 36. Use the compiled SKY130A technology with its adjacent includes.
 
-The shift and plate controls are research experiments. The following single-process harness temporarily supplies a plan to the GDS writer because the current CLI has no plan input. It checks the starting placement against the normal planner and keeps generation, reference construction, readback, DRC and LVS unchanged. The extra recipe in each output root distinguishes variants that share the same `short_wires` flag.
+The [plan interface](replay.md) now records each selected layout. This Python experiment builds the two parents, then starts each branch from a fresh copy of the short-wire placement. Only the upper offset or the CO binding changes in the recipe. Each branch gets its own routing, GDS readback, DRC and LVS. The shell loop replays each saved plan into an empty directory and compares the bytes.
 
 ```bash
 set -e
@@ -40,56 +40,47 @@ export RUN
 .venv/bin/python - <<'PY'
 import csv, json, os
 from pathlib import Path
-from unittest.mock import patch
-from anakim_layout import build, circuit, layout, placement as p
-from anakim_layout.tech import TECHS
+from anakim_layout import build, circuit, plans
+from anakim_layout.tech import SKY130
 from anakim_layout.verification import controls, klayout
 
 root = Path(os.environ["RUN"])
-with open("docs/release/index.csv") as f:
-    entry, = (r for r in csv.DictReader(f) if (r["pdk"], r["topology"]) == ("sky130", "tg_mux"))
-d, = build.select("mux", {"tg_mux"}, {"sky130"}, entry["design_id"])
-t = TECHS[d.pdk]
+with open("docs/agents/mux.csv") as f:
+    expected = {r["candidate"]: r for r in csv.DictReader(f)}
+d, = build.select("mux", {"tg_mux"}, {"sky130"}, expected["compact"]["design_id"])
 sources = circuit.source_hashes({"tg_mux": "mux"}, {"tg_mux"})
-checks = dict(decks=klayout.deck_info(t), controls=controls.check(t))
+checks = dict(decks=klayout.deck_info(SKY130), controls=controls.check(SKY130))
 (root / "checks.json").write_text(json.dumps(checks, indent=2))
 
-def trial(c, tech, cache=None, **options):
-    pairs = p.match_block(c, common_centroid=True)
-    banks = {b.bank: b for b in p._banks(c.mos, tech, pairs)}
-    _, _, _, (lo, hi, dx) = p._search(c, tech, None, pairs, banks)
-    assert [b.cells[0][0] for b in lo + hi] == ["RL", "CO", "VDD_TAP", "VSS_TAP", "RA", "RB"]
-    if options["short_wires"]:
-        hi = (*hi[:-2], hi[-1], hi[-2])
-    parent = p._rows(lo, hi, dx, tech)
-    assert (parent, p.route(parent, c, tech)) == p.plan(c, tech, **options)
-    plates, = (a for a in p._plate_options(c, tech, lo + hi) if a["CO"].mim_bottom["CO"] == bottom)
-    rows = p._rows((lo[0], plates["CO"]), hi, dx + shift * tech.slot, tech)
-    return rows, p.route(rows, c, tech)
-
-for label, shift, bottom in [("compact", 0, "OUT"), ("short", 0, "OUT"),
-                             ("plus", 1, "OUT"), ("minus", -1, "OUT"), ("plate", 0, "VSS")]:
-    dest = root / label
-    dest.mkdir()
-    recipe = dict(short_wires=label != "compact", shift_slots=shift, co_bottom=bottom)
-    (dest / "recipe.json").write_text(json.dumps(recipe))
-    with patch.object(layout, "plan", trial):
-        row = build.build(d, dest, short_wires=recipe["short_wires"])
-    assert row["passed"] and not circuit.changed_sources({"tg_mux": "mux"}, sources)
-    if label == "compact":
-        assert row["gds_sha256"] == entry["gds_sha256"]
+for label, shift in [("compact", 0), ("short", 0), ("plus", 1), ("minus", -1), ("plate", 0)]:
+    recipe = None
+    if label not in ("compact", "short"):
+        recipe = plans.read(root / "short/sky130/mux/tg_mux/plan.json")["placement"]
+        recipe["offset_nm"] += shift * SKY130.slot
+        if label == "plate":
+            recipe["mim_bottom"]["CO"] = "VSS"
+    row = build.build(d, root / label, short_wires=label != "compact", recipe=recipe)
+    assert row["passed"] and row["gds_sha256"] == expected[label]["gds_sha256"]
+    assert not circuit.changed_sources({"tg_mux": "mux"}, sources)
     print(label, row["gds_sha256"])
 PY
+
+for candidate in compact short plus minus plate
+do
+    block="$RUN/$candidate/sky130/mux/tg_mux"
+    .venv/bin/anakim-layout --replay "$block/plan.json" --out "$RUN/replay/$candidate"
+    cmp "$block/tg_mux.gds" "$RUN/replay/$candidate/sky130/mux/tg_mux/tg_mux.gds"
+done
 ```
 
-Run the paired comparisons in the same shell. `--refine` reduces the transient maximum timestep fourfold for both schematic and extracted runs.
+Run the paired comparisons on the replayed files in the same shell. `--refine` reduces the transient maximum timestep fourfold for both schematic and extracted runs.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
 sky="$PDK_ROOT/sky130A/libs.tech/magic/sky130A.tech"
 for candidate in compact short plus minus plate
 do
-    dir="$RUN/$candidate"
+    dir="$RUN/replay/$candidate"
     for mode in sim refined
     do
         options=()

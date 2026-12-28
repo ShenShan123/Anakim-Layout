@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from anakim_layout import build, circuit
+from anakim_layout import build, circuit, plans
 from anakim_layout.verification import controls, klayout as verify
 from anakim_layout.circuit import ANAKIM, CONFIG
 from anakim_layout.tech import TECHS
@@ -55,6 +55,7 @@ def main():
     parser = argparse.ArgumentParser(prog="anakim-layout", description=__doc__)
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--topology", help="build one named topology")
+    scope.add_argument("--replay", type=Path, help="rebuild and verify an exact plan.json in a fresh output root")
     scope.add_argument("--category", nargs="+", help="build all released topologies in one or more circuit classes")
     scope.add_argument("--all", action="store_true", help="all released topologies instead of one per class")
     scope.add_argument("--modules", action="store_true", help="released hierarchical systems in the module registries")
@@ -72,6 +73,21 @@ def main():
     parser.add_argument("--batch-size", type=int, default=1,
                         help="maximum layouts per shared DRC array, default 1 (individual reports)")
     args = parser.parse_args()
+    replay = None
+    if args.replay:
+        if args.pdk or args.design_id or args.optimized or args.short_wires or args.mirror_only:
+            parser.error("--replay takes sizing, process and placement options from the saved plan")
+        if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+            parser.error("--replay requires a fresh --out directory")
+        try:
+            replay = plans.read(args.replay)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        data = replay["inputs"]
+        args.pdk, args.topology, args.design_id = data["pdk"], data["topology"], data["design_id"]
+        if args.pdk not in TECHS:
+            parser.error("unknown plan process")
+        args.short_wires, args.mirror_only = data["short_wires"], not data["common_centroid"]
     if args.design_id and not (args.topology and args.pdk):
         parser.error("--design-id requires --topology and --pdk")
     if args.jobs < 1:
@@ -86,6 +102,8 @@ def main():
     if args.topology in circuit.pending_sources():
         parser.error(f"{args.topology} is a registered source awaiting release")
     preview = args.templates or args.topology in circuit.pending_templates()
+    if replay is not None and not preview and not args.design_id:
+        parser.error("released plan requires a design ID")
     if preview:
         if args.design_id:
             parser.error("unreleased templates have no design IDs")
@@ -149,15 +167,22 @@ def main():
                                   preferred=preferred)
                       for cat in categories]
             # Two processes can use different representatives of the same class.
-            designs = [r for group in groups for r in group.result() if (r.topology, r.pdk) in cells]
+            try:
+                designs = [r for group in groups for r in group.result() if (r.topology, r.pdk) in cells]
+            except ValueError as exc:
+                parser.error(str(exc))
         evidence = {p: test.result() for p, test in tests.items()}
         if evidence:
             print("DRC and LVS negative controls passed", flush=True)
         tasks = [pool.submit(build.build_group, group, root, common_centroid=not args.mirror_only,
-                             short_wires=args.short_wires, preferred=preferred)
+                             short_wires=args.short_wires, preferred=preferred, replay=replay)
                  for group in build.groups(designs, args.batch_size)]
         for task in as_completed(tasks):
-            for row in task.result():
+            try:
+                results = task.result()
+            except ValueError as exc:
+                parser.error(str(exc))
+            for row in results:
                 if retry := row.pop("stricter_lvs"):
                     retries[f"{row['pdk']}/{row['topology']}"] = retry
                 row["representative"] = (row["topology"], row["pdk"]) in examples
@@ -187,6 +212,8 @@ def main():
         report["optimized"] = {f"{p}/{n}": design for (n, p), design in preferred.items()}
     if args.short_wires:
         report["short_wires"] = True
+    if replay is not None:
+        report["replay"] = dict(version=replay["version"], gds_sha256=replay["gds_sha256"])
     if preview:
         report["template_preview"] = True
     if changed:

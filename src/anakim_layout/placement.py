@@ -13,7 +13,7 @@ from anakim_layout.devices.geometry import Cell, snap
 from anakim_layout.devices.mos import centroid_half, guard_ring, isolated_ring, transistor
 from anakim_layout.devices.passives import capacitors, resistor
 from anakim_layout.matching import Pair, match, match_block
-from anakim_layout.routing import route
+from anakim_layout.routing import Channel, route
 from anakim_layout.tech import Tech
 
 # Targets are width / height. Tall passives can fill the row opposite a
@@ -53,6 +53,33 @@ class Row:
         self.right = x + block.right
         self.height = max(self.height, block.height)
         self.width = x + block.width
+
+
+@dataclass(frozen=True)
+class RoutedPlan:
+    """The winning local groups and their resolved placement and wiring.
+
+    Groups may be shared with the floorplan cache. Reorder or replace whole
+    groups and reroute to make a new plan, leaving their contents untouched.
+    """
+
+    rows: tuple[Row, Row]
+    channel: Channel
+    lower: tuple[Row, ...]
+    upper: tuple[Row, ...]
+    offset_nm: int
+    trunk_multipliers: dict[str, int] = field(default_factory=dict)
+    array: bool = False
+
+
+def route_plan(circuit: Circuit, tech: Tech, lower, upper, offset_nm, *,
+               trunk_multipliers=None, array=False) -> RoutedPlan:
+    """Join trusted device groups and route once, without floorplan search."""
+    lower, upper = tuple(lower), tuple(upper)
+    widths = dict(trunk_multipliers or {})
+    rows = _rows(lower, upper, offset_nm, tech)
+    channel = route(rows, circuit, tech, trunk_multipliers=widths)
+    return RoutedPlan(rows, channel, lower, upper, offset_nm, widths, array)
 
 
 @lru_cache(maxsize=1024)
@@ -325,8 +352,8 @@ def _array_options(tech, passives, banks, parts, pairs):
                 yield {**cells, biggest: [resistor(tech, biggest[1], width_limit=limit)]}, biggest
 
 
-def _array_plan(circuit, tech, common_centroid):
-    """Keep repeated subcircuits beside their ladder taps without enumerating all row splits."""
+def _array_groups(circuit, tech, common_centroid):
+    """Yield whole-array groupings with repeated subcircuits beside their ladder taps."""
     system = circuit.topology in modules()
 
     def slice_name(name):
@@ -369,7 +396,6 @@ def _array_plan(circuit, tech, common_centroid):
         slices = dict(sorted(slices.items(), key=lambda item: position(item[0])))
     pairs = {n: match(group, parts[n], common_centroid=common_centroid) for n, group in slices.items()}
     banks = {n: list(_banks(group, tech, pairs[n])) for n, group in slices.items()}
-    best = None
     seen = set()
     for cells, separate in _array_options(tech, circuit.passives, banks, parts, pairs):
         key = tuple(group[0].name for group in cells.values()), separate
@@ -390,15 +416,13 @@ def _array_plan(circuit, tech, common_centroid):
                     side = int(widths[0] > widths[1])
                 sides[side].append(block)
                 widths[side] += block.width
-        bottom, top = (_join(side, tech) for side in sides)
-        shifted = Row()
-        shifted.append(top, tech.pitch)
-        rows = bottom, shifted
-        channel = route(rows, circuit, tech)
-        cost = _score(rows, channel)
-        if best is None or cost < best[0]:
-            best = cost, rows, channel
-    return best[1], best[2]
+        yield tuple(sides[0]), tuple(sides[1])
+
+
+def _array_plan(circuit, tech, common_centroid):
+    options = (route_plan(circuit, tech, lower, upper, tech.pitch, array=True)
+               for lower, upper in _array_groups(circuit, tech, common_centroid))
+    return min(options, key=lambda plan: _score(plan.rows, plan.channel))
 
 
 @lru_cache
@@ -406,9 +430,13 @@ def _floorplan_constraints():
     return json.loads((CONFIG / "floorplans.json").read_text())
 
 
-def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False):
-    """Find a compact layout and optionally shorten wiring around matched groups."""
-    if circuit.category in ("linearizer", "shunt", "flash", "rdac") or circuit.topology in modules():
+def uses_array(circuit: Circuit) -> bool:
+    return circuit.category in ("linearizer", "shunt", "flash", "rdac") or circuit.topology in modules()
+
+
+def select_plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False) -> RoutedPlan:
+    """Find a compact layout and retain the groups chosen by any wire refinement."""
+    if uses_array(circuit):
         return _array_plan(circuit, tech, common_centroid)
     rule = _floorplan_constraints().get(circuit.pdk, {}).get(circuit.topology) if short_wires else None
     if rule and not rule["sizes"].items() <= circuit.sizes.items():
@@ -427,7 +455,13 @@ def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, shor
         if rule:
             return _characterized(circuit, tech, adjacent[3], best[0], rule)
         return _shorten(circuit, tech, best)
-    return best[1], best[2]
+    return RoutedPlan(best[1], best[2], *best[3])
+
+
+def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False):
+    """Return the placed rows and routing channel for existing layout callers."""
+    selected = select_plan(circuit, tech, cache, common_centroid=common_centroid, short_wires=short_wires)
+    return selected.rows, selected.channel
 
 
 def _score(rows, channel):
@@ -445,8 +479,8 @@ def _swaps(blocks):
         yield tuple(order)
 
 
-def _plate_options(circuit, tech, blocks):
-    """Rebind the two terminals of whole MIM groups without editing the schematic."""
+def _plate_choices(circuit, tech, blocks):
+    """Offer each whole MIM group in its current and opposite orientation."""
     devices = {p.name: p for p in circuit.passives}
     choices = {}
     for block in blocks:
@@ -455,10 +489,16 @@ def _plate_options(circuit, tech, blocks):
             continue
         # Split arrays use the same shape and orientation in every occurrence.
         group = [devices[n] for n in block.mim_bottom]
-        flipped = [replace(p, a=p.b, b=p.a) for p in group]
+        if block.mim_bottom[name] == group[0].a:
+            group = [replace(p, a=p.b, b=p.a) for p in group]
         cells = {("C", group[0].value): [cell]}
-        other, = _passive_blocks(tech, flipped, cells, [pair for pair, _ in block.pairs])
+        other, = _passive_blocks(tech, group, cells, [pair for pair, _ in block.pairs])
         choices[name] = block, other
+    return choices
+
+
+def _plate_options(circuit, tech, blocks):
+    choices = _plate_choices(circuit, tech, blocks)
     for selection in product(*choices.values()):
         yield dict(zip(choices, selection, strict=True))
 
@@ -477,12 +517,12 @@ def _characterized(circuit, tech, seed, compact, rule):
     for plates in _plate_options(circuit, tech, lower + upper):
         if {n: net for b in plates.values() for n, net in b.mim_bottom.items()} != rule["mim_bottom"]:
             continue
-        rows = _rows(order(lower, rule["lower"], plates), order(upper, rule["upper"], plates), dx, tech)
-        channel = route(rows, circuit, tech, trunk_multipliers=rule.get("trunk_multipliers"))
-        area, length = _score(rows, channel)
+        lo, hi = order(lower, rule["lower"], plates), order(upper, rule["upper"], plates)
+        selected = route_plan(circuit, tech, lo, hi, dx, trunk_multipliers=rule.get("trunk_multipliers"))
+        area, length = _score(selected.rows, selected.channel)
         if area * 100 > compact[0] * 102 or length > compact[1]:
             raise ValueError(f"floorplan exceeds compact routing limits for {circuit.topology}")
-        return rows, channel
+        return selected
     raise ValueError(f"floorplan plate connections changed for {circuit.topology}")
 
 
@@ -490,10 +530,10 @@ def _shorten(circuit, tech, best):
     """Trade at most 2% of the compact plan's area for shorter routed interconnect."""
     (area, _), rows, channel, (lower, upper, dx) = best
 
-    def cost(rows, channel):
+    def cost(plan):
         # On ties, prefer supply connections on the lower, substrate-facing plate.
-        signals = sum(n not in ("VSS", "VDD") for r in rows for n in r.mim_bottom.values())
-        return channel.length, _score(rows, channel)[0], signals
+        signals = sum(n not in ("VSS", "VDD") for r in plan.rows for n in r.mim_bottom.values())
+        return plan.channel.length, _score(plan.rows, plan.channel)[0], signals
 
     def candidates():
         for plates in _plate_options(circuit, tech, lower + upper):
@@ -502,14 +542,14 @@ def _shorten(circuit, tech, best):
                 for hi in _swaps(top):
                     yield lo, hi
 
-    winner = cost(rows, channel)
+    selected = RoutedPlan(rows, channel, lower, upper, dx)
+    winner = cost(selected)
     for lo, hi in islice(candidates(), WIRE_TRIALS):
-        trial = _rows(lo, hi, dx, tech)
-        wires = route(trial, circuit, tech)
-        score = cost(trial, wires)
+        trial = route_plan(circuit, tech, lo, hi, dx)
+        score = cost(trial)
         if score[1] * 100 <= area * 102 and score < winner:
-            winner, rows, channel = score, trial, wires
-    return rows, channel
+            winner, selected = score, trial
+    return selected
 
 
 def _rows(lower, upper, dx, tech):

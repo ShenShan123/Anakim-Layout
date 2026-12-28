@@ -9,7 +9,7 @@ import gdstk
 
 from anakim_layout.circuit import Circuit
 from anakim_layout.devices.geometry import Cell, to_gdstk
-from anakim_layout.placement import plan
+from anakim_layout.placement import RoutedPlan, plan, select_plan
 from anakim_layout.tech import Tech
 
 
@@ -35,11 +35,20 @@ def _check_grid(cells, grid):
 
 def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | None = None,
               common_centroid=True, short_wires=False) -> dict:
-    """Write a hierarchical GDS in 1 nm database units. All geometry is on the process grid."""
+    """Select a routed plan and emit its GDS, reusing sweep caches when supplied."""
     if tech.name != circuit.pdk:
         raise ValueError("circuit and layout processes differ")
-    rows, channel = plan(circuit, tech, cache.plans if cache else None, common_centroid=common_centroid,
-                         short_wires=short_wires)
+    selected = select_plan(circuit, tech, cache.plans if cache else None, common_centroid=common_centroid,
+                           short_wires=short_wires)
+    return emit_gds(circuit, tech, path, selected, cache=cache)
+
+
+def emit_gds(circuit: Circuit, tech: Tech, path: Path, selected: RoutedPlan, *,
+             cache: SweepCache | None = None) -> dict:
+    """Emit an already routed plan in 1 nm database units without selecting a floorplan."""
+    if tech.name != circuit.pdk:
+        raise ValueError("circuit and layout processes differ")
+    rows, channel = selected.rows, selected.channel
     wires = Cell(circuit.topology.upper(), 0)
     channel.draw(wires, tech)
     labels = channel.labels
