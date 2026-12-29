@@ -1,6 +1,6 @@
 # Replay a routed plan and inspect its GDS
 
-Each block built with `anakim-layout` now has a `plan.json` beside its GDS and `result.json`. Use the plan to regenerate the exact layout, including a short-wire or characterized result. Use the GDS itself for mask views. The [agent proposal](README.md) describes the later work on editing, evaluation and promotion.
+Each block built with `anakim-layout` now has a `plan.json` beside its GDS and `result.json`. Use the plan to regenerate the exact layout, including a short-wire or characterized result. Use the GDS itself for mask views. Use the [agent worker](worker.md) for bounded editing, evaluation and promotion.
 
 ## Reproduce a block
 
@@ -59,7 +59,7 @@ Here `gds` is the path to the short-wire file. The returned shape IDs correspond
 
 Group IDs include the topology, body domain, hierarchical member names and occurrence. Repeated splits of one capacitor share a binding. Trunks use `[left, right, y, width]` in nm. Pins use `[row, x, local_y, landing_via]`. The landing y coordinate is `local_y` on row 0 and `height_nm - local_y` on row 1. Each riser also has a VIA2 at its trunk.
 
-For Python callers, `placement.select_plan` returns the winning groups, resolved rows and channel. `layout.emit_gds` writes that selection directly. `plans.recipe` returns a detached description and `plans.realize` rebuilds and routes it. The [five-candidate pilot](pilot.md#reproduce-in-a-fresh-directory) shows how trusted Python experiments can pass a recipe through `build.build`. Array plans must match a complete generated arrangement. A legacy GDS remains viewable without a plan.
+For Python callers, `placement.select_plan` returns the winning groups, resolved rows and channel. `layout.emit_gds` writes that selection directly. `plans.recipe` returns a detached description and `plans.realize` rebuilds and routes it. The [five-candidate pilot](pilot.md#reproduce-in-a-fresh-directory) shows how trusted Python experiments can pass a recipe through `build.build`. Array plans must match a complete generated arrangement with any [whole-stage permutation](array.md) reapplied. Edited recipes can also record fixed port sides. Both optional fields are omitted for the original plans. A legacy GDS remains viewable without a plan.
 
 ## Check the release
 

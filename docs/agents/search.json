@@ -1,0 +1,112 @@
+{
+  "budget": {
+    "confirmations": 1,
+    "media": 8,
+    "physical": 1,
+    "seconds": 1800,
+    "simulations": 1,
+    "trials": 8
+  },
+  "cases": 100,
+  "false_acceptances": 0,
+  "methods": {
+    "guided": {
+      "attempts": 198,
+      "confirmation_failures": 0,
+      "duplicates": 40,
+      "inconclusive": 0,
+      "inference_cost": null,
+      "inference_tokens": null,
+      "median_seconds": 47.699,
+      "physical_pass": 198,
+      "promoted": 114,
+      "qualified": 176,
+      "recovered": 4,
+      "regressed": 0,
+      "rejected": 0,
+      "routed": 1560,
+      "runs": 200,
+      "seconds": 15042.399,
+      "seconds_per_promotion": 131.951,
+      "simulated": 198,
+      "simulation_pass": 174,
+      "timeouts": 0
+    },
+    "local": {
+      "attempts": 198,
+      "confirmation_failures": 0,
+      "duplicates": 144,
+      "inconclusive": 0,
+      "inference_cost": null,
+      "inference_tokens": null,
+      "median_seconds": 47.2775,
+      "physical_pass": 198,
+      "promoted": 106,
+      "qualified": 176,
+      "recovered": 4,
+      "regressed": 0,
+      "rejected": 0,
+      "routed": 1460,
+      "runs": 200,
+      "seconds": 14361.237,
+      "seconds_per_promotion": 135.483,
+      "simulated": 198,
+      "simulation_pass": 174,
+      "timeouts": 0
+    },
+    "random": {
+      "attempts": 179,
+      "confirmation_failures": 0,
+      "duplicates": 127,
+      "inconclusive": 0,
+      "inference_cost": null,
+      "inference_tokens": null,
+      "median_seconds": 32.0705,
+      "physical_pass": 179,
+      "promoted": 34,
+      "qualified": 178,
+      "recovered": 6,
+      "regressed": 0,
+      "rejected": 0,
+      "routed": 1476,
+      "runs": 200,
+      "seconds": 10193.434,
+      "seconds_per_promotion": 299.807,
+      "simulated": 179,
+      "simulation_pass": 157,
+      "timeouts": 0
+    }
+  },
+  "seeds": [
+    19,
+    73
+  ],
+  "versus_local": {
+    "guided": {
+      "cases": {
+        "loss": 10,
+        "tie": 156,
+        "win": 34
+      },
+      "topologies": {
+        "loss": 4,
+        "mixed": 1,
+        "tie": 44,
+        "win": 14
+      }
+    },
+    "random": {
+      "cases": {
+        "loss": 87,
+        "tie": 97,
+        "win": 16
+      },
+      "topologies": {
+        "loss": 28,
+        "mixed": 11,
+        "tie": 22,
+        "win": 2
+      }
+    }
+  }
+}

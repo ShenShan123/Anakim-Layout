@@ -113,14 +113,19 @@ def _balance_inputs(rows, circuit, tech, tracks, spans, outer, pins):
     return tracks
 
 
-def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
+def wide_nets(circuit):
+    """Nets requiring a double-width trunk even without an explicit override."""
+    return {"VDD", "VSS"} | {net for m in circuit.mos if m.fingers >= 8 for net in (m.s, m.d)}
+
+
+def route(rows, circuit, tech: Tech, *, trunk_multipliers=None, port_sides=None) -> Channel:
     pins = defaultdict(list)
     for index, row in enumerate(rows):
         for net, x, y, via in row.pins:
             pins[net].append((index, x, y, via))
     if missing := set(circuit.ports) - pins.keys():
         raise ValueError(f"unconnected ports {missing}")
-    wide = {"VDD", "VSS"} | {net for m in circuit.mos if m.fingers >= 8 for net in (m.s, m.d)}
+    wide = wide_nets(circuit)
     widths = {net: tech.trunk * (2 if net in wide else 1) for net in pins}
     for net, factor in (trunk_multipliers or {}).items():
         if net not in widths or type(factor) is not int or factor * tech.trunk < widths[net]:
@@ -128,6 +133,11 @@ def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
         widths[net] = factor * tech.trunk
     west = min(row.left for row in rows if row.cells)
     east = max(row.right for row in rows if row.cells)
+    fixed = {}
+    for net, side in (port_sides or {}).items():
+        if net not in circuit.ports or side not in ("west", "east"):
+            raise ValueError(f"invalid port side for {net} in {circuit.topology}")
+        fixed[net] = west if side == "west" else east
     limits = {}
     for net, ends in pins.items():
         xs = [x for _, x, _, _ in ends]
@@ -147,6 +157,7 @@ def route(rows, circuit, tech: Tech, *, trunk_multipliers=None) -> Channel:
         cuts = sorted({nearest, *(round(i * len(ports) / 4) for i in range(1, 4))})
     for cut in cuts:
         sides = {net: west if i < cut else east for i, net in enumerate(ports)}
+        sides.update(fixed)
         spans = [(min(l, sides.get(net, l)), max(r, sides.get(net, r)), net)
                  for net, (l, r) in limits.items()]
         tracks = _pack(spans, widths, tech.space)

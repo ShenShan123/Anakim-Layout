@@ -1,0 +1,102 @@
+[
+  {
+    "condition": "structured",
+    "model": "Codex GPT-6",
+    "seed": 1,
+    "answer": {
+      "trunk_net": "OUT",
+      "riser_net": "VSS",
+      "cut_layer": "via2",
+      "contact": false,
+      "contact_y_nm": 890,
+      "crossing_ns": 11.56256,
+      "mean_uv": 42.12841,
+      "regression_frame": 2,
+      "increase_nm": 800,
+      "winner": 2,
+      "worst_corner": "SS"
+    },
+    "seconds": 53.897,
+    "retries": 0
+  },
+  {
+    "condition": "aligned",
+    "model": "Codex GPT-6",
+    "seed": 1,
+    "answer": {
+      "trunk_net": "OUT",
+      "riser_net": "VSS",
+      "cut_layer": "via2",
+      "contact": false,
+      "contact_y_nm": 890,
+      "crossing_ns": 11.56256,
+      "mean_uv": 42.12841,
+      "regression_frame": 2,
+      "increase_nm": 800,
+      "winner": 2,
+      "worst_corner": "SS"
+    },
+    "seconds": 38.038,
+    "retries": 0
+  },
+  {
+    "condition": "sections",
+    "model": "Codex GPT-6",
+    "seed": 1,
+    "answer": {
+      "trunk_net": "OUT",
+      "riser_net": "VSS",
+      "cut_layer": "via2",
+      "contact": false,
+      "contact_y_nm": 890,
+      "crossing_ns": 11.56256,
+      "mean_uv": 42.12841,
+      "regression_frame": 2,
+      "increase_nm": 800,
+      "winner": 2,
+      "worst_corner": "SS"
+    },
+    "seconds": 36.599,
+    "retries": 0
+  },
+  {
+    "condition": "waveform",
+    "model": "Codex GPT-6",
+    "seed": 1,
+    "answer": {
+      "trunk_net": "OUT",
+      "riser_net": "VSS",
+      "cut_layer": "via2",
+      "contact": false,
+      "contact_y_nm": 890,
+      "crossing_ns": 11.56256,
+      "mean_uv": 42.109135,
+      "regression_frame": 2,
+      "increase_nm": 800,
+      "winner": 2,
+      "worst_corner": "SS"
+    },
+    "seconds": 33.596,
+    "retries": 0
+  },
+  {
+    "condition": "video",
+    "model": "Codex GPT-6",
+    "seed": 1,
+    "answer": {
+      "trunk_net": "OUT",
+      "riser_net": "VSS",
+      "cut_layer": "via2",
+      "contact": false,
+      "contact_y_nm": 890,
+      "crossing_ns": 11.56256,
+      "mean_uv": 42.12841,
+      "regression_frame": 2,
+      "increase_nm": 800,
+      "winner": 2,
+      "worst_corner": "SS"
+    },
+    "seconds": 42.95,
+    "retries": 0
+  }
+]

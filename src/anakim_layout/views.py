@@ -47,7 +47,7 @@ def _bounds(box):
     return [round(v) for corner in box for v in corner]
 
 
-def _shapes(top, legend, viewport):
+def _shapes(top, legend, viewport, channel_only):
     """Use GDS transformations, including rotations, reflections and arrays."""
     left, bottom, right, top_y = viewport
     names = {tuple(style["gds"]): name for name, style in legend.items()}
@@ -72,6 +72,8 @@ def _shapes(top, legend, viewport):
             result[name].append((f"{prefix}-p{index}", cell, instance, gdstk.Polygon(rounded)))
 
     collect(top.get_polygons(depth=0), top.name, None)
+    if channel_only:
+        return result
     for index, ref in enumerate(top.references):
         box = ref.bounding_box()
         if box is not None and visible(box):
@@ -111,11 +113,12 @@ class View:
 
 
 def render(gds: Path, tech: Tech, *, candidate: str | None = None, viewport_nm=None,
-           layers=None, width_px=900) -> View:
+           layers=None, width_px=900, channel_only=False) -> View:
     """Render masks in [left, bottom, right, top] nm or a full-cell overview.
 
     Pass the same explicit viewport and width for aligned comparisons. A final
     fractional row of pixels is padded at the bottom to preserve uniform scale.
+    For a large array overview, channel_only omits all device references.
     """
     if candidate is not None and (not isinstance(candidate, str) or not candidate):
         raise ValueError("invalid candidate ID")
@@ -147,8 +150,10 @@ def render(gds: Path, tech: Tech, *, candidate: str | None = None, viewport_nm=N
                 top=top.name, gds_sha256=digest,
                 units="nm", viewport_nm=list(viewport_nm), width_px=width_px, height_px=height_px,
                 pixel_to_nm=[[step, 0, left], [0, -step, top_y]], layers=list(legend), legend=legend)
+    if channel_only:
+        info["scope"] = "top_cell_polygons"
     info["id"] = sha256(json.dumps(info, sort_keys=True).encode()).hexdigest()
-    masks = _shapes(top, legend, viewport_nm)
+    masks = _shapes(top, legend, viewport_nm, channel_only)
     rect = f'x="{left}" y="{bottom}" width="{width}" height="{height}"'
     lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width_px}" height="{height_px}" '
              f'viewBox="{left} {-top_y} {width} {height}" preserveAspectRatio="xMinYMin meet">',

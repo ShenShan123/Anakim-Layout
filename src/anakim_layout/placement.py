@@ -70,16 +70,19 @@ class RoutedPlan:
     offset_nm: int
     trunk_multipliers: dict[str, int] = field(default_factory=dict)
     array: bool = False
+    port_sides: dict[str, str] = field(default_factory=dict)
+    stage_order: tuple[str, ...] = ()
 
 
 def route_plan(circuit: Circuit, tech: Tech, lower, upper, offset_nm, *,
-               trunk_multipliers=None, array=False) -> RoutedPlan:
+               trunk_multipliers=None, array=False, port_sides=None, stage_order=()) -> RoutedPlan:
     """Join trusted device groups and route once, without floorplan search."""
     lower, upper = tuple(lower), tuple(upper)
     widths = dict(trunk_multipliers or {})
     rows = _rows(lower, upper, offset_nm, tech)
-    channel = route(rows, circuit, tech, trunk_multipliers=widths)
-    return RoutedPlan(rows, channel, lower, upper, offset_nm, widths, array)
+    sides = dict(port_sides or {})
+    channel = route(rows, circuit, tech, trunk_multipliers=widths, port_sides=sides)
+    return RoutedPlan(rows, channel, lower, upper, offset_nm, widths, array, sides, tuple(stage_order))
 
 
 @lru_cache(maxsize=1024)
@@ -352,8 +355,8 @@ def _array_options(tech, passives, banks, parts, pairs):
                 yield {**cells, biggest: [resistor(tech, biggest[1], width_limit=limit)]}, biggest
 
 
-def _array_groups(circuit, tech, common_centroid):
-    """Yield whole-array groupings with repeated subcircuits beside their ladder taps."""
+def _array_slices(circuit):
+    """Assign each device to one array stage, including local ladder taps."""
     system = circuit.topology in modules()
 
     def slice_name(name):
@@ -394,6 +397,12 @@ def _array_groups(circuit, tech, common_centroid):
             return 0
 
         slices = dict(sorted(slices.items(), key=lambda item: position(item[0])))
+    return slices, parts
+
+
+def _array_groups(circuit, tech, common_centroid):
+    """Yield whole-array groupings with repeated subcircuits beside their ladder taps."""
+    slices, parts = _array_slices(circuit)
     pairs = {n: match(group, parts[n], common_centroid=common_centroid) for n, group in slices.items()}
     banks = {n: list(_banks(group, tech, pairs[n])) for n, group in slices.items()}
     seen = set()

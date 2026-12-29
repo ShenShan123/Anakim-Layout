@@ -2,5 +2,7 @@
 
 ## 2026-12-28
 
+- Implemented [verified layout sessions](docs/agents/worker.md) with bounded edits, resumable jobs, linked GDS and waveform views, paired electrical checks and fresh confirmation before promotion.
+- Added whole-stage array moves, passive and bank choices, fixed port sides and [search benchmarks](docs/agents/evaluation.md). All 7,710 release layouts replayed byte-for-byte and 49,922 parameter extremes passed physical checks. The 600 paired search runs had 254 confirmed promotions and zero false acceptances.
 - Added [routed plan replay and aligned GDS views](docs/agents/replay.md). Builds save a versioned `plan.json`, and `--replay` checks the reconstructed routing, ports and GDS hash before repeating block verification. The [mux pilot](docs/agents/pilot.md) now uses saved plans and the regular writer.
 - Updated the [agent layout plan](docs/agents/README.md) to use aligned images, layer sections, 3D views, waveform plots and video during optimization. Added a [mux comparison](docs/agents/pilot.md#reading-the-visual-feedback) from saved GDS and ngspice traces.

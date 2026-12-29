@@ -59,9 +59,15 @@ def recipe(network: circuit.Circuit, selected: p.RoutedPlan) -> dict:
     blocks = selected.lower + selected.upper
     groups = list(_groups(network.topology, blocks))
     split = len(selected.lower)
-    return dict(array=selected.array, lower=groups[:split], upper=groups[split:],
+    spec = dict(array=selected.array, lower=groups[:split], upper=groups[split:],
                 offset_nm=selected.offset_nm, trunk_multipliers=dict(selected.trunk_multipliers),
                 mim_bottom={k: v for block in blocks for k, v in block.mim_bottom.items()})
+    # Leave unedited version 1 records byte-identical.
+    if selected.port_sides:
+        spec["port_sides"] = dict(selected.port_sides)
+    if selected.stage_order:
+        spec["stage_order"] = list(selected.stage_order)
+    return spec
 
 
 def _general_groups(network, tech, spec, common_centroid):
@@ -110,11 +116,40 @@ def _general_groups(network, tech, spec, common_centroid):
     return tuple(tuple(catalog[g["id"]] for g in spec[side]) for side in ("lower", "upper"))
 
 
+def array_stages(network):
+    """Return numbered stages and their original position among fixed groups."""
+    slices, parts = p._array_slices(network)
+    stages = [key for key in slices if re.search(r"\d+$", key)]
+    owners = {device.name: key for key, group in slices.items() for device in (*group, *parts[key])}
+    return stages, list(slices), owners
+
+
+def stage_ranks(stage_info, order):
+    """Return one rank per device. All blocks in a stage must move together."""
+    stages, original, owners = stage_info
+    if not isinstance(order, list) or sorted(order) != sorted(stages):
+        raise ValueError("invalid array stage permutation")
+    ranks = dict(zip(stages, order, strict=True))
+    positions = {ranks.get(key, key): i for i, key in enumerate(original)}
+    return {device: positions[key] for device, key in owners.items()}
+
+
 def _array_groups(network, tech, spec, common_centroid):
-    # Arrays may use a fixed height or a width-limited resistor. Only accept a
-    # complete original arrangement, never an independent edit of one stage.
+    # First place all blocks with the original row balancing and resistor
+    # variant. A stage permutation can only reorder complete slices on both rows.
     requested = spec["lower"] + spec["upper"]
+    ranks = None
+    if "stage_order" in spec:
+        info = array_stages(network)
+        if spec["stage_order"] == info[0]:
+            raise ValueError("redundant array stage permutation")
+        ranks = stage_ranks(info, spec["stage_order"])
     for lo, hi in p._array_groups(network, tech, common_centroid):
+        if ranks is not None:
+            def rank(block):
+                return next(ranks[name] for name, *_ in block.cells if name in ranks)
+
+            lo, hi = (tuple(sorted(row, key=rank)) for row in (lo, hi))
         if len(lo) == len(spec["lower"]) and list(_groups(network.topology, lo + hi)) == requested:
             return lo, hi
     raise ValueError("unknown array placement")
@@ -127,7 +162,8 @@ def realize(network: circuit.Circuit, tech: Tech, spec: dict, *, common_centroid
     try:
         array = p.uses_array(network)
         dx, widths = spec["offset_nm"], spec["trunk_multipliers"]
-        if array is not spec["array"] or (array and (widths or dx != tech.pitch)):
+        if (array is not spec["array"] or (array and (widths or dx != tech.pitch))
+                or (not array and "stage_order" in spec)):
             raise ValueError("unsupported array plan")
         if not spec["lower"] or not all(isinstance(spec[side], list) for side in ("lower", "upper")):
             raise ValueError("invalid plan rows")
@@ -135,7 +171,8 @@ def realize(network: circuit.Circuit, tech: Tech, spec: dict, *, common_centroid
         if (type(dx) is not int or abs(dx) >= 2**31 or
                 (dx % tech.slot != tech.pitch if staggered else dx != 0)):
             raise ValueError("invalid staggered upper offset")
-        if not isinstance(widths, dict) or not isinstance(spec["mim_bottom"], dict):
+        sides = spec.get("port_sides", {})
+        if not isinstance(widths, dict) or not isinstance(spec["mim_bottom"], dict) or not isinstance(sides, dict):
             raise ValueError("invalid plan bindings")
         # GDSII coordinates are signed 32-bit database units. The router also
         # checks net membership and the minimum width for each trunk.
@@ -145,7 +182,8 @@ def realize(network: circuit.Circuit, tech: Tech, spec: dict, *, common_centroid
             lo, hi = _array_groups(network, tech, spec, common_centroid)
         else:
             lo, hi = _general_groups(network, tech, spec, common_centroid)
-        selected = p.route_plan(network, tech, lo, hi, dx, trunk_multipliers=widths, array=array)
+        selected = p.route_plan(network, tech, lo, hi, dx, trunk_multipliers=widths, array=array,
+                                port_sides=sides, stage_order=spec.get("stage_order", ()))
         if _json(recipe(network, selected)) != _json(spec):
             raise ValueError("plan groups, variants or bindings differ from sized circuit")
         return selected
