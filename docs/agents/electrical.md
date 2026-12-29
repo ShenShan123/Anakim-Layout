@@ -4,7 +4,7 @@
 
 Follow the [post-layout setup](../postlayout/README.md#run-the-checks), including the simulation extra, the adjacent Anakim source checkout and the released model cards. Select a headless Tcl build of Magic with `extresist`. The worker uses `MAGIC` and `NGSPICE` if set, or searches `PATH`. It looks under `$PDK_ROOT/{sky130A,gf180mcuC}/libs.tech/magic` for the compiled technology. For a standalone installation set `ANAKIM_MAGIC_TECH` to a directory containing the corresponding `.tech` files and includes. Set these variables on the worker before starting a session and keep them fixed.
 
-The electrical flow supports SKY130 and GF180MCU. A FreePDK45 or ASAP7 session can still verify physical layouts. An electrical requirement for either process stays unmet.
+The worker's electrical flow supports SKY130 and GF180MCU. FreePDK45, ASAP7 and ICsprout55 sessions can verify physical layouts. Electrical requirements on those processes stay unmet. The [ICsprout55 nominal HSPICE comparison](../icsprout55/README.md#simulation) runs separately.
 
 ## Choose conditions and limits
 
@@ -37,7 +37,7 @@ The worker checks the standalone physical evidence before extraction and pins th
 
 [Paired results](cohort.csv) · [Finer-step checks](refined.csv) · [Benchmark driver](../../benchmarks/agent_cohort.py)
 
-The archived study joins the two comparison tables to the [release index](../release/index.csv) on PDK, topology, design ID and GDS SHA-256. Of 261 designs, 170 have exactly TT, SS and FF with reproduced functional schematics and no explicitly lumped nets. Of the 138 using the general planner, 38 belong to topologies represented on at least one process. Reserving all 38 for development leaves 100 test designs across 63 topologies, with 38 SKY130 and 62 GF180MCU cases. These are previously published results, so the test measures retrospective performance.
+The archived study joins the two comparison tables to the [release index](../release/index.csv) and [previous selections](../release/previous.csv) on PDK, topology, design ID and GDS SHA-256. Of 261 designs, 170 have exactly TT, SS and FF with reproduced functional schematics and no explicitly lumped nets. Of the 138 using the general planner, 38 belong to topologies represented on at least one of the original four processes. Reserving all 38 for development leaves 100 test designs across 63 topologies, with 38 SKY130 and 62 GF180MCU cases. These are previously published results, so the test measures retrospective performance.
 
 **Short-wire refinement recovered 2 of the 14 failing designs and retained all 86 previous passes.** Both recoveries were on GF180MCU. The `ag_leung_nmcnr` FF output span fell from 337.31 to 23.45 mV against a 66 mV maximum. The `equalized_latch` SS decision margin rose from 636.06 to 695.94 mV against a 660 mV minimum. Two other designs regained a single corner each. All four changes persisted on fresh plan replays with fourfold smaller maximum transient steps.
 

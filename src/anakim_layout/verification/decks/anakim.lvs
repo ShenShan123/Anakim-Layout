@@ -44,9 +44,10 @@ when "sky130"
   poly = poly_all - rhi
   met1 = met1_all - rlo
   low_terminal = met1
-when "gf180mcu"
-  # Both taps and source/drain regions use COMP. Both resistors use poly.
-  nwell = nwell | (dnwell - mask.call("lvpwell"))
+when "gf180mcu", "icsprout55"
+  # Taps and devices share the active mask. ICsprout55 draws the isolated
+  # p-well as an opening in NW1. GF180 uses a separate LVPWELL layer.
+  nwell = nwell | (dnwell - mask.call("lvpwell")) if layers.key?("lvpwell")
   tap = sd
   sab = mask.call("sab")
   rhi = poly_all & polyres & sab

@@ -9,7 +9,7 @@ from pathlib import Path
 from anakim_layout import circuit, layout, placement, plans, reference
 from anakim_layout.verification import batch, klayout as verify, parameters
 from anakim_layout.circuit import ANAKIM, Design
-from anakim_layout.tech import TECHS
+from anakim_layout.tech import ICS55, ICS55_REVISION, TECHS
 
 
 def _rank(row: Design):
@@ -85,6 +85,8 @@ def _generate(row, out, common_centroid, short_wires, *, refine_wires=False, rep
     tech = TECHS[row.pdk]
     models = json.loads((ANAKIM / "data/releases" / row.phase / "models.json").read_text())
     model = models[row.pdk]
+    if row.pdk == ICS55.name and model["revision"] != ICS55_REVISION:
+        raise ValueError("unexpected ICsprout55 process revision")
     if model["size_unit"] != tech.size_unit or model["length_nm"] != tech.length:
         raise ValueError(f"{row.pdk} geometry differs from the release model")
     c = circuit.load(row.topology, row.pdk, row.sizes)

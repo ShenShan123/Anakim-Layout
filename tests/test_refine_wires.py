@@ -104,8 +104,13 @@ def test_refined_plan_cli_and_replay(tmp_path, monkeypatch):
 def test_analog_comparison_covers_the_release():
     study = compare_analog.RELEASE.parent / "analog"
     layouts = compare_analog.read(study / "layouts.csv")
-    archive = {r["design_id"]: r for r in compare_analog.read(compare_analog.RELEASE / "index.csv")
-               if r["category"] in compare_analog.METRICS}
+    previous = compare_analog.read(compare_analog.RELEASE / "previous.csv")
+    old = {(r["pdk"], r["topology"]): r for r in previous}
+    # This comparison used the four-process release before current_sum.
+    source = [old.get((r["pdk"], r["topology"]), r)
+              for r in compare_analog.read(compare_analog.RELEASE / "index.csv")
+              if r["category"] in compare_analog.METRICS and r["pdk"] != "icsprout55" and r["topology"] != "current_sum"]
+    archive = {r["design_id"]: r for r in source}
     assert len(layouts) == len(archive) == 357
     expected = {}
     for row in layouts:

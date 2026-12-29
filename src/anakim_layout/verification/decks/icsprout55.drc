@@ -1,0 +1,88 @@
+# ICsprout55 v2 1.2 V SVT block checks for the masks emitted by Anakim.
+# Based on the design rule manual and 1233 OS dimensions at c8af2746.
+# This is a KLayout subset. See docs/icsprout55/README.md for scope.
+require "json"
+source($input)
+report("Anakim ICsprout55 block checks", $report)
+layers = JSON.parse($process_data).fetch("layers")
+mask = ->(name) { polygons(*layers.fetch(name)) }
+act, nw, dn, np, pp, po, ct = %w[diff nwell dnwell nplus pplus poly contact].map(&mask)
+m1, v1, m2, v2, m3 = %w[met1 via1 met2 via2 met3].map(&mask)
+res, sab, plate = %w[polyres sab marker].map(&mask)
+
+%w[ACT NW1 DNW NP PP POLY CT M1 V1 M2 V2 M3 POLYRES SAB PLATE].zip(
+  [act, nw, dn, np, pp, po, ct, m1, v1, m2, v2, m3, res, sab, plate]
+).each do |name, layer|
+  layer.ongrid(5.nm).output("#{name}_OFFGRID", "Off the 5 nm grid")
+end
+
+nw.width(470.nm).output("NW1.W", "N-well width")
+nw.space(1000.nm).output("NW1.S", "Clearance for independently biased wells")
+nw.not_interacting(act & np & ct).output("NW1.TAP", "N-well without a contacted N+ tap")
+dn.width(3000.nm).output("DNW.W", "Deep well width")
+dn.space(3500.nm).output("DNW.S", "Deep well spacing")
+(dn.sized(1000.nm) - dn - nw).output("DNW.EN", "Outer N-well enclosure")
+dn.not_interacting(act & pp & ct).output("DNW.TAP", "Missing isolated P+ tap")
+act.width(80.nm).output("ACT.W", "Active width")
+act.space(125.nm).output("ACT.S", "Active separation")
+act.with_area(0...38400).output("ACT.A", "Minimum active area in nm²")
+((act - nw).sized(150.nm) & nw).output("ACT.NW.S", "Active outside NW1 too close")
+((act & nw).sized(150.nm) - nw).output("ACT.NW.EN", "Active enclosure in NW1")
+po.width(60.nm).output("POLY.W", "Poly width")
+po.space(120.nm).output("POLY.S", "Poly spacing")
+po.with_area(0...40000).output("POLY.A", "Minimum poly area in nm²")
+po.separation(act, 50.nm).output("POLY.ACT", "Field poly spacing")
+gate = po & act
+gate.width(100.nm).output("GATE.L", "Anakim gate length lower bound")
+gate.without_bbox_height(120.nm..).output("GATE.W", "Minimum channel width")
+po.enclosing(gate, 140.nm, projection).polygons.without_area(0).output("POLY.EX", "Poly extension")
+act.enclosing(gate, 110.nm, projection).polygons.without_area(0).output("ACT.EX", "Source and drain extension")
+((gate & nw) - pp).output("GATE.P", "PMOS requires P+")
+((gate - nw) - np).output("GATE.N", "NMOS requires N+")
+(np & pp).output("IMPLANT.OVERLAP", "Overlapping N+ and P+")
+(act.sized(120.nm) - (np | pp)).output("IMPLANT.ACT", "Active implant enclosure")
+(po.sized(150.nm) - (np | pp)).output("IMPLANT.POLY", "Poly implant enclosure")
+[np, pp].each do |imp|
+  imp.width(180.nm).output("IMPLANT.W", "Implant width")
+  imp.space(180.nm).output("IMPLANT.S", "Implant spacing")
+  imp.with_area(0...120000).output("IMPLANT.A", "Minimum implant area in nm²")
+end
+
+[[ct, "CT", 120], [v1, "V1", 130], [v2, "V2", 130]].each do |cut, name, gap|
+  cut.without_area(8100).output("#{name}.A", "90 nm square cut")
+  cut.width(90.nm).output("#{name}.W", "Minimum cut width")
+  cut.space(gap.nm).output("#{name}.S", "Cut separation")
+end
+(ct - (act | po)).output("CT.LAND", "Unlanded contact")
+((ct & act).sized(30.nm) - act).output("CT.ACT", "Active enclosure")
+((ct & po).sized(40.nm) - po).output("CT.POLY", "Poly enclosure")
+(ct & act).separation(po, 55.nm).output("CT.GATE", "Active contact to poly")
+(ct & po).separation(act, 65.nm).output("CT.FIELD", "Poly contact to active")
+(ct & gate).output("CT.CHANNEL", "Contact inside channel")
+(ct.sized(40.nm) - m1).output("CT.M1", "M1 enclosure of contact")
+[[v1, "V1", m1, m2, 1], [v2, "V2", m2, m3, 2]].each do |cut, name, low, high, i|
+  (cut.sized(30.nm) - low).output("#{name}.M#{i}", "Lower metal enclosure")
+  (cut.sized(20.nm) - high).output("#{name}.M#{i+1}", "Upper metal enclosure")
+end
+[[m1, "M1", 90, 42000], [m2, "M2", 100, 52000], [m3, "M3", 100, 52000]].each do |metal, name, width, area|
+  metal.width(width.nm).output("#{name}.W", "Minimum metal width")
+  metal.space(width.nm).output("#{name}.S", "Minimum metal spacing")
+  metal.with_area(0...area).output("#{name}.A", "Minimum metal area in nm²")
+  metal.sized(-6000.nm).output("#{name}.MAX", "Metal wider than 12 µm")
+  [[210, 150], [750, 500]].each do |half, gap|
+    wide = metal.sized(-half.nm).sized(half.nm).edges & metal.edges
+    (wide.space(gap.nm) + wide.separation(metal.edges - wide, gap.nm)).output(
+      "#{name}.S#{gap}", "Wide metal spacing")
+  end
+end
+
+res.not_interacting(po).output("POLYRES.BODY", "Missing poly strip")
+((po & res).sized(180.nm) - pp).output("POLYRES.PP", "P+ resistor enclosure")
+(res & (act | ct)).output("POLYRES.CT", "Active or contact inside resistor body")
+(po & res & sab).width(400.nm).output("POLYRES.W", "Blocked poly width")
+sab.space(440.nm).output("SAB.S", "Block spacing")
+sab.width(420.nm).output("SAB.W", "Block width")
+sab.separation(ct, 210.nm).output("SAB.CT", "Block to contact")
+sab.with_area(0...800000).output("SAB.A", "Minimum block area in nm²")
+(plate - (m2 & m3)).output("PLATE.1", "Missing M2 or M3 plate")
+(plate & v2).output("PLATE.2", "Via inside capacitor")

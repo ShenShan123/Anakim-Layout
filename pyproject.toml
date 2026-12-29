@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "anakim-layout"
 version = "0.1.0"
-description = "Generate and verify SKY130, GF180MCU, FreePDK45 and ASAP7 circuit layouts from Anakim releases"
+description = "Generate and verify SKY130, GF180MCU, FreePDK45, ASAP7 and ICsprout55 circuit layouts from Anakim releases"
 readme = "README.md"
 license-files = ["LICENSE", "licenses/*.txt"]
 requires-python = ">=3.10"

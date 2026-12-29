@@ -63,7 +63,7 @@ For Python callers, `placement.select_plan` returns the winning groups, resolved
 
 ## Check the release
 
-The check below compares the new index to the [archived representatives](../release/index.csv), replays all 139 plans and repeats GDS readback. It requires identical GDS bytes and plan hashes. Use `--all` on both commands for all 7,710 blocks. The release used `--batch-size 64` on the full build.
+The check below compares the new index to the [archived representatives](../release/index.csv), replays all 181 plans and repeats GDS readback. It requires identical GDS bytes and plan hashes. Use `--all` on both commands for all 7,760 blocks. The release used `--batch-size 64` on the full build.
 
 ```bash
 .venv/bin/anakim-layout --jobs 6 --out "$run/reps"

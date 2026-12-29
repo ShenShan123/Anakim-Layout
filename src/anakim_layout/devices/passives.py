@@ -100,6 +100,35 @@ def _metal_resistor(cell, tech, x0, width, strips, length):
         cell.pins[pin] = Pin(cy - half, cy + half)
 
 
+def _ics55_poly(cell, tech, x0, width, strips, length, blocked):
+    """P+ poly with the strip ends defined by SAB or by the inner CT edges."""
+    layers = tech.layers
+    pitch = width + tech.strip_gap
+    right = x0 + (strips - 1) * pitch + width
+    gap = 210 if blocked else 0
+    head = gap + 200
+    cell.rect(layers["pplus"], x0 - 200, -head - 200, right + 200, length + head + 200)
+    if blocked:
+        cell.rect(layers["sab"], x0 - 220, 0, right + 220, length)
+    cut = tech.cut["contact"][0]
+    for i in range(strips):
+        x = x0 + i * pitch
+        cell.rect(layers["poly"], x, -head, x + width, length + head)
+        cell.rect(layers["polyres"], x - 200, 0, x + width + 200, length)
+        for sign, edge in ((-1, 0), (1, length)):
+            y = edge + sign * (gap + cut // 2)
+            cell.cuts(tech, "contact", x + 50, y - cut // 2, x + width - 50, y + cut // 2)
+            if sign == 1 and i in (0, strips - 1):
+                name, slot = ("A", 0) if i == 0 else ("B", cell.slots - 1)
+                cx = slot * tech.slot + tech.pitch
+                cell.rect(layers["met1"], x, y - 120, x + width, y + 120)
+                cell.cuts(tech, "via1", x + 50, y - cut // 2, x + width - 50, y + cut // 2)
+                cell.rect(layers["met2"], min(x, cx - 180), y - 120, max(x + width, cx + 180), y + 120)
+                cell.pins[name] = Pin(y - 120, y + 120)
+            elif (i % 2 == 0) == (sign == -1):
+                cell.rect(layers["met1"], x, y - 120, x + pitch + width, y + 120)
+
+
 @lru_cache(maxsize=None)
 def resistor(tech: Tech, value: float, aspect: float = 1, *, height=None, width_limit=None) -> Cell:
     """A folded resistor, or a straight link with opposite-end pads for low resistance."""
@@ -117,6 +146,9 @@ def resistor(tech: Tech, value: float, aspect: float = 1, *, height=None, width_
         return cell
     if tech.name == "freepdk45":
         _contacted_poly(cell, tech, x0, width, strips, length)
+        return cell
+    if tech.name == "icsprout55":
+        _ics55_poly(cell, tech, x0, width, strips, length, style.name == "RHI")
         return cell
     head = {"sky130": 2160 if poly else 1000, "gf180mcu": 900}[tech.name]
     body, contacts = layers["poly"] if poly else layers["met1"], []
@@ -272,10 +304,41 @@ def mim(tech: Tech, value: float, aspect: float = 1) -> Cell:
     return cell
 
 
+def _striped_plate(tech, value, aspect):
+    """Parallel M2/M3 overlaps with separate buses beyond opposite ends."""
+    m, slot = tech.plate, tech.slot
+    area = value / m["area"] * 1e6
+    target = math.sqrt(area * aspect)
+    count = math.ceil(target / m["stripe_max"])
+    w = max(m["side_min"], snap(target / count, slot))
+    h = snap(area / (count * w), tech.grid)
+    pitch = w + m["gap"]
+    left = 2 * slot
+    right = left + (count - 1) * pitch + w
+    cell = Cell(f"platecap_{count}x{w}x{h}", right // slot)
+    m2, m3 = tech.layers["met2"], tech.layers["met3"]
+    for i in range(count):
+        x = left + i * pitch
+        for layer in (m2, m3, tech.marker):
+            cell.rect(layer, x, 0, x + w, h)
+    # The left riser drops onto M2 outside the M3 bus. The right riser
+    # terminates directly on M3. Neither adds to the plate overlap.
+    x = tech.pitch - 120
+    cell.rect(m2, x, -240, right, 0)
+    cell.rect(m2, x, 0, x + 240, h + 240)
+    cell.rect(m3, left, h, right, h + 240)
+    cell.pins = {"A": Pin(h, h + 240), "B": Pin(h, h + 240, via=False)}
+    cell.info = dict(kind="C", style="CPLT", width=w, length=h, units=count, nominal=value,
+                     drawn=count * w * h * m["area"] * 1e-6)
+    return cell
+
+
 @lru_cache(maxsize=None)
 def plate(tech: Tech, value: float, aspect: float = 1) -> Cell:
     """A met3-over-met2 capacitor. A is the lower plate, B the upper."""
     m, layers = tech.plate, tech.layers
+    if "stripe_max" in m:
+        return _striped_plate(tech, value, aspect)
     w, h = _capacitor_sides(m["area"], m["edge"], value, max(m["side_min"], tech.slot + 600),
                             m.get("side_max", 60000), tech.grid, aspect)
     drawn = m["area"] * w * h * 1e-6 + 2 * m["edge"] * (w + h) * 1e-3

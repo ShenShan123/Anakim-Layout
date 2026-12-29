@@ -1,0 +1,193 @@
+{
+  "source_sha256": "b539945306868efeff7a9ce959f04607a9d0239e6a44c4ddfe84afe34c56ad17",
+  "block_deck_sha256": "a33445d596a86dad0a841c9aec5e429da15f856f962d59ddada162d829a25735",
+  "rules": 673,
+  "layouts": 46,
+  "passed": 46,
+  "blocks": {
+    "flash_3b": {
+      "gds_sha256": "8b2ef975a4140224c0223f24813336805b5d5ecd9dc41cc155480e0d82ae8fe2",
+      "violations": {}
+    },
+    "dual_pnp": {
+      "gds_sha256": "17ea2c796865e34312cb5bce24f7168e4d4f514746a020ef7007c9f233a191cb",
+      "violations": {}
+    },
+    "shunt_trim": {
+      "gds_sha256": "94c836bb7f45690a724f391ce68bcf19440c023200217afc752d1c395e9cd47d",
+      "violations": {}
+    },
+    "gap_at_0112": {
+      "gds_sha256": "1d9eb7ba11263bcad820333182df0099c9199555366c543ccd7eb407a74f4b01",
+      "violations": {}
+    },
+    "synchronous_pwm": {
+      "gds_sha256": "591dfd363afb9379fdb62c0f58a905d8fff7a28fcda6f77c15a4e79e4e12f2a4",
+      "violations": {}
+    },
+    "ag_quench": {
+      "gds_sha256": "52f06b833577a47a41c7cf8884bd52760adcbe4a30fccccdb572f566bcdcee94",
+      "violations": {}
+    },
+    "port_at_0814": {
+      "gds_sha256": "be23380fa9c01fce065e1d0c2035a3c5b724362219526f603aa8c4c73fbf7567",
+      "violations": {}
+    },
+    "p_latch": {
+      "gds_sha256": "773dacb9ecf69a7d75919dbfdd6ff7fb08e97e4b1eb5ea456a4a212cb5d204dd",
+      "violations": {}
+    },
+    "flying_cap_2to1": {
+      "gds_sha256": "068ce1c25f631149edb745ed10dd334ed30d505fcd9c7f4674ebd4f5c9629dfa",
+      "violations": {}
+    },
+    "sys_currentdac_steer_8": {
+      "gds_sha256": "dd816f9056def705542cd20bdee4278029082ce469675e10105abcb5e04adad0",
+      "violations": {}
+    },
+    "port_at_0238": {
+      "gds_sha256": "7db28825ce464bf8f3f4f6ea8ab4159e720b09e59a0864b55b2b9cf480529a6a",
+      "violations": {}
+    },
+    "gap_at_0239": {
+      "gds_sha256": "ebb718035df3517646008f4703fd72065a520ef12cee107e9f0cf87787827a8d",
+      "violations": {}
+    },
+    "r2r_3b": {
+      "gds_sha256": "ce0d39574f8e13c2769cb4f34388635fb45e405a9d9e972156d4ca84f2fb964e",
+      "violations": {}
+    },
+    "delay_pair": {
+      "gds_sha256": "37df2985aed68c31636e8e888389e0739418d121dc66fbb51247978fc870c63a",
+      "violations": {}
+    },
+    "dual_stage": {
+      "gds_sha256": "50d4c4023be7e593853c6e066fec746fa7a01bb15c834629488c434c85466243",
+      "violations": {}
+    },
+    "gm_c_biquad": {
+      "gds_sha256": "e73d3695cdd566a7b7654950c20bfca6ea9d44c84bdf0123c73195c81581d334",
+      "violations": {}
+    },
+    "flash_pair_3b": {
+      "gds_sha256": "8c1fa50059f403f5c8fdedfa9d1a5c5933a38667417d96788cebb1dea1b01a59",
+      "violations": {}
+    },
+    "sys_gainbank_open_8": {
+      "gds_sha256": "aff922fdf0aef7366a80896429e9b693fac15558a0cd897304b87f6065cea085",
+      "violations": {}
+    },
+    "gap_at_0009": {
+      "gds_sha256": "2197022cc2bd0c1d9901d8113102888020289a6d2d4bebc8ea51bc612f973aa0",
+      "violations": {}
+    },
+    "blk_at_1410": {
+      "gds_sha256": "a3b6870e82d6c03547f60a520700310fa8f88d36d7f851ba8492a6feb9e10777",
+      "violations": {}
+    },
+    "pmos_feedback": {
+      "gds_sha256": "aeed88efda27df02b090f4bccd7e7d0e127118743b4567c12cccebcd2f6f7b36",
+      "violations": {}
+    },
+    "pmos_input": {
+      "gds_sha256": "590d56a39a37d5a1bea2ae5aa1f4f42e0c21dfde84941104c0e8b9b7ddff7cf8",
+      "violations": {}
+    },
+    "pair_sum_7": {
+      "gds_sha256": "2849e7cc2f6d12884706554ba56715c1f09f3bbddc6015cbc6b05b5bcbc1e950",
+      "violations": {}
+    },
+    "ai_lna": {
+      "gds_sha256": "a99f9c5da219cb345d5637b407f955d68acc0cf626a297b9475d7322d6980a26",
+      "violations": {}
+    },
+    "ai_mixer": {
+      "gds_sha256": "c7be6c9222c7a79b0f799155255764a0f558fd40f671ed2d84ac5cc4dcca1f3c",
+      "violations": {}
+    },
+    "tg_mux": {
+      "gds_sha256": "bf0e0ecef7d491f402783e1eb553c34e21aecc980aad238ef5fdc8616256a8a1",
+      "violations": {}
+    },
+    "miller_2stage": {
+      "gds_sha256": "ef9a66993c8b67c401b3a72d509f4df90c0ca1cae1c1434d286457965f95fc12",
+      "violations": {}
+    },
+    "nested_miller": {
+      "gds_sha256": "a4579133b7cdf199ca60ab5b701904f430aa90736d602ac59d90da7fff7e0822",
+      "violations": {}
+    },
+    "folded_cascode": {
+      "gds_sha256": "a4f299764c7aa5dbee356871b584b85be7ffe8cbc91e524b01ebcfb75dbe7b8c",
+      "violations": {}
+    },
+    "ota_5t": {
+      "gds_sha256": "de85fb2c2f413fb0c0d4e4683bba796e9370f7b722a3bc9e3ddcf2c4daf4823d",
+      "violations": {}
+    },
+    "ai_pa": {
+      "gds_sha256": "3160043dff0c8345bd9e5e08e70a60c0438198c9738e9d29e468368bf7e4d564",
+      "violations": {}
+    },
+    "blk_at_2237": {
+      "gds_sha256": "438e0df38fbbd2ea1d184b48b0623b96fe9818cabae77b207a16457ff79bd355",
+      "violations": {}
+    },
+    "sys_powergate_header_8": {
+      "gds_sha256": "45dcbcc1a70394182aa6b5ab4110d254a38e5e990afa780d4735f45fe1db45f2",
+      "violations": {}
+    },
+    "string_stack_3b": {
+      "gds_sha256": "fc291e8d04eb9c2e3fc6debbafa07a45888e7326e217ce5b6167a2c11385950e",
+      "violations": {}
+    },
+    "ai_receiver": {
+      "gds_sha256": "b0c36cfa9ac30ae2f1c1806393f1902dff9308d637ba2776e3f779ad7e80cdd1",
+      "violations": {}
+    },
+    "port_at_0449": {
+      "gds_sha256": "34e6f64f0f90ce5f411e93d618faa7c09667041b48285373d6cf6609250bd147",
+      "violations": {}
+    },
+    "blk_at_0386": {
+      "gds_sha256": "0535a669a954ab4fe6a7985f842e91572a714ef0b077f90085d0aadbb6870855",
+      "violations": {}
+    },
+    "tg_hold": {
+      "gds_sha256": "609955da53c993d49936db41f1527048b6085262034c501127ba594e4c5f509f",
+      "violations": {}
+    },
+    "bridge_readout": {
+      "gds_sha256": "646c26a4c54e820cd6829f261a6068b1a38dab8b29116c06bfba43bc04a79880",
+      "violations": {}
+    },
+    "sys_sensorhub_direct_8": {
+      "gds_sha256": "3956732d4693e2905afefee93fe1cf2133fda3117487f79be73ff378bafe4726",
+      "violations": {}
+    },
+    "shunt_gated_11": {
+      "gds_sha256": "8d2ec5f3fd9d92c2f0ce66f88e6273ff17f11b3a013832d3bc9009f29f5f44db",
+      "violations": {}
+    },
+    "blk_at_0749": {
+      "gds_sha256": "2b810ddb6cf62e9ce0404c27146d8eaaec9d392a3d1a6f69677bfa5a863d3837",
+      "violations": {}
+    },
+    "ai_transmitter": {
+      "gds_sha256": "3161999feb05f07debb805205f5c39d26eee67a1a509092c0e90c0d184f30bef",
+      "violations": {}
+    },
+    "blk_at_1148": {
+      "gds_sha256": "62ae493e1d63df423fac54100fb139cfec1b0fb30a95a9bdf3cb71b01a010570",
+      "violations": {}
+    },
+    "ai_vco": {
+      "gds_sha256": "bb94cf95a3d1708a268ceaa99c8b6a235f4190cd2b9821d7e607ffcfd227b607",
+      "violations": {}
+    },
+    "ai_csva": {
+      "gds_sha256": "676243b5889cfc9d6eae53bf6f4a61de93d5b0d557cffd7191de789b153d6ffc",
+      "violations": {}
+    }
+  }
+}

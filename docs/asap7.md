@@ -11,7 +11,7 @@ Use the [standard setup](../README.md#setup) with `--pdk asap7`. The generator i
 # Run one representative in each of the 42 classes
 .venv/bin/anakim-layout --pdk asap7 --jobs 6 --out build/asap7-examples
 
-# Build all 220 published topologies at one released size each
+# Build all 221 published topologies at one released size each
 .venv/bin/anakim-layout --pdk asap7 --all --batch-size 64 --jobs 6 --out build/asap7-all
 
 # Sweep the endpoints of every physical sizing axis
@@ -21,7 +21,7 @@ Use the [standard setup](../README.md#setup) with `--pdk asap7`. The generator i
 
 The first command writes `build/asap7-ota/asap7/ota/ota_5t/ota_5t.gds`. The adjacent `result.json` records the released design ID, the original sizes, placement, port locations, GDS hash and verification results.
 
-The [process-specific examples](../src/anakim_layout/config/process_representatives.json) select available ASAP7 designs for 13 classes where the usual example lacks an ASAP7 row. All 220 topologies passed GDS readback, DRC and LVS at one released sizing each. The 251,824 design IDs yield 163,946 distinct physical inputs. The [endpoint sweep](release/asap7-extremes.csv) verified all 4,298 combinations of minimum and maximum parameters, including mixed sizes. The complete parameter grid has 11,507,118 combinations.
+The [process-specific examples](../src/anakim_layout/config/process_representatives.json) select available ASAP7 designs for 13 classes where the usual example lacks an ASAP7 row. All 221 topologies passed GDS readback, DRC and LVS at one released sizing each. The [endpoint sweep](release/asap7-extremes.csv) verified 4,298 combinations in the earlier 220-topology release. The new `current_sum` bandgap passed 16 additional combinations.
 
 ## Reading the sizes
 
@@ -37,7 +37,7 @@ The two inputs share source diffusion in mirrored AB and BA strips. Each half co
 
 The block record has `size_unit` set to `fin`. MOS instances carry `nfin` and `fingers`. Each `lvs.fingers` entry gives polarity, fins per finger, gate length in nm and finger count before parallel reduction. The index counts fingers once per gate, regardless of its number of fins.
 
-Across the 220 selected layouts, a separate measurement of the flattened GDS found 43,987 gate fingers and 238,641 fin crossings. Both counts matched the device records for every block. The check also verified the 54 nm and 27 nm alignment of the transformed gates and fins.
+Across the original 220 selected layouts, a separate measurement of the flattened GDS found 43,987 gate fingers and 238,641 fin crossings. Both counts matched the device records for every block. The check also verified the 54 nm and 27 nm alignment of the transformed gates and fins.
 
 The independent DUT reader writes `NFIN` and `M` in `reference.cir`. KLayout's four-terminal MOS comparator uses `W` for the drawn ACTIVE height, equal to `NFIN × 27 nm`. The runner checks that conversion. Readback measures the actual fin stripes at every gate, and LVS reconstructs the gate area from the fin crossings. The extracted netlist can combine parallel devices. Both netlists are for physical comparison. The drawn height is not the electrical width of a BSIM-CMG device.
 

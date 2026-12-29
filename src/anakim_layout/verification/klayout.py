@@ -21,10 +21,11 @@ DRC_DECKS = {
     "gf180mcu": (DECKS / "gf180mcu.drc", dict(run_mode="flat", metal_top="9K", metal_level="5LM", mim_option="B", thr=1)),
     "freepdk45": (DECKS / "freepdk45.drc", {}),
     "asap7": (DECKS / "asap7.drc", {}),
+    "icsprout55": (DECKS / "icsprout55.drc", {}),
 }
 LVS_DECK = DECKS / "anakim.lvs"
 # Distinct rule names emitted by the packaged decks with the options above.
-RULE_COUNTS = {"sky130": 381, "gf180mcu": 696, "freepdk45": 80, "asap7": 161}
+RULE_COUNTS = {"sky130": 381, "gf180mcu": 696, "freepdk45": 80, "asap7": 161, "icsprout55": 91}
 # Sanity checks on the FEOL, interconnect, capacitor and grid sections.
 REQUIRED_RULES = {
     "sky130": {"licon.7", "m1.1", "m1.2", "via.4a", "capm.3", "m1_OFFGRID"},
@@ -33,6 +34,8 @@ REQUIRED_RULES = {
                   "METAL2.4", "METAL2.9", "PLATE.1", "POLYRES.1", "metal2_OFFGRID"},
     "asap7": {"FIN.W.1", "GATE.W.1", "ACTIVE.W.1", "SDT.W.1", "M2.W.1", "V2.AUX.1",
               "RVT.1", "RES.1", "PLATE.1"},
+    "icsprout55": {"ACT.W", "NW1.TAP", "POLY.W", "CT.LAND", "M2.W", "M2.S", "M2_OFFGRID",
+                   "V2.M2", "V2.M3", "POLYRES.BODY", "PLATE.1"},
 }
 
 
@@ -54,7 +57,7 @@ def drc(tech: Tech, gds: Path, work: Path, timeout: int = 600) -> dict:
     work, gds = Path(work).resolve(), Path(gds).resolve()
     work.mkdir(parents=True, exist_ok=True)
     script, options = DRC_DECKS[tech.name]
-    if tech.name in ("freepdk45", "asap7"):
+    if tech.name in ("freepdk45", "asap7", "icsprout55"):
         options = dict(options, process_data=_process_data(tech))
     report, log = work / "drc.lyrdb", work / "drc.log"
     report.unlink(missing_ok=True)
@@ -100,7 +103,7 @@ def deck_info(tech: Tech) -> dict:
     script, options = DRC_DECKS[tech.name]
     data_hash = sha256(_process_data(tech).encode()).hexdigest()
     drc = {"file": script.name, "sha256": sha256(script.read_bytes()).hexdigest(), "options": options}
-    if tech.name in ("freepdk45", "asap7"):
+    if tech.name in ("freepdk45", "asap7", "icsprout55"):
         drc["process_data_sha256"] = data_hash
     return {
         "drc": drc,

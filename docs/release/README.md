@@ -1,21 +1,26 @@
 # Layouts for the fixed Anakim release
 
-The [layout index](index.csv) and [KLayout report](summary.json) cover **7,710 verified blocks**. Each row identifies one released design. The four process libraries cover 1,089,196 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
+The [layout index](index.csv) and [KLayout report](summary.json) cover **7,760 verified blocks**. Each row identifies one released design. The five process libraries cover 1,095,404 design IDs in the source tables. The [sizing report](../parameters.md) distinguishes those IDs from the combinations that went through physical verification.
 
 | Process | Circuit categories | Topologies | Representatives | Released design IDs |
 | --- | ---: | ---: | ---: | ---: |
-| SKY130 | 42 | 7,077 | 42 | 334,148 |
-| GF180MCU | 24 | 202 | 24 | 251,468 |
-| FreePDK45 | 31 | 211 | 31 | 251,756 |
-| ASAP7 | 42 | 220 | 42 | 251,824 |
+| SKY130 | 42 | 7,078 | 42 | 334,772 |
+| GF180MCU | 24 | 203 | 24 | 252,092 |
+| FreePDK45 | 31 | 212 | 31 | 252,380 |
+| ASAP7 | 42 | 221 | 42 | 252,448 |
+| [ICsprout55](../icsprout55/README.md) | 42 | 46 | 42 | 3,712 |
 
-All 7,077 topologies have SKY130 sizes. The other 633 rows use GF180MCU, FreePDK45 and ASAP7 sizes of the same topologies. The generator keeps the design ID, size per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
+All 7,078 topologies have SKY130 sizes. The other 682 rows use the same topologies on other processes. The generator keeps the design ID, size per finger, multiplicity and terminal network for each selected process. It reads the dataset in place. See the source checkout's `docs/source-audit.md` for attribution and the usage terms for the eight `ampic_*` adaptations.
 
 ## Verification
 
-KLayout 0.29.12 ran 251 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
+KLayout 0.29.12 ran 252 DRC checks, with up to 64 blocks from one process per run. The generator reads back each GDS before it assembles a DRC array. Blocks have 100 µm clearance and use integer micrometre translations. The array builder compares the binary definitions of cells before sharing them. Each member retains its own reference, extracted netlist, LVS database and result. The batch report records the array hash and the member offsets. An incomplete report or any DRC marker fails the batch.
 
-All four processes passed the negative controls. Two sensor hubs on each process required the stricter 0.5% resistor tolerance. We checked all 251 reports, the 7,710 individual LVS databases and netlists, source hashes, port sets, finger groups and batch memberships. All 139 separately verified representatives matched their batched GDS hashes. The 7,490 existing SKY130, GF180MCU and FreePDK45 rows are unchanged, including all 1,906 rows of the [earlier index](../expanded/index.csv). The original library in `layouts/` remains available.
+All five processes passed the negative controls. Two sensor hubs on each of the original four processes required the stricter 0.5% resistor tolerance. All 181 separately built representatives matched their full-build GDS hashes. The full [replay check](../../benchmarks/check_replay.py) reproduced all 7,760 GDS files and plan records byte for byte.
+
+The update added 46 ICsprout55 layouts and the `current_sum` bandgap on the original four processes. Of the previous 7,710 rows, 7,695 were unchanged. Additional released sizes changed the selection for 15 OTA and LDO cases across `git_alfio_raffc_deg`, `git_fan_smc_deg`, `ag_basic` and `git_lead_ldo`. The [previous selections](previous.csv) keep the earlier studies linked to their measured devices and hashes. The original library in `layouts/` remains available.
+
+The [ICsprout55 checks](../icsprout55/README.md) cover all 3,345 released physical inputs and all 470 endpoint combinations. The following two endpoint reports predate the addition of `current_sum`. Its 16 endpoint combinations passed on each of the four processes with released sizes.
 
 The [ASAP7 endpoint sweep](asap7-extremes.csv) passed readback, DRC and LVS on all 4,298 combinations of fin counts, finger multiplicities and other physical parameters. The [summary](asap7-extremes.json) includes a missing-fin control. The [ASAP7 guide](../asap7.md) explains the drawn channel height used by the comparator, the well model and passive estimates.
 

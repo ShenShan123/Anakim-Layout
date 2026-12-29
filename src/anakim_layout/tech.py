@@ -202,4 +202,35 @@ ASAP7 = Tech(
                side_max=2_000_000, clearance=54),
 )
 
-TECHS = {t.name: t for t in (SKY130, GF180, FREEPDK45, ASAP7)}
+# ICsprout55 1P6M, revision c8af2746. Anakim uses the 1.2 V standard-Vt
+# transistors with drawn L=100 nm. POLYres identifies both P+ strip types.
+ICS55_REVISION = "c8af27462417697b366abfd0d438295e0a8517e6"
+ICS55 = Tech(
+    name="icsprout55", length=100, grid=5,
+    mos=Planar(poly_gap=85, poly_end=180, gate_space=120, diff_enclosure=60, implant=180,
+               contact_pad=200, via_bottom=220, via_top=200, met1_space=140, met2_space=200,
+               tap_width=240, tap_implant=180),
+    layers={"diff": (2, 1), "tap": (2, 1), "dnwell": (7, 1), "nwell": (9, 1),
+            "poly": (41, 1), "polyres": (41, 4), "nplus": (52, 1), "pplus": (53, 1),
+            "sab": (71, 1), "contact": (72, 1), "met1": (81, 1), "via1": (91, 1),
+            "met2": (82, 1), "label": (82, 6), "via2": (92, 1), "met3": (83, 1),
+            "via3": (93, 1), "met4": (84, 1), "via4": (94, 1), "met5": (85, 1)},
+    cut={"contact": (90, 150), "via1": (90, 140), "via2": (90, 140),
+         "via3": (90, 140), "via4": (90, 140)},
+    pitch=400, riser=180, riser_end=180, trunk=150, space=200, row_gap=500, cell_gap=540, well=300,
+    isolation=Isolation(well_space=1000, pwell_edge=1000, deep_edge=3000, deep_tap=1800,
+                        substrate_tap=5600, nwell_edge=4100),
+    strip_gap=960, resistor_margin=600, resistor_overhead=800,
+    # R = Rs * (0.9 L - 2 dL) / (0.9 W - 2 dW), using the individual
+    # rpposab and rppo coefficients from the upstream LVS variable table.
+    resistors=(
+        Resistor("RHI", {w: (725.7 * 36.6 / (.9*w - 30.2), 725.7 * 900 / (.9*w - 30.2))
+                          for w in (400, 800, 1200)}, 2000),
+        Resistor("RLO", {w: (0, 10.252 * 900 / (.9*w + 13.2)) for w in (400, 800, 1200)}, 0)),
+    # M2 to M3 through IMD3a and IMD3b1, typical ICT. Capacitance per
+    # drawn square micrometre, including the 0.9 linear shrink.
+    mim=None, plate=dict(area=8.8541878128e-12 * .9**2 * 1e-12 / (50e-9/5 + 70e-9/3),
+                         edge=0.0, side_min=1600, stripe_max=8000, gap=800, clearance=600),
+)
+
+TECHS = {t.name: t for t in (SKY130, GF180, FREEPDK45, ASAP7, ICS55)}

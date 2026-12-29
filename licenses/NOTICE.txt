@@ -44,6 +44,16 @@ KLayout DRC decks under src/anakim_layout/verification/decks/
   https://github.com/baichen318/FreePDK45/tree/a75cb116a3efd1d3ae05b695285452e6ffbc7ca5/FreePDK45
   No Calibre rules, technology files or model cards are distributed here.
 
+  icsprout55.drc
+  Written for Anakim-Layout using ICsprout55 v2 dimensions and layer names.
+  Copyright 2025 ICsprout Integrated Circuit Co., Ltd. (upstream PDK)
+  https://github.com/openecos-projects/icsprout55-pdk/tree/c8af27462417697b366abfd0d438295e0a8517e6
+  The ICsprout55 entries in tech.py use the stream map, nominal resistor
+  coefficients and typical ICT dielectric data. No upstream decks, model
+  cards or libraries are redistributed. The optional Calibre benchmark
+  sets the input GDS and disables chip-edge and density checks on a working
+  copy of the upstream DRC deck for individual blocks.
+
   asap7.drc
   Adapted from flow/platforms/asap7/drc/asap7.lydrc in OpenROAD-flow-scripts.
   https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts

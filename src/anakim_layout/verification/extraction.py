@@ -18,7 +18,8 @@ def _extract(tech, path):
     layout.read(str(path))
     top = layout.top_cell()
     top.flatten(True)
-    if tech.fin_pitch:
+    isolated = tech.name == "icsprout55" and layout.find_layer(*tech.layers["dnwell"]) is not None
+    if tech.fin_pitch or isolated:
         # Create the extent in the same layout so the substrate subtraction
         # stays in KLayout's hierarchical region store.
         extent = layout.layer(db.LayerInfo("substrate_extent"))
@@ -46,7 +47,7 @@ def _extract(tech, path):
         lo = m1 & mask("met1res")
         poly, m1 = poly - hi, m1 - lo
         low_terminal = m1
-    elif tech.name == "gf180mcu":
+    elif tech.name in ("gf180mcu", "icsprout55"):
         tap = sd
         sab = mask("sab")
         hi, lo = poly & polyres & sab, (poly & polyres) - sab
@@ -76,8 +77,14 @@ def _extract(tech, path):
         l2n.connect(bulk)
         ngate, nsd, ptap = (region & bulk for region in (gate & nplus, sd & nplus, tap & pplus))
     else:
-        bulk = db.Region()
-        l2n.register(bulk, "BULK")
+        if isolated:
+            # Keep each tapped opening in NW1 separate from the substrate.
+            dnwell = mask("dnwell")
+            bulk = (l2n.make_polygon_layer(extent, "extent") - dnwell) | (dnwell - well)
+            l2n.connect(bulk)
+        else:
+            bulk = db.Region()
+            l2n.register(bulk, "BULK")
         ngate, nsd, ptap = (region - well for region in (gate & nplus, sd & nplus, tap & pplus))
     psd, ntap = sd & pplus & well, tap & nplus & well
     for kind, active, gates, body in (("NMOS", nsd, ngate, bulk),
@@ -117,7 +124,7 @@ def _extract(tech, path):
         l2n.connect(cap_via, m5)
     l2n.connect(well, ntap)
     l2n.connect(bulk, ptap)
-    if not tech.fin_pitch and "pwell" not in layers:
+    if not tech.fin_pitch and "pwell" not in layers and not isolated:
         l2n.connect_global(bulk, "SUBSTRATE")
         l2n.connect_global(ptap, "SUBSTRATE")
     l2n.connect(m2, l2n.make_text_layer(layout.layer(*layers["label"]), "labels"))
@@ -227,6 +234,11 @@ def check_masks(tech, path, circuit):
     """Check a GDS against an instance list already cross-checked with dut.sp."""
     if not fast_lvs_supported(circuit.topology):
         raise ValueError("use the packaged LVS deck for this family")
+    checked_network(tech, path, circuit)
+
+
+def checked_network(tech, path, circuit):
+    """Extract and validate individual fingers and nominal passives before reduction."""
     extraction = _extract(tech, path)
     top, = extraction.netlist().each_circuit()
     ports = set(circuit.ports)
@@ -261,6 +273,7 @@ def check_masks(tech, path, circuit):
         else:
             raise ValueError(f"unknown device class {kind}")
     check_network(circuit, mos, edges, caps)
+    return mos, edges, caps
 
 
 def check_network(circuit, mos, edges, caps):

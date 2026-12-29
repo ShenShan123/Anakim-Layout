@@ -1,14 +1,15 @@
 {
   "klayout": "KLayout 0.29.12",
-  "layouts": 7710,
-  "passed": 7710,
+  "layouts": 7760,
+  "passed": 7760,
   "clean": true,
-  "topologies": 7077,
+  "topologies": 7078,
   "total_area_um2": {
-    "asap7": 25915883.871402,
-    "freepdk45": 85729547.695875,
-    "gf180mcu": 76832210.4759,
-    "sky130": 39547029.85945
+    "asap7": 25951678.662514,
+    "freepdk45": 85811595.9853,
+    "gf180mcu": 76870435.81675,
+    "icsprout55": 1108021.0322,
+    "sky130": 39558203.167575
   },
   "classes_passed": {
     "asap7": [
@@ -114,6 +115,50 @@
       "sensorhub",
       "shunt"
     ],
+    "icsprout55": [
+      "adc",
+      "bandgap",
+      "biasref",
+      "buck",
+      "chargepump",
+      "clockbank",
+      "comparator",
+      "converter",
+      "currentdac",
+      "currentport",
+      "currentstage",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "flash",
+      "gainbank",
+      "gainstage",
+      "lcstage",
+      "ldo",
+      "linearizer",
+      "lna",
+      "mixer",
+      "mux",
+      "opamp",
+      "ota",
+      "pa",
+      "passbank",
+      "powergate",
+      "rdac",
+      "receiver",
+      "rfstage",
+      "samplebank",
+      "sampler",
+      "sensor",
+      "sensorhub",
+      "shunt",
+      "slicer",
+      "transmitter",
+      "tuning",
+      "vco",
+      "voltageamp"
+    ],
     "sky130": [
       "adc",
       "bandgap",
@@ -169,7 +214,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
         "process_data_sha256": "30848598e17ca8b7b22aef0e5251dc2b517131be783d6662481fe9b2ea7b1a2d"
       }
     },
@@ -182,7 +227,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
         "process_data_sha256": "6db1fc1c31eed18a57a0c2533667d1c40a839f58e507f0ef0f5981396271627e"
       }
     },
@@ -200,8 +245,21 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
         "process_data_sha256": "e80c09a2b30b2adee6027b4817284c373ae6f97e668689b0b649796a5b7807ac"
+      }
+    },
+    "icsprout55": {
+      "drc": {
+        "file": "icsprout55.drc",
+        "sha256": "e1b19c892da6869de1e3c9a45d1856aea4acf1eb8cf4fbae98280460a919cf93",
+        "options": {},
+        "process_data_sha256": "e55c36559f4b10b6c25993c0702a4dc518dafa68e3942fd20d815e25c4de39a0"
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
+        "process_data_sha256": "e55c36559f4b10b6c25993c0702a4dc518dafa68e3942fd20d815e25c4de39a0"
       }
     },
     "sky130": {
@@ -212,7 +270,7 @@
       },
       "lvs": {
         "file": "anakim.lvs",
-        "sha256": "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
         "process_data_sha256": "130864d8c8043f941253f2661d9ec25828bc1ec05c7f21e4541ba58608c55e98"
       }
     }
@@ -363,6 +421,56 @@
         ]
       }
     },
+    "icsprout55": {
+      "drc": {
+        "M2_OFFGRID": 4,
+        "NW1.TAP": 1,
+        "ACT.W": 1,
+        "ACT.A": 1,
+        "POLY.W": 1,
+        "POLY.A": 1,
+        "IMPLANT.ACT": 1,
+        "IMPLANT.POLY": 1,
+        "CT.LAND": 1,
+        "CT.M1": 1,
+        "V2.M2": 2,
+        "V2.M3": 1,
+        "M2.W": 1,
+        "M2.S": 1,
+        "M2.S150": 1,
+        "POLYRES.BODY": 1,
+        "PLATE.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
     "sky130": {
       "drc": {
         "licon.7": 1,
@@ -406,37 +514,37 @@
   "stricter_lvs": {
     "asap7/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "asap7/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "freepdk45/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "freepdk45/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "gf180mcu/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "gf180mcu/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "sky130/bank_sensorhub_direct_104": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     },
     "sky130/sys_sensorhub_direct_96": {
       "resistor_tolerance": 0.005,
-      "deck_sha256": "4fbc8a4fdbf5e23783c672e2df1c93eb3db4ac0e6e7e7f9e60c9aa75f62d1257"
+      "deck_sha256": "7158ad671bca4539ada927148ded5840f39e145630b339be8dedb0602c172655"
     }
   },
   "batch_size": 64,
-  "drc_runs": 251
+  "drc_runs": 252
 }

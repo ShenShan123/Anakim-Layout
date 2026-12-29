@@ -2,7 +2,9 @@
 
 ## Fixed release
 
-The [current sweep](release/index.csv) covers one design for each of 7,710 supported topology and process pairs. Across SKY130, GF180MCU, FreePDK45 and ASAP7 there are 1,089,196 released design IDs. The physical grids contain 70,145,088 combinations, including unreleased combinations. The full grid has 49,922 combinations of axis endpoints.
+The [current sweep](release/index.csv) covers one design for each of 7,760 supported topology and process pairs. Across five processes there are 1,095,404 released design IDs. The physical grids contain 70,800,010 combinations, including unreleased combinations. The full grid has 50,456 combinations of axis endpoints.
+
+The [ICsprout55 sweep](icsprout55/README.md) checked all 3,345 distinct physical inputs from 3,712 released design IDs and all 470 endpoint combinations. The added `current_sum` bandgap passed all 64 endpoint combinations across the four other processes. The following reports cover the previous inventory.
 
 The [ASAP7 sizing sweep](release/asap7-extremes.csv) passed readback, DRC and LVS on all 4,298 endpoint combinations across 220 topologies. The width axis is a count of fins per finger, with the OTA multiplicity linked to that count. Readback measures the individual FIN crossings. See the [summary](release/asap7-extremes.json) and [FinFET geometry](asap7.md).
 
@@ -10,7 +12,7 @@ The [FreePDK45 sizing sweep](release/freepdk45-extremes.csv) checked all 4,258 e
 
 The [additional sizing sweep](release/sizes.csv) checked all 1,716 released design IDs in the nine categories added since the 33-category archive. These project onto 1,464 distinct physical inputs across 128 SKY130 topologies. All passed GDS readback, DRC and LVS. The [optimized PA and VCO sweep](release/rf-grid.csv) additionally checked all 128 width combinations with `--short-wires`.
 
-The LNA and receiver use `10k/vb` for drawn resistors. Their bias fraction is sampled continuously during collection. Each finite layout grid uses the 32 distinct released values of `vb` for that topology and process, checked against `transient.json`. With eight widths on each of two MOS axes, each grid has 2,048 combinations. The `--released-only` mode keeps the actual triples. Biases used only by ideal sources and load settings used only by testbenches do not add geometry axes.
+The LNA and receiver use `10k/vb` for drawn resistors. Their bias fraction is sampled continuously during collection. Each finite layout grid uses the 32 distinct released values of `vb` for that topology and process, checked against `icsprout55.json` for ICsprout55 or `transient.json` for the other processes. With eight widths on each of two MOS axes, each grid has 2,048 combinations. The `--released-only` mode keeps the actual triples. Biases used only by ideal sources and load settings used only by testbenches do not add geometry axes.
 
 ## Expanded release
 

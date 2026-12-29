@@ -18,6 +18,17 @@ from anakim_layout.tech import TECHS
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _prior_counts():
+    """Subtract the training rows appended to existing cells in the ICsprout55 update."""
+    counts = circuit.release_cells().copy()
+    for phase in circuit.PHASES:
+        manifest = json.loads((circuit.ANAKIM / "data/releases" / phase / "manifest.json").read_text())
+        for pair, added in manifest["extension"]["added"].items():
+            key = tuple(pair.split("/"))
+            counts[key] -= sum(added.values())
+    return {key: value for key, value in counts.items() if value}
+
+
 def _audit_index(root, cells, decks):
     tree, choices = cli.inventory()
     representative_cells = cli.representative_cells(tree, choices, decks)
@@ -43,6 +54,9 @@ def _audit_index(root, cells, decks):
         # Schematic corner results in the source release, independent of layout checks.
         exceptions = {"sky130": {"clockbank": 0, "tuning": 0, "receiver": 0, "transmitter": 0},
                       "freepdk45": {"pa": 2, "receiver": 0, "transmitter": 1},
+                      "icsprout55": {"biasref": 1, "currentport": 0, "currentstage": 0, "lcstage": 2,
+                                     "pa": 1, "passbank": 0, "receiver": 0, "rfstage": 2, "slicer": 0,
+                                     "transmitter": 0, "tuning": 0},
                       "asap7": {"currentport": 0, "currentstage": 0, "lcstage": 0, "passbank": 0,
                                 "receiver": 0, "slicer": 0, "transmitter": 1, "tuning": 0}}
         for r in examples:
@@ -56,11 +70,14 @@ def test_fixed_release(expanded_cells):
     root = ROOT / "docs/release"
     cells = circuit.selected_cells(circuit.topologies(), TECHS)
     rows = _audit_index(root, cells, {p: verify.deck_info(t) for p, t in TECHS.items()})
-    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7710
-    assert sum(r["representative"] == "True" for r in rows) == 139
+    assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7760
+    assert sum(r["representative"] == "True" for r in rows) == 181
     with (ROOT / "docs/expanded/index.csv").open() as stream:
         previous = list(csv.DictReader(stream))
-    assert [r for r in rows if (r["topology"], r["pdk"]) in expanded_cells] == previous
+    with (root / "previous.csv").open() as stream:
+        prior = {(r["topology"], r["pdk"]): r for r in csv.DictReader(stream)}
+    assert len(prior) == 15
+    assert [prior.get(k, r) for r in rows if (k := (r["topology"], r["pdk"])) in expanded_cells] == previous
     with (root / "sizes.csv").open() as stream:
         sizes = list(csv.DictReader(stream))
     summary = json.loads((root / "sizes.json").read_text())
@@ -87,7 +104,8 @@ def test_process_extremes(pdk, topologies, endpoints, designs, released):
     with (root / f"{pdk}-extremes.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     tree = circuit.topologies()
-    cells = circuit.selected_cells(tree, {pdk})
+    counts = _prior_counts()
+    cells = {(n, p) for n, p in counts if p == pdk}
     assert len(rows) == len(cells) == topologies
     assert {(r["topology"], r["pdk"]) for r in rows} == cells
     assert summary["clean"] and summary["extremes"] and not summary["errors"]
@@ -96,13 +114,16 @@ def test_process_extremes(pdk, topologies, endpoints, designs, released):
     assert summary["released"] == sum(int(r["released"]) for r in rows) == released
     if pdk == "asap7":
         assert summary["negative_controls"][pdk]["lvs"]["missing_fin"] == ["fin geometry differs from active channels"]
-    assert summary["decks"] == {pdk: verify.deck_info(TECHS[pdk])}
+    # These two historical endpoint sweeps predate the ICsprout55 LVS branch.
+    decks = verify.deck_info(TECHS[pdk])
+    decks["lvs"]["sha256"] = "61717a0ce2287ee09d50b8fc1fb1da8b3cdd27b1fd842a08d53306666e7d640b"
+    assert summary["decks"] == {pdk: decks}
     assert verify.REQUIRED_RULES[pdk] <= summary["negative_controls"][pdk]["drc"].keys()
     sources = circuit.source_hashes(tree, [r["topology"] for r in rows])
     for r in rows:
         name = r["topology"]
         assert r["category"] == tree[name] and r["source_sha256"] == sources[name]
-        assert int(r["design_ids"]) == circuit.release_cells()[name, pdk]
+        assert int(r["design_ids"]) == counts[name, pdk]
         axes = parameters.axes(name, pdk)
         assert int(r["grid"]) == prod(map(len, axes.values()))
         count = prod(map(len, parameters.extremes(axes).values()))
@@ -139,6 +160,7 @@ def test_expanded_sweep(expanded_cells):
 
 def test_expanded_sizing_evidence():
     root = ROOT / "docs/coverage"
+    counts = _prior_counts()
     with (root / "sizing.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     tree = circuit.topologies()
@@ -151,7 +173,7 @@ def test_expanded_sizing_evidence():
         assert row["category"] == tree[name] and row["source_sha256"] == sources[name]
         grid = parameters.axes(name, pdk)
         assert int(row["grid"]) == prod(map(len, grid.values()))
-        assert 0 < int(row["released_readback"]) <= int(row["design_ids"]) == circuit.release_cells()[name, pdk]
+        assert 0 < int(row["released_readback"]) <= int(row["design_ids"]) == counts[name, pdk]
         endpoints = prod(map(len, parameters.extremes(grid).values()))
         assert all(int(row[k]) == endpoints for k in ("endpoints", "endpoint_drc", "endpoint_lvs"))
         assert 0 <= int(row["stricter_lvs"]) <= endpoints

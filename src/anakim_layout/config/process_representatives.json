@@ -17,5 +17,28 @@
   "freepdk45": {
     "mixer": "ai_mixer",
     "voltageamp": "ai_cva"
+  },
+  "icsprout55": {
+    "biasref": "gap_at_0112",
+    "buck": "synchronous_pwm",
+    "clockbank": "port_at_0814",
+    "comparator": "p_latch",
+    "currentport": "port_at_0238",
+    "currentstage": "gap_at_0239",
+    "dac": "r2r_3b",
+    "flash": "flash_pair_3b",
+    "gainstage": "gap_at_0009",
+    "lcstage": "blk_at_1410",
+    "ldo": "pmos_feedback",
+    "linearizer": "pair_sum_7",
+    "mixer": "ai_mixer",
+    "passbank": "blk_at_2237",
+    "rdac": "string_stack_3b",
+    "rfstage": "port_at_0449",
+    "samplebank": "blk_at_0386",
+    "shunt": "shunt_gated_11",
+    "slicer": "blk_at_0749",
+    "tuning": "blk_at_1148",
+    "voltageamp": "ai_csva"
   }
 }

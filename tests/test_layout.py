@@ -26,15 +26,16 @@ def test_representatives_cover_actual_dut_tree(expanded_cells):
     assert set(choices) == set(tree.values())
     assert all(tree[t] == cat for cat, t in choices.items())
     cells = circuit.selected_cells(tree, TECHS)
-    assert (len(tree), len(choices), len(cells)) == (7077, 42, 7710)
-    assert sum(circuit.release_cells()[key] for key in cells) == 1_089_196
+    assert (len(tree), len(choices), len(cells)) == (7078, 42, 7760)
+    assert sum(circuit.release_cells()[key] for key in cells) == 1_095_404
     assert {t for t, p in cells if p == "sky130"} == set(tree)
-    assert sum(p == "gf180mcu" for _, p in cells) == 202
-    assert sum(p == "freepdk45" for _, p in cells) == 211
-    assert sum(p == "asap7" for _, p in cells) == 220
-    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 224
+    assert sum(p == "gf180mcu" for _, p in cells) == 203
+    assert sum(p == "freepdk45" for _, p in cells) == 212
+    assert sum(p == "asap7" for _, p in cells) == 221
+    assert sum(p == "icsprout55" for _, p in cells) == 46
+    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 228
     examples = cli.representative_cells(tree, choices, TECHS)
-    assert len(examples) == 139
+    assert len(examples) == 181
     assert {("ai_csva", "asap7"), ("ai_mixer", "asap7"), ("blk_at_1410", "asap7")} <= examples
     assert {("ai_cva", "freepdk45"), ("ai_mixer", "freepdk45"),
             ("port_at_0235", "sky130"), ("port_at_0497", "sky130")} <= examples
@@ -179,7 +180,7 @@ def test_sky130_blocks_and_external_winding_resistance():
     released = circuit.selected_cells(blocks, TECHS)
     extra = {"blk_at_0386", "blk_at_0749", "blk_at_1148", "blk_at_1410", "blk_at_2237"}
     assert released | build.template_cells(pending, TECHS) == (
-        {(n, "sky130") for n in blocks} | {(n, "asap7") for n in extra})
+        {(n, "sky130") for n in blocks} | {(n, p) for n in extra for p in ("asap7", "icsprout55")})
     for name in ("blk_at_1781_output", "blk_at_0757_clock"):
         c = circuit.load(name, "sky130", dict(width=1100, mir=1100))
         reference.check_instances(c)
@@ -262,7 +263,7 @@ def test_large_arrays(tech, name, mos_count, resistors, tmp_path):
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
 def test_independent_body_wells(tech, tmp_path):
     name = "lb_twostagea_a81_5"
-    c = circuit.load(name, tech.name, next(parameters.combinations(name, tech.name)))
+    c = circuit.load(name, tech.name, next(parameters.combinations(name, tech.name, preview=True)))
     reference.check_instances(c)
     gds = tmp_path / "wells.gds"
     info = layout.write_gds(c, tech, gds, cache=layout.SweepCache())

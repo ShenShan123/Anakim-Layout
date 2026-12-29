@@ -80,6 +80,8 @@ Two additional changes involved nonfunctional schematic replays that disagreed w
 
 ## Reproduce
 
+The archived 357 cases predate ICsprout55 and `current_sum`. With the updated dataset these commands cover 369 layouts and use the new default sizes. The [previous selections](../release/previous.csv) identify the 15 changed design IDs. To replay an individual old size, supply its `--topology`, `--pdk` and `--design-id`.
+
 Use the [project setup](../../README.md#setup) and [simulation setup](../postlayout/README.md#run-the-checks). This run used KLayout 0.29.12, gdstk 0.9.62, Magic 8.3.720, open_pdks `196b1cb`, ngspice 36 and Anakim `ab58fac`. Start with a fresh directory.
 
 ```bash

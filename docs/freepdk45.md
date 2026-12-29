@@ -20,9 +20,9 @@ Open `build/freepdk45-ota/freepdk45/ota/ota_5t/ota_5t.gds` and the adjacent `res
 
 ## Coverage
 
-The [release index](release/index.csv) has 211 FreePDK45 layouts, one per released topology, in 31 classes. The default run selects one per class. The [process overrides](../src/anakim_layout/config/process_representatives.json) select `ai_mixer` and `ai_cva` for the two classes where the usual example has no FreePDK45 sizes. Omitting `--pdk` includes every supported process that has a release row for the requested topology.
+The [release index](release/index.csv) has 212 FreePDK45 layouts, one per released topology, in 31 classes. The default run selects one per class. The [process overrides](../src/anakim_layout/config/process_representatives.json) select `ai_mixer` and `ai_cva` for the two classes where the usual example has no FreePDK45 sizes. Omitting `--pdk` includes every supported process that has a release row for the requested topology.
 
-The [endpoint sweep](release/freepdk45-extremes.csv) checked 4,258 combinations, including mixed extremes. All passed GDS readback and the packaged KLayout DRC and LVS decks. The [summary](release/freepdk45-extremes.json) includes the deck hashes and deliberate fault results. The release has 251,756 design IDs that reduce to 163,831 distinct physical inputs. The endpoint sweep samples the full grid of 11,506,430 combinations.
+The [endpoint sweep](release/freepdk45-extremes.csv) checked 4,258 combinations in the previous 211-topology release, including mixed extremes. All passed GDS readback and the packaged KLayout DRC and LVS decks. The [summary](release/freepdk45-extremes.json) includes the deck hashes and deliberate fault results. The new `current_sum` bandgap passed 16 additional combinations.
 
 ## Masks and devices
 

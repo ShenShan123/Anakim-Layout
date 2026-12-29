@@ -33,6 +33,14 @@ def _bad_geometry(tech: Tech, path: Path):
         box("met1", 13.9, -.1, .47, .47)
         box("mimtop", 20, 0, 3, 3)
         box("met4", 19.95, -.05, 3.1, 3.1)  # insufficient bottom plate enclosure
+    elif tech.name == "icsprout55":
+        box("diff", 14, 0, .065, .2)
+        box("nwell", 15, 0, 1, 1)           # no well contact
+        box("poly", 17, 0, .05, .5)
+        box("contact", 18, 0, .09, .09)     # unlanded CT
+        box("polyres", 19, 0, .8, .8)       # resistor and plate markers without devices
+        box(tech.marker, 21, 0, 2, 2)
+        box("via2", 24, 0, .09, .09)        # no landing on either routing layer
     elif tech.name == "freepdk45":
         box("nwell", 14, 0, 1, 1)
         box("pwell", 14.5, 0, 1, 1)         # overlapping banks without VTG

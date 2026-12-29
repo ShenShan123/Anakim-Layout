@@ -22,16 +22,17 @@ def _config(name):
 def _bias_values(category, name, pdk):
     """The release samples vb continuously. Only some DUTs use it in a drawn resistor."""
     values = sorted({d.sizes["vb"] for d in circuit.released(category, {name}, {pdk})})
-    low, high = _config("transient")["bias_vdd"][pdk]
+    low, high = (_config("icsprout55")["bias_vdd"] if pdk == "icsprout55"
+                 else _config("transient")["bias_vdd"][pdk])
     if not values or not all(low <= value <= high for value in values):
         raise ValueError(f"invalid released bias values for {name} on {pdk}")
     return values
 
 
-def axes(name, pdk):
+def axes(name, pdk, *, preview=False):
     """A MOS width and its allowed multiplicities are one axis, never two independent axes."""
     graph = circuit.graph(name)
-    if name in circuit.graphs() and (name, pdk) not in circuit.release_cells():
+    if not preview and name in circuit.graphs() and (name, pdk) not in circuit.release_cells():
         raise ValueError(f"no released sizing for {name} on {pdk}")
     if name in circuit.pending_templates() and name in circuit.blocks() and pdk != "sky130":
         raise ValueError(f"no template for {name} on {pdk}")
@@ -78,8 +79,8 @@ def extremes(grid):
     return {axis: list(dict.fromkeys((min(options), max(options)))) for axis, options in grid.items()}
 
 
-def combinations(name, pdk, *, extremes_only=False):
-    grid = axes(name, pdk)
+def combinations(name, pdk, *, extremes_only=False, preview=False):
+    grid = axes(name, pdk, preview=preview)
     if extremes_only:
         grid = extremes(grid)
     keys = [k for axis in grid for k in axis]

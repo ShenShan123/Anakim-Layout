@@ -32,7 +32,7 @@ def library(path, expected):
     summary = json.loads((path / "summary.json").read_text())
     rows = read(path / "index.csv")
     if (not summary["clean"] or summary["passed"] != len(expected) or len(rows) != len(expected)
-            or set(summary["negative_controls"]) != set(TECHS)
+            or set(summary["negative_controls"]) != {r["pdk"] for r in expected}
             or [r["design_id"] for r in rows] != [r["design_id"] for r in expected]
             or (path.name == "compact" and rows != expected)):
         raise ValueError(f"incomplete or changed selection in {path}")

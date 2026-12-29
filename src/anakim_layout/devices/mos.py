@@ -87,7 +87,10 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
     left, right = cx - diff_width // 2, cx + diff_width // 2
     cell.rect(layers["diff"], left, low, right, high)
     e = r.implant
-    cell.rect(layers["nplus" if kind == "nmos" else "pplus"], left - e, low - e, right + e, high + e)
+    # ICsprout55 requires the implant to enclose the field poly and its contact pad.
+    implant_low, implant_high = (low - r.poly_end, gate.y1) if tech.name == "icsprout55" else (low, high)
+    cell.rect(layers["nplus" if kind == "nmos" else "pplus"], left - e, implant_low - e,
+              right + e, implant_high + e)
 
     # Contacts and vias on the diffusion are separate arrays with different pitches.
     contacts = _array(cy, width, sum(tech.cut["contact"]), reserve=1)
@@ -110,7 +113,9 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
             _square(cell, tech, "via1", x, y, tech.cut["via1"][0])
         if bottom > strap:
             cell.rect(layers["met1"], x - bottom, vias[0] - bottom, x + bottom, vias[-1] + bottom)
-        cell.rect(layers["met2"], x - half, low, x + half, high)
+        # A 200 nm square island falls below the ICsprout55 M2 area rule.
+        extend = max(0, 260 - width) // 2 if tech.name == "icsprout55" else 0
+        cell.rect(layers["met2"], x - half, low - extend, x + half, high + extend)
         _stack(cell, tech, x, bar, include_contact=False)
         if i < fingers:
             gate_x = x + pitch // 2
@@ -119,6 +124,9 @@ def transistor(tech: Tech, kind: str, width: int, fingers: int, *, split=False) 
 
     group = fingers // 2 if split else fingers
     gate_width = (group - 1) * pitch + tech.length
+    if tech.name == "icsprout55":
+        # Flare only the free end of a single gate for the 90 nm CT.
+        gate_width = max(gate_width, r.contact_pad)
     centers = (cx - group * pitch // 2, cx + group * pitch // 2) if split else (cx,)
     for center in centers:
         cell.rect(layers["poly"], center - gate_width // 2, gate.y0, center + gate_width // 2, gate.y1)

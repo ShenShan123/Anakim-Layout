@@ -44,8 +44,11 @@ def test_all_passive_values_and_aspect_ratios(tech):
             for selected in product(*choices):
                 values[words[0][0].upper()].add(circuit.evaluate(expr, dict(zip(fields, selected, strict=True))))
     # The LNA and receiver each add 32 distinct 10k/vb values on their processes.
-    assert len(values["R"]) == (2354 if ("ai_lna", tech.name) in circuit.release_cells() else 2290)
-    assert len(values["C"]) == 182
+    if tech.name == "icsprout55":
+        assert (len(values["R"]), len(values["C"])) == (202, 96)
+    else:
+        assert len(values["R"]) == (2355 if ("ai_lna", tech.name) in circuit.release_cells() else 2291)
+        assert len(values["C"]) == 182
     for aspect in placement.ASPECTS:
         for value in values["R"]:
             # The strip dimensions determine resistance. Avoid retaining tens
@@ -181,13 +184,18 @@ def test_readback_requires_all_parts_of_split_capacitors(tmp_path):
 
 
 def test_variable_release_budgets_and_process_coverage():
-    for name, count, processes in (("pair_sum_7", 144, set(TECHS)), ("ag_quench", 32, set(TECHS)),
-                                   ("sys_powergate_stack_88", 12, set(TECHS)),
-                                   ("bank_rdac_matrix_24", 24, set(TECHS)),
-                                   ("sky_at_0772", 12, {"sky130"})):
+    original = {"sky130", "gf180mcu", "freepdk45", "asap7"}
+    budgets = {
+        "pair_sum_7": dict.fromkeys(original, 144) | {"icsprout55": 32},
+        "ag_quench": dict.fromkeys(original, 32) | {"icsprout55": 144},
+        "sys_powergate_stack_88": dict.fromkeys(original, 12),
+        "bank_rdac_matrix_24": dict.fromkeys(original, 24),
+        "sky_at_0772": {"sky130": 12},
+    }
+    for name, expected in budgets.items():
         groups = parameters.release_map(circuit.topologies()[name], set(TECHS), {name})
-        assert set(groups) == {(name, p) for p in processes}
-        assert all(sum(map(len, group.values())) == count for group in groups.values())
+        assert {(t, p): sum(map(len, g.values())) for (t, p), g in groups.items()} == {
+            (name, p): count for p, count in expected.items()}
     with pytest.raises(ValueError, match="no released sizing"):
         parameters.axes("sky_at_0772", "gf180mcu")
     assert parameters.fast_lvs_supported("nested_miller")
@@ -246,7 +254,7 @@ def test_flat_extraction_detects_wrong_network_and_value(tech, tmp_path):
     from anakim_layout.verification.extraction import check_masks
 
     for name in ("pmos_input", "split_source", "nested_miller"):
-        c = circuit.load(name, tech.name, next(parameters.combinations(name, tech.name)))
+        c = circuit.load(name, tech.name, next(parameters.combinations(name, tech.name, preview=True)))
         reference.check_instances(c)
         gds = tmp_path / f"{name}.gds"
         layout.write_gds(c, tech, gds)

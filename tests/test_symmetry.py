@@ -22,7 +22,7 @@ from anakim_layout.verification import parameters
     ("git_hd_latch", [("PIN", "MIN", "differential"), ("PPULL", "MPULL", "cross_coupled")]),
 ])
 def test_reflected_cell_masks(tech, name, expected, tmp_path):
-    sizes = next(parameters.combinations(name, tech.name))
+    sizes = next(parameters.combinations(name, tech.name, preview=True))
     if name == "ota_5t":
         width = 12 if tech.fin_pitch else 3000
         sizes.update(inp=width, minp=8, mir=width, mmir=3)
@@ -89,9 +89,9 @@ def test_centroid_inputs(tech, name, tmp_path):
     db = pytest.importorskip("klayout.db")
     from benchmarks.compare_align import input_geometry
 
-    sizes = next(parameters.combinations(name, tech.name))
+    sizes = next(parameters.combinations(name, tech.name, preview=True))
     cache = layout.SweepCache()
-    for width, nf in parameters.axes(name, tech.name)["inp", "minp"]:
+    for width, nf in parameters.axes(name, tech.name, preview=True)["inp", "minp"]:
         if nf == 1:
             continue
         c = circuit.load(name, tech.name, dict(sizes, inp=width, minp=nf))

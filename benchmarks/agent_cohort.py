@@ -32,7 +32,10 @@ def _key(row):
 
 def cohort(docs=DOCS):
     """Never use a representative's other PDKs as held-out test examples."""
-    release = _read(docs / "release/index.csv")
+    # Keep the original four-process development split and the design IDs
+    # used for the historical simulations when the release adds new sizes.
+    release = [r for r in _read(docs / "release/index.csv") if r["pdk"] != "icsprout55"]
+    release += _read(docs / "release/previous.csv")
     index = {_key(r): r for r in release}
     if len(index) != len(release):
         raise ValueError("ambiguous release index")
