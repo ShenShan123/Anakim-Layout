@@ -34,12 +34,12 @@ def _check_grid(cells, grid):
 
 
 def write_gds(circuit: Circuit, tech: Tech, path: Path, *, cache: SweepCache | None = None,
-              common_centroid=True, short_wires=False) -> dict:
+              common_centroid=True, short_wires=False, refine_wires=False) -> dict:
     """Select a routed plan and emit its GDS, reusing sweep caches when supplied."""
     if tech.name != circuit.pdk:
         raise ValueError("circuit and layout processes differ")
     selected = select_plan(circuit, tech, cache.plans if cache else None, common_centroid=common_centroid,
-                           short_wires=short_wires)
+                           short_wires=short_wires, refine_wires=refine_wires)
     return emit_gds(circuit, tech, path, selected, cache=cache)
 
 

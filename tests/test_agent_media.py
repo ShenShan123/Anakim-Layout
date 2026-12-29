@@ -113,7 +113,9 @@ def test_visual_selection_and_stale_metadata(mux):
 
 def test_aligned_boolean_delta_and_keyframes(mux):
     before, after = mux
-    pair = media.compare(before, after, **CROP)
+    plan = deepcopy(after.plan)
+    plan["inputs"].update(short_wires=True, refine_wires=True)
+    pair = media.compare(before, replace(after, plan=plan), **CROP)
     assert pair["changed_bindings"]["mim_bottom"] == {"CO": ["OUT", "VSS"]}
     assert pair["layer_changes"]["met3"]["reassigned_nm2"] > 0
     assert pair["layer_changes"]["via2"] == dict(added_nm2=45000, removed_nm2=45000, reassigned_nm2=0)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+
+- Added `--refine-wires` to layout builds, plan replay and sizing sweeps. It shortened routing on 295 of 357 [OTA, op-amp, bandgap and LDO layouts](docs/analog/README.md) with no area increase over `--short-wires`. All 357 passed physical checks. Paired simulations retained 272 of 292 functional schematic cases on SKY130 and GF180MCU.
+
 ## 2026-12-28
 
 - Implemented [verified layout sessions](docs/agents/worker.md) with bounded edits, resumable jobs, linked GDS and waveform views, paired electrical checks and fresh confirmation before promotion.

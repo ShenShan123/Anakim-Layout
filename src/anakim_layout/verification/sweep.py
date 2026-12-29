@@ -19,7 +19,7 @@ from . import batch, controls, klayout, parameters
 
 
 def _verify(job):
-    name, pdk, offset, inputs, readback_only, fast_lvs, short_wires, out = job
+    name, pdk, offset, inputs, readback_only, fast_lvs, short_wires, refine_wires, out = job
     tech = TECHS[pdk]
     cache = layout.SweepCache()
     deck_cases = []
@@ -35,7 +35,8 @@ def _verify(job):
             try:
                 c = circuit.load(name, pdk, sizes)
                 reference.check_instances(c)
-                geometry = layout.write_gds(c, tech, gds, cache=cache, short_wires=short_wires)
+                geometry = layout.write_gds(c, tech, gds, cache=cache, short_wires=short_wires,
+                                            refine_wires=refine_wires)
                 parameters.check_readback(c, tech, gds, geometry)
                 totals["generated"] += 1
                 digest.update(sha256(gds.read_bytes()).digest())
@@ -100,13 +101,14 @@ def _jobs(tree, releases, args, rows):
             # Limit the flat DRC working set for arrays of hundreds of devices.
             devices = len(circuit.graph(name)["instances"])
             width = min(64 if category == "converter" else 256, max(1, 4096 // devices))
-            if args.short_wires:
+            if args.short_wires or args.refine_wires:
                 # Spread small grids with many reroutes per sizing over the workers.
                 width = min(width, math.ceil(planned / args.jobs))
             offset = 0
             while items := list(islice(choices, width)):
                 inputs = [(s, tuple(s.values()) in released) for s in items]
-                yield name, pdk, offset, inputs, args.readback_only, args.fast_lvs, args.short_wires, args.out
+                yield (name, pdk, offset, inputs, args.readback_only, args.fast_lvs,
+                       args.short_wires, args.refine_wires, args.out)
                 offset += len(items)
 
 
@@ -120,6 +122,7 @@ def main():
     selection.add_argument("--templates", action="store_true", help="registered flat templates awaiting release")
     parser.add_argument("--jobs", type=int, default=6)
     parser.add_argument("--short-wires", action="store_true", help="check the optional wire length refinement")
+    parser.add_argument("--refine-wires", action="store_true", help="check the extended wire length search")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--released-only", action="store_true", help="only physical combinations present in the release")
     scope.add_argument("--extremes", action="store_true",
@@ -208,8 +211,10 @@ def main():
                    negative_controls=checks, decks={p: klayout.deck_info(TECHS[p]) for p in checks})
     if preview:
         summary["template_preview"] = True
-    if args.short_wires:
+    if args.short_wires or args.refine_wires:
         summary["short_wires"] = True
+    if args.refine_wires:
+        summary["refine_wires"] = True
     if changed:
         summary["changed_sources"] = changed
         print(f"DUTs changed during the sweep, rerun required for {changed}")

@@ -81,7 +81,7 @@ class _Block:
     record: dict
 
 
-def _generate(row, out, common_centroid, short_wires, *, replay=None, recipe=None):
+def _generate(row, out, common_centroid, short_wires, *, refine_wires=False, replay=None, recipe=None):
     tech = TECHS[row.pdk]
     models = json.loads((ANAKIM / "data/releases" / row.phase / "models.json").read_text())
     model = models[row.pdk]
@@ -92,7 +92,8 @@ def _generate(row, out, common_centroid, short_wires, *, replay=None, recipe=Non
     dut = Path("circuits") / c.category / c.topology / "dut.sp"
     source_sha256 = sha256((ANAKIM / dut).read_bytes()).hexdigest()
     ref = reference.spice(c.topology, c.sizes, c.ports, model["length_nm"] / 1000, fin_pitch_nm=tech.fin_pitch)
-    inputs = plans.inputs(row, c, tech, source_sha256, model["revision"], common_centroid, short_wires)
+    inputs = plans.inputs(row, c, tech, source_sha256, model["revision"], common_centroid, short_wires,
+                          refine_wires=refine_wires)
     if replay is not None:
         if recipe is not None:
             raise ValueError("exact replay cannot change the recipe")
@@ -100,7 +101,8 @@ def _generate(row, out, common_centroid, short_wires, *, replay=None, recipe=Non
     elif recipe is not None:
         selected = plans.realize(c, tech, recipe, common_centroid=common_centroid)
     else:
-        selected = placement.select_plan(c, tech, common_centroid=common_centroid, short_wires=short_wires)
+        selected = placement.select_plan(c, tech, common_centroid=common_centroid, short_wires=short_wires,
+                                         refine_wires=refine_wires)
     work = out / row.pdk / c.category / c.topology
     work.mkdir(exist_ok=True, parents=True)
     result = work / "result.json"
@@ -119,7 +121,7 @@ def _generate(row, out, common_centroid, short_wires, *, replay=None, recipe=Non
                   source=str(dut), source_sha256=source_sha256, plan=plan.name,
                   plan_sha256=sha256(plan.read_bytes()).hexdigest(),
                   left_out=c.left_out, gds=gds.name, gds_sha256=gds_sha256,
-                  short_wires=short_wires, **geometry)
+                  short_wires=inputs["short_wires"], refine_wires=refine_wires, **geometry)
     return _Block(row, c, gds, ref, record)
 
 
@@ -142,14 +144,18 @@ def _report(block, out, drc, lvs):
                 gds=str(gds.relative_to(out)), report=str(result.relative_to(out)), stricter_lvs=retry)
 
 
-def build(row: Design, out: Path, *, common_centroid=None, short_wires=None, replay=None, recipe=None) -> dict:
+def build(row: Design, out: Path, *, common_centroid=None, short_wires=None, refine_wires=None,
+          replay=None, recipe=None) -> dict:
     """Verify one selected layout, exact replay or experimental placement recipe."""
     settings = plans.header(replay) if replay is not None else {}
     if common_centroid is None:
         common_centroid = settings.get("common_centroid", True)
     if short_wires is None:
         short_wires = settings.get("short_wires", False)
-    block = _generate(row, out, common_centroid, short_wires, replay=replay, recipe=recipe)
+    if refine_wires is None:
+        refine_wires = settings.get("refine_wires", False)
+    block = _generate(row, out, common_centroid, short_wires, refine_wires=refine_wires,
+                      replay=replay, recipe=recipe)
     tech, c, work = TECHS[row.pdk], block.network, block.gds.parent
     drc = verify.drc(tech, block.gds, work)
     lvs = verify.lvs(tech, block.gds, block.schematic, verify.finger_groups(c, tech), c.ports, work)
@@ -170,13 +176,14 @@ def groups(designs, limit):
         yield group
 
 
-def build_group(rows, out, *, common_centroid=True, short_wires=False, preferred=(), replay=None):
+def build_group(rows, out, *, common_centroid=True, short_wires=False, refine_wires=False, preferred=(), replay=None):
     """Share KLayout startups while preserving one GDS, reference and LVS database per block."""
     def refine(row):
         return short_wires or (row.topology, row.pdk) in preferred
 
     if len(rows) == 1:
-        return [build(rows[0], out, common_centroid=common_centroid, short_wires=refine(rows[0]), replay=replay)]
+        return [build(rows[0], out, common_centroid=common_centroid, short_wires=refine(rows[0]),
+                      refine_wires=refine_wires, replay=replay)]
     if replay is not None:
         raise ValueError("exact replay requires one design")
     pdk, = {row.pdk for row in rows}
@@ -186,7 +193,7 @@ def build_group(rows, out, *, common_centroid=True, short_wires=False, preferred
     work.mkdir(parents=True, exist_ok=True)
     array, blocks, cases, members = batch.BlockArray(), [], [], {}
     for row in rows:
-        block = _generate(row, out, common_centroid, refine(row))
+        block = _generate(row, out, common_centroid, refine(row), refine_wires=refine_wires)
         blocks.append(block)
         offset = array.add(block.gds)
         members[row.topology] = dict(offset_um=offset, gds_sha256=block.record["gds_sha256"])

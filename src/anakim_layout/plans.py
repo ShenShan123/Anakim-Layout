@@ -24,14 +24,16 @@ def _digest(value):
     return sha256(_json(value).encode()).hexdigest()
 
 
-def inputs(design, network, tech, source_sha256, model_revision, common_centroid, short_wires):
+def inputs(design, network, tech, source_sha256, model_revision, common_centroid, short_wires, *,
+           refine_wires=False):
     """Pin electrical inputs as well as dimensions, even for equal-size releases."""
     return dict(phase=design.phase, design_id=design.design_id, topology=network.topology,
                 category=network.category, pdk=tech.name, sizes=dict(network.sizes),
                 ports=list(network.ports), left_out=dict(network.left_out), source_sha256=source_sha256,
                 graph_sha256=_digest(circuit.graph(network.topology)), model_revision=model_revision,
                 tech_sha256=_digest(asdict(tech)), gdstk=gdstk.__version__,
-                common_centroid=common_centroid, short_wires=short_wires)
+                common_centroid=common_centroid, short_wires=short_wires or refine_wires,
+                **({"refine_wires": True} if refine_wires else {}))
 
 
 def _group_id(topology, block, occurrence=0):
@@ -214,6 +216,7 @@ def header(record: dict) -> dict:
     data = record["inputs"]
     if (not isinstance(data, dict) or not all(isinstance(data.get(k), str) and data[k] for k in ("pdk", "topology"))
             or not all(type(data.get(k)) is bool for k in ("common_centroid", "short_wires"))
+            or ("refine_wires" in data and (data["refine_wires"] is not True or not data["short_wires"]))
             or "design_id" not in data):
         raise ValueError("invalid plan inputs")
     digests = [record["gds_sha256"]]

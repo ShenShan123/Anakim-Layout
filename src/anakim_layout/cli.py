@@ -66,6 +66,8 @@ def main():
                         help="use the characterized sizing and placement selections where available")
     parser.add_argument("--short-wires", action="store_true",
                         help="try shorter routing on the selected sizes, except for specialized array floorplans")
+    parser.add_argument("--refine-wires", action="store_true",
+                        help="extend --short-wires with bank, row and port choices at no further area cost")
     parser.add_argument("--mirror-only", action="store_true",
                         help="keep each differential input in one strip for a mirrored comparison")
     parser.add_argument("--out", type=Path, default=Path("build"), help="output root for this run")
@@ -75,7 +77,7 @@ def main():
     args = parser.parse_args()
     replay = None
     if args.replay:
-        if args.pdk or args.design_id or args.optimized or args.short_wires or args.mirror_only:
+        if args.pdk or args.design_id or args.optimized or args.short_wires or args.refine_wires or args.mirror_only:
             parser.error("--replay takes sizing, process and placement options from the saved plan")
         if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
             parser.error("--replay requires a fresh --out directory")
@@ -88,6 +90,7 @@ def main():
         if args.pdk not in TECHS:
             parser.error("unknown plan process")
         args.short_wires, args.mirror_only = data["short_wires"], not data["common_centroid"]
+        args.refine_wires = data.get("refine_wires", False)
     if args.design_id and not (args.topology and args.pdk):
         parser.error("--design-id requires --topology and --pdk")
     if args.jobs < 1:
@@ -175,7 +178,8 @@ def main():
         if evidence:
             print("DRC and LVS negative controls passed", flush=True)
         tasks = [pool.submit(build.build_group, group, root, common_centroid=not args.mirror_only,
-                             short_wires=args.short_wires, preferred=preferred, replay=replay)
+                             short_wires=args.short_wires, refine_wires=args.refine_wires,
+                             preferred=preferred, replay=replay)
                  for group in build.groups(designs, args.batch_size)]
         for task in as_completed(tasks):
             try:
@@ -210,8 +214,10 @@ def main():
         report.update(batch_size=args.batch_size, drc_runs=len(tasks))
     if preferred:
         report["optimized"] = {f"{p}/{n}": design for (n, p), design in preferred.items()}
-    if args.short_wires:
+    if args.short_wires or args.refine_wires:
         report["short_wires"] = True
+    if args.refine_wires:
+        report["refine_wires"] = True
     if replay is not None:
         report["replay"] = dict(version=replay["version"], gds_sha256=replay["gds_sha256"])
     if preview:

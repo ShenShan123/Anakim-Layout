@@ -443,10 +443,12 @@ def uses_array(circuit: Circuit) -> bool:
     return circuit.category in ("linearizer", "shunt", "flash", "rdac") or circuit.topology in modules()
 
 
-def select_plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False) -> RoutedPlan:
+def select_plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False,
+                refine_wires=False) -> RoutedPlan:
     """Find a compact layout and retain the groups chosen by any wire refinement."""
     if uses_array(circuit):
         return _array_plan(circuit, tech, common_centroid)
+    short_wires = short_wires or refine_wires
     rule = _floorplan_constraints().get(circuit.pdk, {}).get(circuit.topology) if short_wires else None
     if rule and not rule["sizes"].items() <= circuit.sizes.items():
         rule = None
@@ -463,13 +465,15 @@ def select_plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=Tru
     if short_wires:
         if rule:
             return _characterized(circuit, tech, adjacent[3], best[0], rule)
-        return _shorten(circuit, tech, best)
+        seed = _shorten(circuit, tech, best)
+        return _refine(circuit, tech, seed, pairs, banks) if refine_wires else seed
     return RoutedPlan(best[1], best[2], *best[3])
 
 
-def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False):
+def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, short_wires=False, refine_wires=False):
     """Return the placed rows and routing channel for existing layout callers."""
-    selected = select_plan(circuit, tech, cache, common_centroid=common_centroid, short_wires=short_wires)
+    selected = select_plan(circuit, tech, cache, common_centroid=common_centroid, short_wires=short_wires,
+                           refine_wires=refine_wires)
     return selected.rows, selected.channel
 
 
@@ -559,6 +563,80 @@ def _shorten(circuit, tech, best):
         if score[1] * 100 <= area * 102 and score < winner:
             winner, selected = score, trial
     return selected
+
+
+def _routed_area(plan, tech):
+    """Include the exposed wire ends above a single row in the area limit."""
+    lower, upper = plan.rows
+    if upper.cells:
+        return _score(plan.rows, plan.channel)[0]
+    # The router reserves no top margin here. A riser can protrude past
+    # a narrow last track, including 6 nm on ASAP7 and 5 nm on FreePDK45.
+    high = max(y + max(width // 2, tech.riser_end if plan.channel.pins[net] else 0)
+               for net, (_, _, y, width) in plan.channel.trunks.items())
+    return (lower.right - lower.left) * (lower.height + high)
+
+
+def _refine(circuit, tech, seed, pairs, nested):
+    """Shorten the routed seed without increasing its area or changing device cells."""
+    limit = _routed_area(seed, tech)
+    alternatives = {}
+    for adjacent in _banks(circuit.mos, tech, pairs, local=True, force_adjacent=True):
+        original = nested[adjacent.bank]
+        if original.cells != adjacent.cells:
+            alternatives[adjacent.bank] = original, adjacent
+
+    def orders(plan):
+        yield plan.lower, plan.upper
+        blocks = plan.lower + plan.upper
+        split = len(plan.lower)
+        for i, block in enumerate(blocks):
+            if block.bank in alternatives:
+                a, b = alternatives[block.bank]
+                other = b if block.cells == a.cells else a
+                changed = blocks[:i] + (other,) + blocks[i + 1:]
+                yield changed[:split], changed[split:]
+        # All occurrences of a split plate must change together.
+        for name, (_, other) in _plate_choices(circuit, tech, blocks).items():
+            changed = tuple(other if name in b.mim_bottom else b for b in blocks)
+            yield changed[:split], changed[split:]
+        for lo in islice(_swaps(plan.lower), 1, None):
+            yield lo, plan.upper
+        for hi in islice(_swaps(plan.upper), 1, None):
+            yield plan.lower, hi
+
+    def candidates(plan):
+        # A bank change can tie or lose at the current offset but win after
+        # moving the opposite row. Keep its risers on the staggered grid.
+        shifts = [0]
+        if plan.upper:
+            shifts.extend(s for i in range(1, 9) for s in (i, -i))
+        for lo, hi in orders(plan):
+            for shift in shifts:
+                if shift or lo is not plan.lower or hi is not plan.upper:
+                    yield route_plan(circuit, tech, lo, hi, plan.offset_nm + shift * tech.slot)
+
+    def choose(selected, trials):
+        winner = selected.channel.length, _routed_area(selected, tech)
+        for trial in trials:
+            area = _routed_area(trial, tech)
+            cost = trial.channel.length, area
+            if area <= limit and cost < winner:
+                selected, winner = trial, cost
+        return selected
+
+    selected = seed
+    for _ in range(2):
+        parent = selected
+        selected = choose(parent, islice(candidates(parent), WIRE_TRIALS // 2))
+        if selected is parent:
+            break
+
+    # The router normally splits sorted ports at one cut. Let one port
+    # cross that split while the remaining ports still choose their edges.
+    ports = (route_plan(circuit, tech, selected.lower, selected.upper, selected.offset_nm, port_sides={net: side})
+             for net in circuit.ports for side in ("west", "east"))
+    return choose(selected, ports)
 
 
 def _rows(lower, upper, dx, tech):

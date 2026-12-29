@@ -567,7 +567,8 @@ def _project(scene, view, kind, point):
 def _common(frames, viewport_nm, layers, width_px):
     if not frames or type(width_px) is not int or not 1 <= width_px <= 4096:
         raise ValueError("expected candidates and a valid pixel width")
-    inputs = [{k: v for k, v in f.plan["inputs"].items() if k != "short_wires"} for f in frames]
+    inputs = [{k: v for k, v in f.plan["inputs"].items() if k not in ("short_wires", "refine_wires")}
+              for f in frames]
     if any(data != inputs[0] for data in inputs):
         raise ValueError("cannot align different design inputs")
     scenes = [_Scene(f) for f in frames]

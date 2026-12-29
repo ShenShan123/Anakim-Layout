@@ -35,6 +35,8 @@ PMOS groups with different body nets occupy separate n-wells. On SKY130 and GF18
 
 The router places labeled ports on either horizontal end of the channel. Disjoint nets can share a track, and a standalone MOS bank can use its tap bar as the supply trunk. The search minimizes the routed bounding-box area among the candidates it evaluates, with shorter wiring breaking ties. The search is bounded and does not prove a global minimum.
 
+Use `--refine-wires` to extend `--short-wires` at the same sizing. In the [OTA, op-amp, bandgap and LDO study](docs/analog/README.md), all 357 layouts passed block checks across four processes. Refinement reduced total channel wire by 3.35% from `--short-wires` and 10.10% from compact placement. On SKY130 and GF180MCU, 272 of 292 functional schematic cases retained function after extraction.
+
 Each new block includes a [replayable plan](docs/agents/replay.md). Use `--replay` to reconstruct the selected groups and route without another floorplan search. Render aligned SVG views and query exact GDS masks with `python -m anakim_layout.views`. The [fixed-size mux experiment](docs/agents/pilot.md) compares five placements and routes with extracted simulations at three corners. Use the [agent worker](docs/agents/worker.md) to inspect and edit verified layouts, compare simulations and promote a replayed result. See the [benchmarks](docs/agents/evaluation.md) and [design plan](docs/agents/README.md).
 
 The index and each `result.json` give the GDS bounding-box dimensions in `width_nm` and `height_nm`, the area in `area_um2`, the number of horizontal tracks in `routing_tracks` and the gap between rows in `channel_nm`. Check `ports_nm` for the new pin positions. The index includes the GDS SHA-256 and a count of `symmetry_pairs`. In `result.json`, each pair names its left and right instances, role and vertical reflection axis `axis_nm`. For a pair with `pattern` set to `ABBA`, the two physical references contain AB and BA respectively. The device named by `left` occupies the outer groups (A) and `right` the inner groups (B). Instance coordinates are GDS reference origins. Apply `mirrored` across the local x axis before `rotation_deg` and translation.
@@ -90,6 +92,9 @@ The default input is `../Anakim-main` relative to the working directory. Set `AN
 # All released topologies in the selected categories
 .venv/bin/anakim-layout --category lna mixer pa receiver transmitter vco --out build/radio
 
+# Refine all four analog families at the default released sizes on each available process
+.venv/bin/anakim-layout --category ota opamp bandgap ldo --refine-wires --batch-size 16 --out build/analog-refined
+
 # A SKY130-only import, with the process inferred from the release
 .venv/bin/anakim-layout --topology sky_at_0772 --out build/currentstage
 
@@ -118,6 +123,8 @@ The same CLI is available as `python -m anakim_layout`. Use a separate output di
 Default selection prefers the most functional schematic corners, then sizes suitable for MIM capacitors, then smaller converter arrays. The MIM preference applies only to SKY130 and GF180MCU. The design ID breaks ties. The `functional_corners` field describes the source simulations. Physical verification alone cannot establish electrical performance.
 
 Use `--optimized` to select [five specific released IDs](src/anakim_layout/config/optimized.json) and refine their placement. Other layouts keep their usual selection. Use `--short-wires` independently to refine a chosen sizing, including an explicit `--design-id`. It tries whole-bank swaps and MIM plate connections within 2% of the compact area estimate. Two [characterized floorplans](src/anakim_layout/config/floorplans.json) apply to specific SKY130 sizes. Specialized array floorplans keep their existing router. Each block report includes `routing_length_nm` and the bottom-plate nets in `mim_bottom`. See the [simulation commands](docs/release/README.md#reproduce) to verify new builds.
+
+`--refine-wires` includes the short-wire pass, then tries alternative orders inside transistor banks, whole-group moves, capacitor connections, upper-row offsets and port sides. The extra search caps area at the short-wire result. It leaves specialized arrays and characterized floorplans intact. Check `ports_nm` before integration because a port can move to the opposite edge.
 
 ### Hierarchical systems and template previews
 
