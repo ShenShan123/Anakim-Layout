@@ -1,0 +1,358 @@
+pdk,category,topology,ports,to_west,to_east,same_edge_dy_nm
+asap7,bandgap,cascode_reference,7,VSS,BP E1 E8 VDD,OUT=-108 SUM=-126
+asap7,bandgap,dual_pnp,6,OUT SUM VSS,E1 E8 VDD,
+asap7,bandgap,emitter_ballast,6,E1,SUM VDD,E8=+18 OUT=+9 VSS=-54
+asap7,bandgap,git_tobi_ptat,10,SUM,,NET36=-54 NET59=-108 NET61=+612 OUT=-180 VDD=-54 VSS=-108
+asap7,bandgap,lowpass_reference,6,,,
+asap7,bandgap,ptat_feedback,7,OUT SUM VSS,E1 E8 GATE VDD,
+asap7,bandgap,shunt_trim,6,,,
+asap7,ldo,ag_active,5,,,
+asap7,ldo,ag_basic,5,,IB VDD,OUT=+162 VREF=-90 VSS=-324
+asap7,ldo,buffered_pass,7,,,
+asap7,ldo,git_lead_ldo,5,OUT,,IB=+54 VDD=+54 VREF=+162 VSS=+54
+asap7,ldo,lead_feedback,5,,VDD,BIAS=+72 VREF=-126
+asap7,ldo,miller_pass,5,,,
+asap7,ldo,nmos_pass,5,,,
+asap7,ldo,pmos_feedback,5,BIAS,,OUT=+108 VDD=+162 VREF=-198 VSS=+108
+asap7,ldo,pmos_input,5,,,
+asap7,opamp,ag_alfio_raffc,6,VSS,VDD,IM=-270 IP=-108 N12=+108
+asap7,opamp,ag_fan_smc,6,,,
+asap7,opamp,ag_hoilee_affc,6,,,
+asap7,opamp,ag_leung_dfcfc1,6,,,N7=-108
+asap7,opamp,ag_leung_dfcfc2,6,N7,,IM=+216 IP=-54
+asap7,opamp,ag_leung_nmcf,6,,,
+asap7,opamp,ag_leung_nmcnr,6,,,
+asap7,opamp,ag_peng_acbc,6,,,
+asap7,opamp,ag_peng_iac,6,,,
+asap7,opamp,ag_peng_tcfc,6,,,
+asap7,opamp,ag_qu2017_azc,6,,,
+asap7,opamp,ag_qu_lec,6,,,IM=+216
+asap7,opamp,ag_ramos_pfc,6,,,
+asap7,opamp,ag_sau_cfcc,6,,,IM=+324
+asap7,opamp,ag_song_dacfc,6,,,
+asap7,opamp,ag_tan_clia,6,,,IM=+108 IP=-54 N13=-162
+asap7,opamp,ag_yan_az,6,,,IM=-162 IP=+162 N8=-54
+asap7,opamp,git_alfio_raffc_null,6,VSS,VDD,IM=-324 IP=-108 N12=+108 OUT=-54
+asap7,opamp,git_fan_smc_null,6,,,
+asap7,opamp,lb_threestagea_a1_1_4,6,,,IB=-54 IM=+252 IP=-54
+asap7,opamp,lb_threestagea_a1_1_6,6,,,IB=-54 IM=-54 IP=+162 VDD=-54 VSS=-54
+asap7,opamp,lb_threestagea_a47_1_1,6,,,IM=-270 IP=-162 OUT=+216 VDD=-108 VSS=-108
+asap7,opamp,lb_threestagea_a47_1_10,6,,,IB=+135 IM=+54 IP=-252 OUT=-216 VDD=-126 VSS=+72
+asap7,opamp,lb_threestagea_a47_1_2,6,,,IM=+180 IP=-270 VDD=-54
+asap7,opamp,lb_threestagea_a47_2_1,6,,,VDD=-108 VSS=-108
+asap7,opamp,lb_threestagea_a47_2_pfc1,6,,,VDD=-108 VSS=-108
+asap7,opamp,lb_threestagea_a47_2_pfc2,6,,,IB=+72 IM=+180 IP=+234 VDD=-108 VSS=-54
+asap7,opamp,lb_threestagea_a54_1_1,6,,,IM=+162 IP=-324 VDD=-54 VSS=-54
+asap7,opamp,lb_threestagea_a54_2_1,6,,,IB=+54 IM=+54
+asap7,opamp,lb_twostagea_a46_5,6,,,
+asap7,opamp,lb_twostagea_a46_9,6,,,IB=-54 IM=-54 IP=-54 OUT=-108 VDD=-126 VSS=+18
+asap7,opamp,lb_twostagea_a47_9,6,,,IB=-108 IM=-126 IP=-54 VDD=-126 VSS=+18
+asap7,opamp,lb_twostagea_a55_5,6,,,IP=+54 OUT=+54
+asap7,opamp,lb_twostagea_a71_5,6,,VDD,IB=-234 IM=-54 IP=+234 VSS=-54
+asap7,opamp,lb_twostagea_a77_7,6,,,IB=-9 IM=-198 IP=-360 VDD=+54 VSS=+54
+asap7,opamp,lb_twostagea_a81_5,6,,,IM=+72 IP=-108 VDD=-54 VSS=+54
+asap7,opamp,miller_2stage,6,,,
+asap7,opamp,nested_miller,6,,,BIAS=-54 IM=-162 IP=+108 OUT=-54 VDD=-54 VSS=-54
+asap7,opamp,nulling_resistor,6,,,
+asap7,opamp,push_pull,6,,,
+asap7,opamp,shunt_compensated,6,,,BIAS=+180 IP=-54 VDD=-108 VSS=-108
+asap7,opamp,split_source,6,,,
+asap7,ota,diode_load,6,,,
+asap7,ota,folded_cascode,8,,,BN=-126 BP=-9 IM=-126 IP=-72 OUT=+108
+asap7,ota,git_alfio_raffc_deg,6,,OUT,IP=-270 N12=+54
+asap7,ota,git_fan_smc_deg,6,,N7,IM=-162 VSS=+54
+asap7,ota,ota_5t,6,,,
+asap7,ota,source_degenerated,6,,,
+asap7,ota,symmetric_mirror,6,,,BIAS=-126 OUT=-108 VDD=-54
+asap7,ota,telescopic,8,IM,,BIAS=+54 BN=-108 BP=+144 IP=+9 OUT=-54
+freepdk45,bandgap,cascode_reference,7,,,
+freepdk45,bandgap,dual_pnp,6,,,
+freepdk45,bandgap,emitter_ballast,6,,,
+freepdk45,bandgap,git_tobi_ptat,10,E1,,E8=+1050 NET58=+1640 SUM=-2530
+freepdk45,bandgap,lowpass_reference,6,,E1 VDD,OUT=+295 SUM=+755
+freepdk45,bandgap,ptat_feedback,7,,,
+freepdk45,bandgap,shunt_trim,6,,,
+freepdk45,ldo,ag_active,5,,,
+freepdk45,ldo,ag_basic,5,OUT,,IB=-165 VDD=-230 VREF=-1050 VSS=+130
+freepdk45,ldo,buffered_pass,7,,,
+freepdk45,ldo,git_lead_ldo,5,,,
+freepdk45,ldo,lead_feedback,5,,,
+freepdk45,ldo,miller_pass,5,,,
+freepdk45,ldo,nmos_pass,5,,,BIAS=+1770 VDD=-230
+freepdk45,ldo,pmos_feedback,5,,,BIAS=+820 VREF=-820
+freepdk45,ldo,pmos_input,5,,,
+freepdk45,opamp,ag_alfio_raffc,6,,,
+freepdk45,opamp,ag_fan_smc,6,,,
+freepdk45,opamp,ag_hoilee_affc,6,,,
+freepdk45,opamp,ag_leung_dfcfc1,6,N7,,
+freepdk45,opamp,ag_leung_dfcfc2,6,,,
+freepdk45,opamp,ag_leung_nmcf,6,,,
+freepdk45,opamp,ag_leung_nmcnr,6,N5 VDD,VSS,IM=+690 IP=+1150 OUT=-460
+freepdk45,opamp,ag_peng_acbc,6,,,
+freepdk45,opamp,ag_peng_iac,6,,,
+freepdk45,opamp,ag_peng_tcfc,6,,,
+freepdk45,opamp,ag_qu2017_azc,6,,,
+freepdk45,opamp,ag_qu_lec,6,,,
+freepdk45,opamp,ag_ramos_pfc,6,,,
+freepdk45,opamp,ag_sau_cfcc,6,,,IM=+1380
+freepdk45,opamp,ag_song_dacfc,6,,,
+freepdk45,opamp,ag_tan_clia,6,,,IM=+460
+freepdk45,opamp,ag_yan_az,6,,,IM=-690 IP=+690 N8=-230
+freepdk45,opamp,git_alfio_raffc_null,6,,,N12=-230 OUT=-230
+freepdk45,opamp,git_fan_smc_null,6,,,
+freepdk45,opamp,lb_threestagea_a1_1_4,6,,,IB=-460 IM=-230 IP=+690 OUT=+460
+freepdk45,opamp,lb_threestagea_a1_1_6,6,,,IB=-460 IP=+460 OUT=-1380 VDD=-460 VSS=-460
+freepdk45,opamp,lb_threestagea_a47_1_1,6,VDD,,IB=+260 IM=-690 IP=+260 OUT=+1180 VSS=-790
+freepdk45,opamp,lb_threestagea_a47_1_10,6,IM,,IB=-230 IP=-230 OUT=-230 VDD=-230 VSS=-230
+freepdk45,opamp,lb_threestagea_a47_1_2,6,IB VDD,,IM=-920 IP=-200 VSS=-790
+freepdk45,opamp,lb_threestagea_a47_2_1,6,VDD,VSS,IM=-460 IP=-460 OUT=-1380
+freepdk45,opamp,lb_threestagea_a47_2_pfc1,6,VSS,VDD,IB=-1150 IM=-1150 IP=+460 OUT=-690
+freepdk45,opamp,lb_threestagea_a47_2_pfc2,6,,IB,IM=-230 IP=+690 VDD=+100 VSS=+460
+freepdk45,opamp,lb_threestagea_a54_1_1,6,IB OUT,,IM=-230 IP=+460
+freepdk45,opamp,lb_threestagea_a54_2_1,6,OUT,,IB=-230
+freepdk45,opamp,lb_twostagea_a46_5,6,,,IB=-720 IM=-230 IP=-690 VDD=+460 VSS=+100
+freepdk45,opamp,lb_twostagea_a46_9,6,,IM IP,IB=-1115
+freepdk45,opamp,lb_twostagea_a47_9,6,,IM IP,IB=-460 VDD=-690 VSS=-690
+freepdk45,opamp,lb_twostagea_a55_5,6,,IM IP,IB=-1050 VDD=-920 VSS=-460
+freepdk45,opamp,lb_twostagea_a71_5,6,,,IB=-920 IM=+950 IP=+950 OUT=+460 VDD=-920 VSS=-560
+freepdk45,opamp,lb_twostagea_a77_7,6,IM IP,,IB=-1410 OUT=-1870 VDD=+230 VSS=-130
+freepdk45,opamp,lb_twostagea_a81_5,6,,,IB=-230 IP=-920 VDD=-230 VSS=-230
+freepdk45,opamp,miller_2stage,6,,,
+freepdk45,opamp,nested_miller,6,,,BIAS=-460 IM=-460 IP=-460 OUT=-460 VDD=-230 VSS=-230
+freepdk45,opamp,nulling_resistor,6,,,BIAS=+820 IP=-460 VDD=-460 VSS=-460
+freepdk45,opamp,push_pull,6,,,
+freepdk45,opamp,shunt_compensated,6,,,
+freepdk45,opamp,split_source,6,,,
+freepdk45,ota,diode_load,6,OUT,BIAS VSS,IP=-230
+freepdk45,ota,folded_cascode,8,BIAS IM VSS,BP VDD,BN=-230
+freepdk45,ota,git_alfio_raffc_deg,6,VDD,IM IP,N12=+820 OUT=+590
+freepdk45,ota,git_fan_smc_deg,6,,,
+freepdk45,ota,ota_5t,6,,,
+freepdk45,ota,source_degenerated,6,,,
+freepdk45,ota,symmetric_mirror,6,IM VDD,BIAS VSS,OUT=-230
+freepdk45,ota,telescopic,8,,,BIAS=-230 BN=-1310 BP=+1180 IM=-65 IP=-65
+gf180mcu,bandgap,cascode_reference,7,,,
+gf180mcu,bandgap,dual_pnp,6,,,
+gf180mcu,bandgap,emitter_ballast,6,,,
+gf180mcu,bandgap,git_tobi_ptat,10,,,
+gf180mcu,bandgap,lowpass_reference,6,,,
+gf180mcu,bandgap,ptat_feedback,7,,,
+gf180mcu,bandgap,shunt_trim,6,,,
+gf180mcu,ldo,ag_active,5,,,IB=+1320 VDD=-660 VSS=-660
+gf180mcu,ldo,ag_basic,5,,,VREF=-5660
+gf180mcu,ldo,buffered_pass,7,,,
+gf180mcu,ldo,git_lead_ldo,5,,,VREF=-5000
+gf180mcu,ldo,lead_feedback,5,,,
+gf180mcu,ldo,miller_pass,5,,,BIAS=-660 VREF=+660
+gf180mcu,ldo,nmos_pass,5,,,
+gf180mcu,ldo,pmos_feedback,5,,,BIAS=-2360 VREF=+2360
+gf180mcu,ldo,pmos_input,5,,,
+gf180mcu,opamp,ag_alfio_raffc,6,,,IM=-3680 IP=+660 N12=-1700 OUT=+660 VDD=+660
+gf180mcu,opamp,ag_fan_smc,6,,,IM=-1320 IP=-660 VSS=-1320
+gf180mcu,opamp,ag_hoilee_affc,6,,,IM=-1320 IP=-660 N8=-1700 OUT=-1980 VDD=+660
+gf180mcu,opamp,ag_leung_dfcfc1,6,,,IP=-2640
+gf180mcu,opamp,ag_leung_dfcfc2,6,,,IM=-660 IP=-2640 N7=+660 OUT=+660
+gf180mcu,opamp,ag_leung_nmcf,6,VSS,IM IP,
+gf180mcu,opamp,ag_leung_nmcnr,6,,,IM=+660 IP=+660 OUT=-1700 VSS=+660
+gf180mcu,opamp,ag_peng_acbc,6,,,IM=-660 IP=-4340 VDD=-660
+gf180mcu,opamp,ag_peng_iac,6,,,IM=-2640 IP=+660 OUT=-660
+gf180mcu,opamp,ag_peng_tcfc,6,,,IM=+3680 N9=-660 OUT=+6320 VDD=-660
+gf180mcu,opamp,ag_qu2017_azc,6,,N8 VDD,IM=-6700 IP=+2260 VSS=+5940
+gf180mcu,opamp,ag_qu_lec,6,,,IP=+6980 N15=+2360 VDD=-660 VSS=-660
+gf180mcu,opamp,ag_ramos_pfc,6,,,IM=-660 IP=-660 N7=-1040 OUT=-3680 VDD=+660 VSS=-660
+gf180mcu,opamp,ag_sau_cfcc,6,,,IP=-3680 N12=-1040 OUT=-1700 VDD=+660
+gf180mcu,opamp,ag_song_dacfc,6,,,
+gf180mcu,opamp,ag_tan_clia,6,,IP,IM=-1980 N13=-660 OUT=+1320 VDD=-660 VSS=-660
+gf180mcu,opamp,ag_yan_az,6,,,IM=+1980 IP=-660 N8=-1320 VDD=-660 VSS=-660
+gf180mcu,opamp,git_alfio_raffc_null,6,,,IM=-3020 IP=+660 N12=-1700 OUT=+660 VDD=+660 VSS=+660
+gf180mcu,opamp,git_fan_smc_null,6,,,IM=+660 IP=-660 N7=-660 OUT=-660 VDD=-660 VSS=+660
+gf180mcu,opamp,lb_threestagea_a1_1_4,6,,,IB=-1040 IM=+660 OUT=+660 VDD=+660 VSS=-660
+gf180mcu,opamp,lb_threestagea_a1_1_6,6,,,IB=-660 IM=-2640 IP=-1320 VDD=-660 VSS=-660
+gf180mcu,opamp,lb_threestagea_a47_1_1,6,,,
+gf180mcu,opamp,lb_threestagea_a47_1_10,6,VDD,,IB=+1510 IM=-5000 IP=-2360 VSS=+3020
+gf180mcu,opamp,lb_threestagea_a47_1_2,6,,,IB=+1320 IM=-3020 IP=-3400 VDD=+660 VSS=+1320
+gf180mcu,opamp,lb_threestagea_a47_2_1,6,,,
+gf180mcu,opamp,lb_threestagea_a47_2_pfc1,6,VDD,,IM=+660 OUT=-4060 VSS=+3020
+gf180mcu,opamp,lb_threestagea_a47_2_pfc2,6,,,IM=+1980 IP=+4720 OUT=+1320 VDD=+660 VSS=+660
+gf180mcu,opamp,lb_threestagea_a54_1_1,6,,,IB=-660 IM=-4720 VDD=-660 VSS=+1320
+gf180mcu,opamp,lb_threestagea_a54_2_1,6,,IP,IB=+2360 IM=+1320 VDD=-1980 VSS=-1320
+gf180mcu,opamp,lb_twostagea_a46_5,6,,,IP=+660 OUT=+660 VDD=+660 VSS=+660
+gf180mcu,opamp,lb_twostagea_a46_9,6,,,IB=-660 IM=-1700 IP=+6040
+gf180mcu,opamp,lb_twostagea_a47_9,6,,,IB=-660 IM=+1700 IP=-3680 OUT=+660 VDD=-660 VSS=-660
+gf180mcu,opamp,lb_twostagea_a55_5,6,,,IB=-1980 IM=+1320 OUT=-2360 VSS=-660
+gf180mcu,opamp,lb_twostagea_a71_5,6,,,IP=-4720 OUT=-6700 VDD=-660
+gf180mcu,opamp,lb_twostagea_a77_7,6,,,
+gf180mcu,opamp,lb_twostagea_a81_5,6,,,IB=+660 IM=+3680 IP=+660 OUT=-660 VDD=+1320 VSS=-660
+gf180mcu,opamp,miller_2stage,6,,,
+gf180mcu,opamp,nested_miller,6,,,IM=-1980 IP=+660 VDD=-660 VSS=-660
+gf180mcu,opamp,nulling_resistor,6,,,BIAS=+3680 IM=-660 IP=-660 OUT=-660 VDD=-1320 VSS=-1320
+gf180mcu,opamp,push_pull,6,,,
+gf180mcu,opamp,shunt_compensated,6,,BIAS,OUT=+660 VDD=-660
+gf180mcu,opamp,split_source,6,,,
+gf180mcu,ota,diode_load,6,,,
+gf180mcu,ota,folded_cascode,8,BIAS IM,BP,BN=+660 IP=-1320 VSS=-660
+gf180mcu,ota,git_alfio_raffc_deg,6,,,
+gf180mcu,ota,git_fan_smc_deg,6,,,
+gf180mcu,ota,ota_5t,6,OUT VDD,BIAS,IM=-660
+gf180mcu,ota,source_degenerated,6,,,
+gf180mcu,ota,symmetric_mirror,6,IM VDD,BIAS,IP=-660 OUT=-660 VSS=-660
+gf180mcu,ota,telescopic,8,BN IM VDD VSS,BIAS,BP=+660 IP=-1980
+sky130,bandgap,cascode_reference,7,,,BP=+1615 E1=+890 E8=-2060 VDD=+445
+sky130,bandgap,dual_pnp,6,,,
+sky130,bandgap,emitter_ballast,6,,,
+sky130,bandgap,git_tobi_ptat,10,,OUT,E1=-445 NET36=-2670 SUM=-2225
+sky130,bandgap,lowpass_reference,6,,,
+sky130,bandgap,ptat_feedback,7,VSS,,E1=-1615 GATE=+280 SUM=-445 VDD=+1170
+sky130,bandgap,shunt_trim,6,,,
+sky130,ldo,ag_active,5,,,VREF=+445
+sky130,ldo,ag_basic,5,,,
+sky130,ldo,ag_ldo_1,5,,,
+sky130,ldo,ag_ldo_folded_cascode,5,,BIAS,VDD=+1335 VREF=-725 VSS=+2060
+sky130,ldo,ag_ldo_simple,5,,,OUT=+445 VREF=+445 VSS=+445
+sky130,ldo,buffered_pass,7,,,
+sky130,ldo,git_lead_ldo,5,,,OUT=+445
+sky130,ldo,lead_feedback,5,,,BIAS=-1615 VREF=+1615
+sky130,ldo,miller_pass,5,,,BIAS=-1615 VREF=+1615
+sky130,ldo,nmos_pass,5,,,
+sky130,ldo,pmos_feedback,5,,,BIAS=-1615 VREF=+1615
+sky130,ldo,pmos_input,5,,,
+sky130,opamp,ag_alfio_raffc,6,,,
+sky130,opamp,ag_fan_smc,6,,,IM=-2810 IP=+280 VSS=-890
+sky130,opamp,ag_hoilee_affc,6,OUT,,
+sky130,opamp,ag_leung_dfcfc1,6,,,
+sky130,opamp,ag_leung_dfcfc2,6,,,
+sky130,opamp,ag_leung_nmcf,6,,,
+sky130,opamp,ag_leung_nmcnr,6,,,
+sky130,opamp,ag_peng_acbc,6,,,
+sky130,opamp,ag_peng_iac,6,,,IM=+4895 IP=-3560 OUT=+1335
+sky130,opamp,ag_peng_tcfc,6,,,IM=-445 IP=+445 N9=-445 OUT=-2505 VDD=-445 VSS=+890
+sky130,opamp,ag_qu2017_azc,6,,OUT,IM=-445 IP=-445 N8=-445 VDD=-445 VSS=-445
+sky130,opamp,ag_qu_lec,6,,,IP=-445 N15=-445 VDD=-445 VSS=-445
+sky130,opamp,ag_ramos_pfc,6,,,IM=+1335 IP=+445 N7=-445 OUT=-445
+sky130,opamp,ag_sau_cfcc,6,,,IP=-1615 N12=-1170 OUT=-725 VDD=+445
+sky130,opamp,ag_song_dacfc,6,,OUT,IM=-445 IP=+4730 N14=-445 VDD=-445 VSS=-445
+sky130,opamp,ag_tan_clia,6,,,IM=-3115 IP=+1780 N13=-445
+sky130,opamp,ag_yan_az,6,,,IM=+445 IP=-1335 N8=+1335 VDD=-445 VSS=-445
+sky130,opamp,ampic_diffamp1,7,,,
+sky130,opamp,ampic_fc_amp,7,,,
+sky130,opamp,ampic_opamp1,7,VSS,,IM=+890 IP=-445 N0=-890 OUT=-445
+sky130,opamp,ampic_opamp_2stg_fc_classa,7,,,
+sky130,opamp,ampic_opamp_2stg_telescopic_classa,8,CM,OUT,IP=-890
+sky130,opamp,ampic_telescopic_amp,8,,OUT,
+sky130,opamp,git_alfio_raffc_null,6,,,IM=-2505 N12=-1170 OUT=+1335 VDD=+445
+sky130,opamp,git_fan_smc_null,6,,,IM=-1920 IP=+725 N7=+725 OUT=+2950 VDD=-445 VSS=-445
+sky130,opamp,lb_a1,6,,,
+sky130,opamp,lb_a115,6,,,
+sky130,opamp,lb_a116,6,,,IM=-1170
+sky130,opamp,lb_a119,6,,,IM=+1170 VSS=-445
+sky130,opamp,lb_a12,6,VSS,,IB=+1030 VDD=-445
+sky130,opamp,lb_a13,6,,VDD,IM=+2340
+sky130,opamp,lb_a130,6,VDD VSS,OUT,IM=+445
+sky130,opamp,lb_a2,6,,,
+sky130,opamp,lb_a30,6,,VDD,OUT=-445 VSS=-445
+sky130,opamp,lb_a31,6,,,IB=-445 IM=-2340
+sky130,opamp,lb_a32,6,VDD VSS,,
+sky130,opamp,lb_a33,6,VDD VSS,OUT,IM=-725 IP=-2060
+sky130,opamp,lb_a34,6,,VDD,IB=-445 IM=-1170 IP=+2340 OUT=-445
+sky130,opamp,lb_a36,6,,,IM=-2060 IP=+445 OUT=+890 VSS=+890
+sky130,opamp,lb_a4,6,,,
+sky130,opamp,lb_a40,6,,,IM=-1170 IP=+1615 OUT=+445 VSS=+445
+sky130,opamp,lb_a44,6,,,IB=-2060 IM=-2505 OUT=+890
+sky130,opamp,lb_a46,6,,,IB=-445 IM=-445
+sky130,opamp,lb_a5,6,,,IB=-445 IM=-445 IP=+725 VDD=-445 VSS=-445
+sky130,opamp,lb_a53,6,,,IB=-445 OUT=-890
+sky130,opamp,lb_a55,6,,,IB=-445 IM=-1615 IP=+445 OUT=+2060 VDD=+445
+sky130,opamp,lb_a6,6,,IB,IM=-1310 IP=-725 VSS=+445
+sky130,opamp,lb_a74,6,,,IM=-445 IP=+1615 OUT=-445 VSS=-890
+sky130,opamp,lb_a75,6,,,
+sky130,opamp,lb_a76,6,,,IB=-445 IM=+445 VDD=-445
+sky130,opamp,lb_a77,6,VDD,,IB=-445 IM=+1615 IP=-445 VSS=-445
+sky130,opamp,lb_a8,6,,,
+sky130,opamp,lb_a82,6,,OUT,IM=-445 IP=-1780 VSS=-890
+sky130,opamp,lb_a85,6,,,
+sky130,opamp,lb_a93,6,VDD VSS,,IB=+1895 OUT=-445
+sky130,opamp,lb_a95,6,VSS,,IP=-2060 VDD=-445
+sky130,opamp,lb_symmetricala12,6,,,IM=+1335 IP=-890
+sky130,opamp,lb_symmetricala13,6,,,VDD=-445
+sky130,opamp,lb_symmetricala16,6,,,
+sky130,opamp,lb_symmetricala2,6,,,IP=-2645 OUT=+445 VDD=-445
+sky130,opamp,lb_symmetricala24,6,,,IM=-890
+sky130,opamp,lb_symmetricala3,6,,,IB=-445 IM=+2060 IP=-2505 VDD=-445 VSS=-445
+sky130,opamp,lb_symmetricala7,6,,,IM=+1615 IP=+445 OUT=+445
+sky130,opamp,lb_symmetricala8,6,,,IB=-445 IM=-445 IP=-445 VDD=-445
+sky130,opamp,lb_threestagea_a1_1_10,6,IB VSS,VDD,IM=+1170 IP=-1335
+sky130,opamp,lb_threestagea_a1_1_3,6,,,IB=+1335 IP=-1335
+sky130,opamp,lb_threestagea_a1_1_4,6,,,IB=-5010 IM=-1335 IP=-1335 VDD=-2060 VSS=-610
+sky130,opamp,lb_threestagea_a1_1_5,6,,,IB=-445 IM=-1335 IP=+445 VDD=-445 VSS=-445
+sky130,opamp,lb_threestagea_a1_1_6,6,,,IM=+2785 VDD=-890
+sky130,opamp,lb_threestagea_a1_1_7,6,,,IB=-1780 IM=-165 IP=-1335 VDD=-1335 VSS=-1335
+sky130,opamp,lb_threestagea_a1_1_8,6,,,IB=-2785
+sky130,opamp,lb_threestagea_a1_1_9,6,,,IB=-445 IP=+725 VDD=-725 VSS=+725
+sky130,opamp,lb_threestagea_a1_2_1,6,,,
+sky130,opamp,lb_threestagea_a47_1_1,6,,,IM=+3675 VDD=+445 VSS=+445
+sky130,opamp,lb_threestagea_a47_1_10,6,,,IB=-1780 IM=+4120 IP=+1170 VDD=-1335
+sky130,opamp,lb_threestagea_a47_1_2,6,VDD VSS,OUT,IB=-1780 IM=+2645 IP=-2785
+sky130,opamp,lb_threestagea_a47_2_1,6,,,IB=+890 IM=-5455 IP=-6345 VSS=+445
+sky130,opamp,lb_threestagea_a47_2_pfc1,6,,,IM=-5900 IP=-5455 OUT=+445 VSS=+445
+sky130,opamp,lb_threestagea_a47_2_pfc2,6,,,IB=-445 IM=+1335 IP=+3230 VDD=+280 VSS=-1170
+sky130,opamp,lb_threestagea_a54_1_1,6,,,IB=-445 IM=-445 IP=+1335
+sky130,opamp,lb_threestagea_a54_2_1,6,,,
+sky130,opamp,lb_threestagea_a8_1_7,6,VDD,IB,VSS=+280
+sky130,opamp,lb_twostagea_a10_10,6,IB,,IM=-890 IP=+1615
+sky130,opamp,lb_twostagea_a10_8,6,,,IB=-890 IM=-890 IP=-1335 VDD=-890 VSS=-890
+sky130,opamp,lb_twostagea_a114_7,6,,,IB=+3090 VDD=+445
+sky130,opamp,lb_twostagea_a11_7,6,,,IM=+890 VDD=+445
+sky130,opamp,lb_twostagea_a11_8,6,,,
+sky130,opamp,lb_twostagea_a12_10,6,,,
+sky130,opamp,lb_twostagea_a12_9,6,,IP,IB=+3230 IM=-445 OUT=-445 VDD=-1335 VSS=-1335
+sky130,opamp,lb_twostagea_a13_7,6,,,IB=-445 IM=-445 IP=+1895 OUT=-445 VDD=-890 VSS=-890
+sky130,opamp,lb_twostagea_a1_1,6,,,
+sky130,opamp,lb_twostagea_a1_5,6,,,
+sky130,opamp,lb_twostagea_a29_7,6,,,IB=-890 IM=-890 IP=-445 OUT=-445 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a30_8,6,,,
+sky130,opamp,lb_twostagea_a31_9,6,,,IB=+445 IM=-3675 OUT=+445 VDD=+445 VSS=-445
+sky130,opamp,lb_twostagea_a33_7,6,,IP,IB=-445 IM=+3675 OUT=-445 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a34_7,6,VDD VSS,,IB=-445 IM=+1450 IP=+445 OUT=-890
+sky130,opamp,lb_twostagea_a34_8,6,,,IB=+1895 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a35_7,6,,,
+sky130,opamp,lb_twostagea_a39_7,6,,,IM=+1895 IP=-1895
+sky130,opamp,lb_twostagea_a39_9,6,,,IM=-890 IP=-890 OUT=-1335 VSS=-445
+sky130,opamp,lb_twostagea_a3_2,6,,,IM=+1895 IP=+2340 OUT=+445 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a3_6,6,,,IB=-890 IM=-4120 IP=+2340
+sky130,opamp,lb_twostagea_a43_10,6,,,IB=+445 IM=-1615 VSS=-445
+sky130,opamp,lb_twostagea_a43_5,6,,,IM=+445 OUT=+890 VDD=+445 VSS=+445
+sky130,opamp,lb_twostagea_a43_9,6,,,IP=-445
+sky130,opamp,lb_twostagea_a44_7,6,,,
+sky130,opamp,lb_twostagea_a46_5,6,,,IB=+1615 IM=+1615 IP=-445 VDD=-445 VSS=+890
+sky130,opamp,lb_twostagea_a46_9,6,,,IM=+2340 IP=-890
+sky130,opamp,lb_twostagea_a47_1,6,,,IM=+1895 IP=-890 OUT=-890 VDD=-890 VSS=-890
+sky130,opamp,lb_twostagea_a47_9,6,,,IM=+890 IP=-725 VSS=+445
+sky130,opamp,lb_twostagea_a4_1,6,VDD,,IM=-890 VSS=+280
+sky130,opamp,lb_twostagea_a4_5,6,,,IB=-890 IM=-1450 IP=+890 VDD=+445 VSS=+445
+sky130,opamp,lb_twostagea_a50_3,6,,,IB=-725 IM=-890 IP=-725 VDD=+1615 VSS=-725
+sky130,opamp,lb_twostagea_a51_3,6,,,IM=+1895 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a55_5,6,,VDD,IB=-445 IM=-2225 IP=-1615 OUT=+725 VSS=-445
+sky130,opamp,lb_twostagea_a5_2,6,,,
+sky130,opamp,lb_twostagea_a71_5,6,,,IM=-2340 IP=+2340 OUT=+2505
+sky130,opamp,lb_twostagea_a71_7,6,,,IB=-445 IP=-1895 OUT=-445
+sky130,opamp,lb_twostagea_a72_1,6,VDD,,IB=-445 IM=-445 IP=-3230 OUT=+445 VSS=-445
+sky130,opamp,lb_twostagea_a73_3,6,,,IB=-2060 IM=+445 IP=-2505 VSS=-445
+sky130,opamp,lb_twostagea_a77_7,6,,,IB=+1335 IM=-3675 IP=-445 OUT=-2670 VDD=-445 VSS=-445
+sky130,opamp,lb_twostagea_a81_5,6,,,IM=-445 OUT=+445
+sky130,opamp,lb_twostagea_a8_7,6,,,
+sky130,opamp,lb_twostagea_a8_8,6,,IM IP,IB=-2340 OUT=+890 VDD=+445 VSS=+445
+sky130,opamp,lb_twostagea_a92_9,6,,VDD,IB=-1170 IM=-445 IP=+445 OUT=-445 VSS=+445
+sky130,opamp,miller_2stage,6,,,
+sky130,opamp,nested_miller,6,,,IM=-890 IP=+890 VDD=-445 VSS=-445
+sky130,opamp,nulling_resistor,6,,,
+sky130,opamp,push_pull,6,,,
+sky130,opamp,shunt_compensated,6,,,
+sky130,opamp,split_source,6,,,
+sky130,ota,diode_load,6,,,
+sky130,ota,folded_cascode,8,IM VSS,BP VDD,BN=+445 IP=-1335 OUT=-1335
+sky130,ota,git_alfio_raffc_deg,6,VSS,,IM=-3395 OUT=+1615
+sky130,ota,git_fan_smc_deg,6,VSS,,IM=-2365 IP=-445 N7=+445 OUT=+445
+sky130,ota,ota_5t,6,IP,,BIAS=-1030 IM=+2175 OUT=-445 VDD=-1170 VSS=-1170
+sky130,ota,source_degenerated,6,,,
+sky130,ota,symmetric_mirror,6,IM VDD,,BIAS=-445
+sky130,ota,telescopic,8,,BP,BIAS=+445 BN=+445 IP=+890 OUT=+725

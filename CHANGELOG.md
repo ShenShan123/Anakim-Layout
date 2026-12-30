@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+
+- Reviewed [Virtuoso Floorplan and CoLayout](docs/agents/layout-tools.md) for Anakim. Measured port movement across 357 layout pairs and checked three GF180MCU op-amp layouts with all six port sides fixed.
+
 ## 2026-12-29
 
 - Recorded the development guidelines in [AGENTS.md](AGENTS.md) and reformatted tables in the [layout agent plan](docs/agents/README.md).
