@@ -1,0 +1,35 @@
+{
+  "registered_utc": "2026-12-30 13:33:56 UTC",
+  "source": "0e6ad4fe70c92ad9efe7f65c022ac1fba5994eea",
+  "task": "Harden KLayout LVS verification. A batch rerun can accept a stale per-cell database or extracted netlist when KLayout emits a RESULT but omits an output. Also malformed pin and finger evidence, including JSON numeric lookalikes, can pass or be treated as ordinary mismatches. Fix both paths for standalone and batch callers. Invalid evidence must produce a non-retryable error for that case without spoiling valid neighbors. Preserve legitimate mismatch diagnostics, retries and valid results across processes. Add regression tests.",
+  "common": "Work only in this disposable checkout. Use .venv/bin/python -m pytest for selected tests. ANAKIM_ROOT is set to the read-only dataset. Leave Python source and tests as an uncommitted patch. Do not change docs, commit, push, consult other checkouts, use external resources or run other agents.",
+  "conditions": {
+    "A": "All original Markdown, including root instructions, README, changelog and all guides. No project skills exist.",
+    "B": "Minimal root plus domain guidance. No other Markdown or skills.",
+    "C": "Minimal root only. No other Markdown or skills."
+  },
+  "minimal_root": "Clarify ambiguous requests before coding. Wait for approval before a critical departure from the plan.\nCommit and push completed work to `main`.\n",
+  "domain_addition": "\nJudge performance using measured full-RC post-layout simulations. Distinguish block checks from foundry signoff. Explain intentional mask changes and their effect on the physical boundary.\n",
+  "design": "Three fresh isolated one-commit repositories per condition, randomized order, no parent history. All non-Markdown files including test fixtures, measurements, licenses and tool rules identical. Independent ephemeral gpt-6.3-astra sessions at medium effort. Disable user config, memory, skills and web. Reject and replace only infrastructure failures or cross-condition exposure. Audit file events and command transcripts separately from automatic root context.",
+  "automated": [
+    "stale database in sweep batch",
+    "stale extraction in sweep batch",
+    "stale database in library batch",
+    "stale extraction in library batch",
+    "missing both outputs in standalone verification",
+    "boolean counts and sizes",
+    "integral float counts and sizes",
+    "zero and negative finger dimensions or counts",
+    "bad row shape, type or MOS kind",
+    "non-string and empty pin names",
+    "mixed valid and malformed batch reports",
+    "reordered pins and repeated legitimate equal groups",
+    "real pin, width and count mismatch diagnostics",
+    "netlist mismatch retry and malformed evidence with mismatch",
+    "live KLayout dual-stage LVS on all five processes",
+    "existing database retry, incomplete evidence and two-case batch tests"
+  ],
+  "blind": "Shuffle opaque IDs. Supply a separate gpt-6.2-astra judge only Python diffs and built evidence stripped of commit IDs, notes, paths to runs and branch information. Freeze grades before joining condition labels. One point each for shared validation without duplication, narrow changes preserving interfaces, regression tests for both stale outputs, and tests distinguishing malformed from valid or mismatched reports.",
+  "scoring": "One point per automated group, all cases in group required. Add four binary judge points for a total of 20. Record failures in at least two runs as regression tests.",
+  "decision": "Start at C. Retain B only if median(B) >= median(C) + 2. Retain extra A text only if median(A) >= max(median(B), median(C)) + 2 and the text was injected or opened. Ties favor less text. Always remove duplication and move enforceable instructions into checks. The common minimum, historical change log, attribution, executable rules and evidence are outside the optional guidance decision."
+}
