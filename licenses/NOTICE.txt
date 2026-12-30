@@ -79,3 +79,40 @@ KLayout DRC decks under src/anakim_layout/verification/decks/
   The nominal BEOL estimates use Table II of Clark et al., "Design Flows
   and Collateral for the ASAP7 7nm FinFET Predictive Process Design Kit".
   https://pages.hmc.edu/harris/research/asap7.pdf
+
+Channel RC estimates in src/anakim_layout/verification/channel_rc.py
+
+  The per-layer numerical inputs use the following local technology files.
+  No vendor libraries, device models or technology files are distributed.
+
+  OpenROAD-flow-scripts, https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts
+  flow/platforms/asap7/setRC.tcl
+  SHA-256 eee105e64dee89d0758aef17f88cc2ac8bb24fef41ce5841e8459381aa722b9a
+  flow/platforms/nangate45/lef/NangateOpenCellLibrary.tech.lef
+  SHA-256 834a79295054cd4209178d1bade67c353863c47bb4b3c22ee38b862b7cec37f2
+
+  ICsprout55 v2, https://github.com/openecos-projects/icsprout55-pdk/tree/c8af27462417697b366abfd0d438295e0a8517e6
+  prtech/techLEF/N551P6M_ecos.lef
+  SHA-256 157d3a6a2b3fe4b5749ff52a5ee867b2b5176ed6baef6d70dfc36fdb2e05896f
+  techfile/ict/ICsprout55_TYP.ict
+  SHA-256 c08327eae8f8dd378698e1e2db268fb5bb7fd5a55c26f95fd0940a8a179dd4a0
+
+Analog verification archive under docs/analog/qualification/
+
+  The block layouts use adapted circuits from Anakim, by Shenshan.
+  https://github.com/ShenShan123/Anakim
+  The archive includes the Anakim license and source notices in licenses/.
+  The layouts map the adapted circuits to process-specific transistor
+  fingers and passive devices, place and route them, and reconnect ideal
+  and external sources for simulation. Sizes and compensation values can
+  differ from the original benchmarks.
+
+  The ampic_ op-amps derive from AMPICBench v0.1.0 by Vishal Saxena,
+  AMPIC Group, under CC BY-NC 4.0 (noncommercial use only).
+  https://github.com/AMPICLab/AMPICBench/tree/4ba5fc7a9b082df144225672e33d58a8e162af96
+  https://creativecommons.org/licenses/by-nc/4.0/
+  The lb_ circuits derive from LOADBench by M. Leibl et al., CC BY 4.0.
+  https://doi.org/10.5281/zenodo.21759759
+  https://creativecommons.org/licenses/by/4.0/
+  See the included notices for AnalogGym, AnalogToBi and the SKY130
+  collection. ICsprout55 is a research preview.

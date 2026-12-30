@@ -81,7 +81,11 @@ def test_source_registry_cannot_override_released_or_preview_duts(tmp_path, monk
                  unrelated=dict(new=True, category="ldo", parent="released"))
     (folder / "imports.json").write_text(json.dumps(dict(circuits=specs)))
     (folder / "options.json").write_text(json.dumps(["unrelated"]))
-    assert circuit.pending_sources.__wrapped__() == {"pending": "mux", "variant": "mux"}
+    standalone = {"new_ref": dict(new=True, category="bandgap"),
+                  "wrong_family": dict(new=True, category="mux"),
+                  "unmarked": dict(category="bandgap")}
+    (folder / "references.json").write_text(json.dumps(dict(circuits=standalone)))
+    assert circuit.pending_sources.__wrapped__() == {"pending": "mux", "variant": "mux", "new_ref": "bandgap"}
     specs["pending"]["category"] = "gainstage"
     (folder / "more.json").write_text(json.dumps(dict(circuits=specs)))
     with pytest.raises(ValueError, match="conflicting categories"):

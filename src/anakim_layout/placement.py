@@ -480,10 +480,18 @@ def plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=True, shor
     return selected.rows, selected.channel
 
 
+def _routed_width(rows, channel):
+    """Include the metal beyond access columns at the edges of passive cells."""
+    left = min(r.left for r in rows if r.cells)
+    right = max(r.right for r in rows if r.cells)
+    for x0, x1, _, _ in channel.trunks.values():
+        left, right = min(left, x0), max(right, x1)
+    return right - left
+
+
 def _score(rows, channel):
-    occupied = [r for r in rows if r.cells]
-    width = max(r.right for r in occupied) - min(r.left for r in occupied)
-    return width * (sum(r.height for r in occupied) + channel.height), channel.length
+    height = sum(r.height for r in rows if r.cells) + channel.height
+    return _routed_width(rows, channel) * height, channel.length
 
 
 def _swaps(blocks):
@@ -577,7 +585,7 @@ def _routed_area(plan, tech):
     # a narrow last track, including 6 nm on ASAP7 and 5 nm on FreePDK45.
     high = max(y + max(width // 2, tech.riser_end if plan.channel.pins[net] else 0)
                for net, (_, _, y, width) in plan.channel.trunks.items())
-    return (lower.right - lower.left) * (lower.height + high)
+    return _routed_width(plan.rows, plan.channel) * (lower.height + high)
 
 
 def _refine(circuit, tech, seed, pairs, nested):

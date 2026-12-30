@@ -175,7 +175,11 @@ def pending_sources() -> dict:
                 continue
             # New ICsprout55 variants can be registered by parent before
             # publication. They are inventory entries only, never previews.
-            if "source" not in spec:
+            # The standalone bandgap campaign has its own sizing grid, no
+            # parent graph and no source import. Keep it inventory-only.
+            reference = (path.name == "references.json" and spec.get("category") == "bandgap"
+                         and spec.get("new") is True and "parent" not in spec)
+            if "source" not in spec and not reference:
                 parent = spec.get("parent")
                 if (spec.get("new") is not True or not isinstance(parent, str) or parent not in graphs()
                         or graphs()[parent]["class"] != spec.get("category")):

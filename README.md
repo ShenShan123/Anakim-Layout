@@ -135,6 +135,10 @@ Start with a five-transistor amplifier. Without `--design-id`, the generator cho
 
 Browse the [archived index](docs/release/index.csv) for 7,760 layouts across SKY130, GF180MCU, FreePDK45, ASAP7 and ICsprout55. Choose a row and pass its `pdk`, `topology` and `design_id` together. The available designs depend on your Anakim checkout.
 
+## Check the full analog limits
+
+The [analog verification report](docs/analog/qualification/README.md) covers 395 released OTA, op-amp, bandgap and LDO combinations. It includes the GDS files, replay plans, measured corner values and a list of missed limits. Filter the [index](docs/analog/qualification/index.csv) on `full_pass=True` for layouts that met every applicable limit at all three corners. Check the `extractor` column for the scope of the parasitic model.
+
 ## Troubleshooting
 
 - **Output directory already in use.** Choose a new or empty `--out` directory. Repeat step 2 to create a new `$run`.

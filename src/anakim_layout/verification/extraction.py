@@ -10,13 +10,18 @@ from collections import Counter, defaultdict
 from .parameters import fast_lvs_supported
 
 
-def _extract(tech, path):
+def _extract(tech, path, *, remove_channel=False):
     """Use the same physical layers as anakim.lvs in a fresh flat extraction."""
     import klayout.db as db
 
     layout = db.Layout()
     layout.read(str(path))
     top = layout.top_cell()
+    if remove_channel:
+        # Retain every instance and its local conductors. The top cell
+        # contains only the routing channel and external port labels.
+        for layer in layout.layer_indices():
+            top.shapes(layer).clear()
     top.flatten(True)
     isolated = tech.name == "icsprout55" and layout.find_layer(*tech.layers["dnwell"]) is not None
     if tech.fin_pitch or isolated:
@@ -244,6 +249,15 @@ def checked_network(tech, path, circuit, *, net_map=None):
     ports = set(circuit.ports)
     if top.name != circuit.topology.upper() or {n.name for n in top.each_net() if n.name} != ports:
         raise ValueError("wrong layout top cell or port names")
+    mos, edges, caps = devices(tech, top)
+    mapping = check_network(circuit, mos, edges, caps)
+    if net_map is not None:
+        net_map.update(mapping)
+    return mos, edges, caps
+
+
+def devices(tech, top):
+    """Read individual device terminals, preserving local KLayout cluster IDs."""
 
     def terminal(device, pin):
         net = device.net_for_terminal(pin)
@@ -272,9 +286,6 @@ def checked_network(tech, path, circuit, *, net_map=None):
             caps[pair] += coeff["area"] * param("A") + coeff["edge"] * param("P")
         else:
             raise ValueError(f"unknown device class {kind}")
-    mapping = check_network(circuit, mos, edges, caps)
-    if net_map is not None:
-        net_map.update(mapping)
     return mos, edges, caps
 
 

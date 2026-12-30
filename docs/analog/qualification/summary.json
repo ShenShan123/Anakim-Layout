@@ -1,0 +1,357 @@
+{
+  "layouts": 395,
+  "functional": 208,
+  "full_pass": 82,
+  "errors": 0,
+  "baseline_um2": 1446406.640575,
+  "area_um2": 1277768.731878,
+  "topologies": 165,
+  "physical_pass": 395,
+  "corners": 1185,
+  "rules": {
+    "ota": 20,
+    "opamp": 21,
+    "bandgap": 12,
+    "ldo": 20
+  },
+  "klayout": "KLayout 0.29.12",
+  "negative_controls": {
+    "asap7": {
+      "drc": {
+        "FIN.W.1a": 2,
+        "FIN.W.1": 1,
+        "GATE.W.1": 2,
+        "ACTIVE.W.1": 1,
+        "ACTIVE.W.2": 1,
+        "ACTIVE.AUX.1": 1,
+        "SDT.W.1": 1,
+        "M2.W.1": 1,
+        "V2.M3.EN.2": 1,
+        "V2.AUX.1": 2,
+        "V2.M3.AUX.2": 2,
+        "RVT.1": 1,
+        "SDT.LISD.AUX.4": 1,
+        "SDT.ACTIVE": 1,
+        "ACTIVE.SDT": 1,
+        "PLATE.1": 1,
+        "RES.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "missing_fin": [
+          "fin geometry differs from active channels"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "freepdk45": {
+      "drc": {
+        "metal2_OFFGRID": 4,
+        "WELL.1": 1,
+        "VT.1": 1,
+        "ACTIVE.3": 1,
+        "ACTIVE.4": 1,
+        "POLY.1": 1,
+        "IMPLANT.2": 1,
+        "IMPLANT.ACTIVE": 1,
+        "CONTACT.1": 1,
+        "CONTACT.WIDTH": 2,
+        "METAL1.3": 1,
+        "METAL2.1": 1,
+        "METAL2.2": 1,
+        "METAL2.4": 1,
+        "METAL2.5": 1,
+        "METAL2.6": 1,
+        "METAL2.7": 1,
+        "METAL2.8": 1,
+        "METAL2.9": 1,
+        "PLATE.1": 1,
+        "POLYRES.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "gf180mcu": {
+      "drc": {
+        "M2.1": 1,
+        "M2.2a": 1,
+        "M2.3": 1,
+        "V2.3b": 1,
+        "metal2_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "icsprout55": {
+      "drc": {
+        "M2_OFFGRID": 4,
+        "NW1.TAP": 1,
+        "ACT.W": 1,
+        "ACT.A": 1,
+        "POLY.W": 1,
+        "POLY.A": 1,
+        "IMPLANT.ACT": 1,
+        "IMPLANT.POLY": 1,
+        "CT.LAND": 1,
+        "CT.M1": 1,
+        "V2.M2": 2,
+        "V2.M3": 1,
+        "M2.W": 1,
+        "M2.S": 1,
+        "M2.S150": 1,
+        "POLYRES.BODY": 1,
+        "PLATE.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    },
+    "sky130": {
+      "drc": {
+        "licon.7": 1,
+        "capm.3": 4,
+        "m1.1": 1,
+        "m1.2": 1,
+        "via.4a": 1,
+        "m1_OFFGRID": 4
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  },
+  "limits_sha256": "27adb5f35b48aa793079b5b9d38a7e77c496366daa1d7db913aa59ea3a3ed2b1",
+  "pdk": {
+    "asap7": {
+      "layouts": 69,
+      "functional": 43,
+      "full_pass": 11,
+      "errors": 0,
+      "baseline_um2": 158431.766175,
+      "area_um2": 139173.480053
+    },
+    "freepdk45": {
+      "layouts": 69,
+      "functional": 46,
+      "full_pass": 19,
+      "errors": 0,
+      "baseline_um2": 525713.0208,
+      "area_um2": 451530.105075
+    },
+    "gf180mcu": {
+      "layouts": 69,
+      "functional": 47,
+      "full_pass": 18,
+      "errors": 0,
+      "baseline_um2": 244996.399775,
+      "area_um2": 231871.62465
+    },
+    "icsprout55": {
+      "layouts": 26,
+      "functional": 26,
+      "full_pass": 16,
+      "errors": 0,
+      "baseline_um2": 195043.5689,
+      "area_um2": 160289.962
+    },
+    "sky130": {
+      "layouts": 162,
+      "functional": 46,
+      "full_pass": 18,
+      "errors": 0,
+      "baseline_um2": 322221.884925,
+      "area_um2": 294903.5601
+    }
+  },
+  "category": {
+    "bandgap": {
+      "layouts": 39,
+      "functional": 34,
+      "full_pass": 23,
+      "errors": 0,
+      "baseline_um2": 481986.684852,
+      "area_um2": 467465.519447
+    },
+    "ldo": {
+      "layouts": 55,
+      "functional": 35,
+      "full_pass": 14,
+      "errors": 0,
+      "baseline_um2": 217136.55152,
+      "area_um2": 183374.003314
+    },
+    "opamp": {
+      "layouts": 263,
+      "functional": 103,
+      "full_pass": 23,
+      "errors": 0,
+      "baseline_um2": 737084.603195,
+      "area_um2": 618820.383319
+    },
+    "ota": {
+      "layouts": 38,
+      "functional": 36,
+      "full_pass": 22,
+      "errors": 0,
+      "baseline_um2": 10198.801008,
+      "area_um2": 8108.825798
+    }
+  },
+  "extractor": {
+    "channel_rc": {
+      "layouts": 159,
+      "functional": 110,
+      "full_pass": 43,
+      "errors": 0,
+      "baseline_um2": 878575.780475,
+      "area_um2": 750383.435128
+    },
+    "magic": {
+      "layouts": 231,
+      "functional": 93,
+      "full_pass": 36,
+      "errors": 0,
+      "baseline_um2": 567218.2847,
+      "area_um2": 526775.18475
+    },
+    "starrc": {
+      "layouts": 5,
+      "functional": 5,
+      "full_pass": 3,
+      "errors": 0,
+      "baseline_um2": 612.5754,
+      "area_um2": 610.112
+    }
+  }
+}

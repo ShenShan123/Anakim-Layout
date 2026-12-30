@@ -2,6 +2,9 @@
 
 ## 2026-12-30
 
+- Restored layout generation when a checkout has pending standalone bandgap references. Kept those sources separate from released designs.
+- Included metal extensions beyond passive rows in placement area comparisons.
+- Added [analog sizing and post-layout verification](docs/analog/qualification/README.md) across five processes. The report separates physical checks, functional status and all 73 performance limits.
 - Restored the [new-user tutorial](README.md) in the repository and package. It covers setup, layout generation, replay and a three-corner bandgap simulation.
 - Reduced project guidance after [nine blinded trials](benchmarks/ablation/scores.csv). All three medians were 19/20. Kept measurements, replay files and third-party notices.
 - Gave each default build a fresh directory under `build/`. Explicit output directories must be new or empty.

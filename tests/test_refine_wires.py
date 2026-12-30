@@ -13,6 +13,16 @@ from anakim_layout.verification import batch, klayout, parameters
 from benchmarks import compare_analog
 
 
+def test_area_includes_ics55_metal_beyond_the_first_plate(tmp_path):
+    sizes = dict(ccpf=.3, inp=1000, mir=500, tail=320, drive=500, sink=800)
+    tech = TECHS["icsprout55"]
+    c = circuit.load("miller_2stage", tech.name, sizes)
+    plan = placement.select_plan(c, tech)
+    info = layout.emit_gds(c, tech, tmp_path / "miller.gds", plan)
+    assert min(span[0] for span in plan.channel.trunks.values()) < min(r.left for r in plan.rows)
+    assert placement._routed_area(plan, tech) == info["width_nm"] * info["height_nm"]
+
+
 @pytest.mark.parametrize("pdk, name, sizes, wire_nm", [
     ("sky130", "ota_5t", dict(inp=3000, mir=1800, tail=3000, minp=14, mmir=1, mtail=4), 334670),
     ("gf180mcu", "ag_sau_cfcc", dict(inp=800, mir=2600, tail=1000, drive=1000, sink=1300, ccpf=1), 899515),
