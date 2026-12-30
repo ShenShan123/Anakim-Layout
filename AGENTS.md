@@ -4,6 +4,15 @@
 
 Run commands from the repository root. Use the existing `.venv` when available. For a new checkout, run `uv venv --python 3.10` and `uv pip install -e '.[test]'`. KLayout must be on PATH or set via `KLAYOUT`. Use `ANAKIM_ROOT` to point at the dataset if it is outside `../Anakim-main`. The generator reads the dataset without modifying it.
 
+## Principle During Development
+
+- Grill me when you are confused before coding.
+- Wait for my decision for critical changes that diverge from the plan.
+- Always check the simulation results from measurements/logs/simulated waveforms.
+- Git commit&push to `main` at the end of each task.
+- Maintain a `CHANGELOG.md` with brief description on what we have changed.
+- Use concise and easy-to-follow language to write all documents. Structure each doc from a summary/conclusion to details. No jargon, explain key concepts.
+
 ## Where to make changes
 
 The Python package is under `src/anakim_layout/`.

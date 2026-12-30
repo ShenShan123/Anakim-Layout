@@ -2,6 +2,8 @@
 
 ## 2026-12-29
 
+- Recorded the development guidelines in [AGENTS.md](AGENTS.md) and reformatted tables in the [layout agent plan](docs/agents/README.md).
+
 - Added [Synopsys and Cadence support](docs/commercial/README.md) for GDS readback, paired simulation and ICsprout55 interconnect extraction. Both editors preserved all five OTA layouts. StarRC and Quantus passed 24 OTA comparisons. HSPICE, Spectre and ngspice confirmed the GF180MCU mux loses function at SS after Magic extraction.
 
 - Added [ICsprout55 v2](docs/icsprout55/README.md) across 42 categories. All 46 blocks, 3,345 distinct released sizes and 470 endpoint combinations passed KLayout checks. Calibre confirmed the block DRC results. All 24 nominal HSPICE comparisons passed. The five-process release now contains 7,760 layouts.
