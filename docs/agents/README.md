@@ -1,5 +1,7 @@
 # An agent interface for verified analog layout
 
+The [implemented worker](worker.md) now supports all five processes. The [interface guide](interfaces.md) covers pin and group locks, keepouts, GDS fault tracing and an interactive ICsprout55 example. The proposal below records the original design.
+
 **Design proposal.** Give the agent a verified starting layout and let it see what each edit changes. At each decision, pair the relevant layout images, layer views or waveforms with named objects, exact measurements and available actions. The agent identifies a spatial pattern, checks it against the underlying data, proposes a change and inspects the result. Anakim generates the geometry, verifies the result and keeps the best verified layout available through failures, restarts and budget limits.
 
 The first engineering task is to **replay the exact routed plan and render it in a stable coordinate system**. A new floorplan search or an automatically recentered camera can hide the effect of moving one device. Build a Python library with a versioned JSON interface for CLI clients and media attachments for multimodal clients. A Model Context Protocol (MCP) server can expose the same operations later.

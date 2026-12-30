@@ -2,9 +2,19 @@
 
 ## Worker setup
 
+Use Magic for SKY130 and GF180MCU or [commercial RC extraction](../commercial/README.md#extract-icsprout55-interconnect) for ICsprout55 MOS-only cores. FreePDK45 and ASAP7 support physical sessions. Missing extraction support leaves electrical goals unmet. All electrical sessions require the same setup on the worker and its subprocesses.
+
+### SKY130 and GF180MCU
+
 Follow the [post-layout setup](../postlayout/README.md#run-the-checks), including the simulation extra, the adjacent Anakim source checkout and the released model cards. Select a headless Tcl build of Magic with `extresist`. Set `ANAKIM_SIMULATOR` to `ngspice` (default), `hspice` or `spectre`. The worker uses `MAGIC` and the selected simulator variable (`NGSPICE`, `HSPICE` or `SPECTRE`) if set, or searches `PATH`. The selection and tool versions are pinned when the session starts. It looks under `$PDK_ROOT/{sky130A,gf180mcuC}/libs.tech/magic` for the compiled technology. For a standalone installation set `ANAKIM_MAGIC_TECH` to a directory containing the corresponding `.tech` files and includes. Set these variables on the worker before starting a session and keep them fixed.
 
-The worker's electrical flow supports SKY130 and GF180MCU. FreePDK45, ASAP7 and ICsprout55 sessions can verify physical layouts. Electrical requirements on those processes stay unmet. The [five-process nominal and ICsprout55 RC comparisons](../commercial/README.md) run separately.
+### ICsprout55
+
+Set `ICS55_ROOT` to the pinned v2 checkout and load the [licensed tools](../commercial/README.md#setup). Select `ANAKIM_EXTRACTOR=starrc` or `quantus` and `ANAKIM_SIMULATOR=hspice` or `spectre` before starting the worker. The ICsprout55 defaults are StarRC and HSPICE. Unset `ANAKIM_EXTRACTOR` to switch back to Magic for the other kits.
+
+The worker checks the Calibre LVS result, extracted netlist, technology files, model cards and simulator evidence. A core with drawn resistors or capacitors lacks a verified device mapping for this extraction flow. The worker retains physical evidence and returns an inconclusive electrical result. A nominal KLayout extraction cannot satisfy a worker electrical objective.
+
+See the [folded-cascode example](interfaces.md#reproduce-the-55-nm-edit) for a full session. For both extractors, the wire graph retains each segment for simulation. The port load in fF sums the capacitances between the selected resistively connected net and other nets, including supplies. It excludes capacitance between segments of the same net. Each corner uses the same typical RC network with the corresponding device cards and temperature.
 
 ## Choose conditions and limits
 
@@ -27,7 +37,8 @@ Use metric names from the [OTA](../postlayout/results.csv) or [family](../postla
 
 Each independent attempt preserves its own logs. The stage directory contains `electrical.json`, plus the following artifacts under `<pdk>/<topology>/`.
 
-- `pex/` contains the extraction log, `flat.ext`, the Magic netlist, and a mapping to named nodes. When a checked retry uses explicit lumping, `pex_lumped/retry.json` identifies affected nets and the reason. The session excludes those candidates by default. `distributed_nets` and `magic_nets` give separate coverage counts.
+- For Magic, `pex/` contains the extraction log, `flat.ext`, the Magic netlist and a mapping to named nodes. When a checked retry uses explicit lumping, `pex_lumped/retry.json` identifies affected nets and the reason. The session excludes those candidates by default. `distributed_nets` and `magic_nets` give separate coverage counts.
+- For ICsprout55, `pex/extraction.json` identifies the extracted DSPF file, its checksum, the GDS checksum, RC corner, scale, device counts and wire counts. Review `lvs.rep`, `query.log` and `starrc.log` or `quantus.log`. The worker records `distributed_nets` and `total_nets`.
 - `rc_graph.json` in the selected extraction directory records interconnect resistors in ohms and capacitors in fF as endpoint pairs with values. `coupling_ff` aggregates the terms whose two endpoints map to distinct circuit nets. Segment counts do not measure effective resistance.
 - `<corner>/result.json` records the condition ID and release, schematic and extracted measurements. `<corner>/traces.json` identifies each selected raw table, its hash, axis, probes, step and measurement windows. Column zero holds the independent variable. `pre/` and `post/` hold simulator decks, logs and samples, under `refined/` when applicable.
 

@@ -18,6 +18,12 @@ The [index](docs/release/index.csv) lists paths relative to the output directory
 
 The [ICsprout55 sweep](docs/icsprout55/README.md) verified all 3,345 distinct physical inputs across 3,712 design IDs. All 46 selected blocks also passed the upstream Calibre DRC checks for individual blocks. The dataset update added a bandgap on the other four processes and changed [15 default selections](docs/release/previous.csv) among the existing 7,710 layouts.
 
+The [extended ICsprout55 release](docs/icsprout55/extended/README.md) covers **70 topologies** at 55 nm. All 70 compact layouts passed KLayout and Calibre block checks. Select this technology with `--pdk icsprout55` and point `ANAKIM_ROOT` at the matching release.
+
+## Preserve a block interface
+
+The [layout worker](docs/agents/interfaces.md) can hold selected ports and device groups fixed, screen routing keepouts and report movement on all five processes. Open the [offline folded-cascode review](docs/agents/folded.html) locally to follow nets from schematic terminals to GDS contacts, interconnect loads and waveforms. The [saved ICsprout55 plan](docs/agents/folded-plan.json) shortened channel wire by 3.55 µm at unchanged area. Full RC checks confirmed function at three corners. The output pin moved and its load increased.
+
 ## Compact layouts with matched devices
 
 Across the 1,794 topology and process pairs with a previous layout, the compact placer reduced total routed area by **24.0%** at fixed design IDs. [Area and symmetry results](docs/expanded/area.md) include both improvements and regressions. The [original library](layouts/index.csv) preserves 120 verified GDS files from the [earlier area study](docs/area.md).

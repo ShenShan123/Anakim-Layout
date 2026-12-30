@@ -1,0 +1,13 @@
+{
+  "source_sha256": "b539945306868efeff7a9ce959f04607a9d0239e6a44c4ddfe84afe34c56ad17",
+  "block_deck_sha256": "a33445d596a86dad0a841c9aec5e429da15f856f962d59ddada162d829a25735",
+  "rules": 673,
+  "layouts": 1,
+  "passed": 1,
+  "blocks": {
+    "folded_cascode": {
+      "gds_sha256": "0c125d3626bc74a1ae71e0f00fe6cdb00d74784834d637b2d37049721f5f7d4e",
+      "violations": {}
+    }
+  }
+}

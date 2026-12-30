@@ -3,6 +3,8 @@
 import math
 import re
 
+from . import interface
+
 GEOMETRY = ("routing_length_nm", "area_um2", "width_nm", "height_nm")
 BUDGET = dict(trials=128, physical=8, simulations=3, confirmations=1, media=32, seconds=3600)
 DEFAULT_ORDER = [dict(metric=metric) for metric in GEOMETRY[:2]]
@@ -37,9 +39,11 @@ def parse(request):
         raise ValueError("use nonnegative integer budgets and a positive time limit")
     constraints = request.get("constraints", {})
     fields(constraints, ("max_area_growth", "max_area_um2", "max_width_nm", "max_height_nm",
-                         "port_sides", "array_edits", "allow_lumped"))
+                         "port_sides", "array_edits", "allow_lumped", *interface.FIELDS))
     constraints = dict(max_area_growth=.02, port_sides={}, array_edits=True, allow_lumped=False) | constraints
     for name, value in constraints.items():
+        if name in interface.FIELDS:
+            continue  # Validated against the selected tech, network and baseline.
         if name in ("array_edits", "allow_lumped"):
             if type(value) is not bool:
                 raise ValueError(f"invalid {name}")
@@ -121,6 +125,8 @@ def scores(candidate, manifest, *, refined=False):
 
 def qualified(candidate, manifest, *, refined=False):
     if candidate["physical"]["status"] != "pass" or candidate["violations"]:
+        return False
+    if "locks" in manifest and candidate["physical"].get("interface_violations") != []:
         return False
     if manifest["electrical"]:
         sim = candidate.get("refinement" if refined else "simulation", {})

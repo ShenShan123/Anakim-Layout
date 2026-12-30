@@ -1,6 +1,8 @@
 # Verified layout sessions
 
-The Python library and JSON Lines worker implement the [agent design](README.md) on the four released processes. A client selects a release, inspects named objects, proposes edits and asks the worker to check them. The worker owns all paths, the release reader, the independent reference and the verification tools. Keep the session directory and the executable environment writable only by the operator.
+The Python library and JSON Lines worker implement the [agent design](README.md) on all five processes. A client selects a release, inspects named objects, proposes edits and asks the worker to check them. The worker owns all paths, the release reader, the independent reference and the verification tools. Keep the session directory and the executable environment writable only by the operator.
+
+Use the [interface guide](interfaces.md) to lock ports or groups, screen routing keepouts, inspect GDS connectivity and export a self-contained HTML review.
 
 ## Try a session
 
@@ -47,10 +49,10 @@ A request for `guided` search supplies actual decisions made by the caller. The 
 | Operation | Arguments and result |
 | --- | --- |
 | `start` | Required `topology` and `pdk`. Optional `design_id`, `constraints`, `objective`, `budget`, `electrical`, `limits`, `corners`, `views`. Builds the compact and same-ID short-wire baselines, with a single check if their GDS bytes coincide. Returns IDs, checks and an overview of the selected candidate. |
-| `inspect` | Omit the target for session status and outstanding jobs. Use `history:true` for the journal, `job` for polling or `candidate` for a plan, graph, groups, available actions, evidence and [view options](media.md). Request `views:[]` for structured results alone. |
+| `inspect` | Omit the target for session status and outstanding jobs. Use `history:true` for the journal, `job` for polling or `candidate` for a plan, graph, groups, interface, actions, evidence and [view options](media.md). Add `connectivity:true` for channel components and faults. Request `views:[]` for structured results alone. |
 | `propose` | Required `parent` and `trials`. Optional `hypothesis`, stored `view` ID and `preview` count. Each action branches independently. The result includes exact routed dimensions, changed nets, deltas and constraint failures. Branch again from a child to compose moves. |
 | `evaluate` | Required `candidate`. Choose `stage` from `physical`, `extraction`, `simulation`. Defaults to the session goal. Use `refine:true` for a finer paired transient. Physical checks run first and reusable evidence is rehashed. |
-| `compare` | Required `parent` and `candidate`. Optional `viewport_nm`, `width_px`, `layers`, `images:false`, `branch:true`, `waveform`. Returns aligned masks, additions, removals and binding changes. Incomparable conditions suppress electrical deltas. |
+| `compare` | Required `parent` and `candidate`. Optional `viewport_nm`, `width_px`, `layers`, `images:false`, `branch:true`, `waveform`. Returns `movement` for ports, groups and outline even without images. Images show aligned masks, additions, removals and binding changes. Incomparable conditions suppress electrical deltas. |
 | `promote` | Required `candidate` and `incumbent`, the best ID seen before the request, possibly null. A fresh replay must pass the required checks and strictly improve the declared order. The incumbent is checked again in the final transaction. |
 | `run`, `cancel` | Each takes one `job` ID. Set `defer:true` on evaluate or promote to queue a job. A separate worker can call run while the client polls or cancels it. |
 | `search` | Optional `method` (`local`, `random`, `guided`), `seed`, `parent`, `guide`, `trials`, `checks`, `simulations`, `promote`. Returns the trial ledger, separate Pareto sets, finalist, stopping reason and selected recipe and GDS when qualified. |
@@ -72,11 +74,13 @@ The agent can request up to 128 actions per proposal. Integer ranges are inclusi
 
 The default objective minimizes channel wire, then area. The default area cap is 2% above the actual compact block. Set `constraints.max_area_growth` to zero to hold area. Additional hard constraints are `max_area_um2`, `max_width_nm`, `max_height_nm` and a `port_sides` mapping. Set `array_edits:false` to keep specialized planners inspection-only. The worker always preserves body domains, required matching, common-centroid patterns and terminals. `allow_lumped` defaults to false.
 
-Each term in the ordered `objective` array accepts a `metric`, `goal` of `min` or `max`, nonnegative tie `tolerance` and optional stopping `target`. Physical metrics are `area_um2`, `width_nm`, `height_nm` and `routing_length_nm`. For electrical objectives, the worst requested corner governs each metric. The [electrical guide](electrical.md) covers model setup, per-corner `limits`, margin signs, timesteps, raw traces and extraction coverage. SKY130 and GF180MCU support electrical testing. Unsupported or missing evidence leaves the requirement unmet.
+Use `fixed_ports`, `port_windows_nm`, `locked_groups`, `lock_baseline` and `routing_keepouts` to [preserve an interface](interfaces.md#choose-an-interface). These constraints are optional.
+
+Each term in the ordered `objective` array accepts a `metric`, `goal` of `min` or `max`, nonnegative tie `tolerance` and optional stopping `target`. Physical metrics are `area_um2`, `width_nm`, `height_nm` and `routing_length_nm`. For electrical objectives, the worst requested corner governs each metric. The [electrical guide](electrical.md) covers model setup, per-corner `limits`, margin signs, timesteps, raw traces and extraction coverage. SKY130, GF180MCU and MOS-only ICsprout55 blocks support electrical testing. Unsupported or missing evidence leaves the requirement unmet.
 
 Default budgets beyond common baselines are 128 `trials`, 8 `physical` checks, 3 `simulations` including extraction requests, 1 reserved fresh `confirmations` run and 32 `media` attachments. `seconds` defaults to 3,600 elapsed seconds including idle time. A failed or cancelled job consumes its reservation. Cached images do not spend another media unit. Baseline previews, in-process routing and image rendering are synchronous. The worker checks the deadline before reservations and terminates overdue verification process groups. Expired sessions retain their files and journal.
 
-Search starts from the short-wire ID unless a parent is supplied. It interleaves local action types, shuffles a seeded random menu or tries the caller's ranked actions first. A guide requires `actions` and `hypothesis`, and can link a `view`. For geometric objectives the same routed proxy ranks each method's shortlist. For an electrical objective, explicit guided preferences take priority and a second action type is sampled when available. No estimated improvement changes the selected layout. Use `promote:false` to inspect finalists before spending the confirmation.
+Search starts from the chosen lock baseline, normally the short-wire ID, unless a parent is supplied. It interleaves local action types, shuffles a seeded random menu or tries the caller's ranked actions first. A guide requires `actions` and `hypothesis`, and can link a `view`. For geometric objectives the same routed proxy ranks each method's shortlist. For an electrical objective, explicit guided preferences take priority and a second action type is sampled when available. No estimated improvement changes the selected layout. Use `promote:false` to inspect finalists before spending the confirmation.
 
 ## Evidence, interruption and recovery
 

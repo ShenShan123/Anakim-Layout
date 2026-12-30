@@ -1,6 +1,8 @@
 """Exercise the licensed tool interfaces without needing licenses in CI."""
 
 import csv
+from hashlib import sha256
+import json
 from pathlib import Path
 import sys
 
@@ -133,6 +135,45 @@ def test_dspf_preserves_terminals_and_junctions():
     assert "R0 IP rc_3 5.5" in core and "C1 rc_3 OUT 1.0e-15" in core
     assert "X1 OUT rc_3 VSS VSS nm1p2_svt_lp" in core and "ad=.1p" in core
     assert core.endswith("Xdut 0 IP OUT flat") and probes["IP"] == "IP"
+
+
+@pytest.mark.parametrize("extractor,solver", [("starrc", "hspice"), ("quantus", "spectre")])
+def test_worker_pins_ics55_and_attributes_dspf_load(tmp_path, monkeypatch, extractor, solver):
+    monkeypatch.setenv("ICS55_ROOT", str(tmp_path))
+    monkeypatch.setenv("ANAKIM_EXTRACTOR", extractor)
+    monkeypatch.setenv("ANAKIM_SIMULATOR", solver)
+    monkeypatch.setattr(tools, "executable", lambda name: tmp_path / name)
+    tech, args = electrical.environment(CORE.pdk, tmp_path, ["TT"])
+    assert tech is None and args.icsprout55 == tmp_path and args.extractor == extractor
+    assert getattr(args, solver) == tmp_path / solver
+    pex = tmp_path / CORE.pdk / CORE.topology / "pex"
+    pex.mkdir(parents=True)
+    text = DSPF.replace("5.5", "5500m").replace("X1 OUT", "C2 IP X1#g 2f\nC3 IP VSS 5e-16\nX1 OUT")
+    core, probes, stats = ics55.adapt(text, CORE, MODELS)
+    stats.update(dspf_sha256=sha256(text.encode()).hexdigest(), gds_sha256="1"*64)
+    netlist = pex / "result.dspf"
+    netlist.write_text(text)
+    (pex / "extraction.json").write_text(json.dumps(dict(stats, topology="unit", extractor=extractor,
+                                                         netlist=netlist.name)))
+    prepared = CORE, "", core, probes, stats
+    graph = electrical._network(tmp_path, prepared)
+    assert graph["cap_ff"] == pytest.approx(dict(IP=1.5, OUT=1, VSS=.5))
+    assert graph["distributed_nets"] == 1 and graph["lumped_nets"] == []
+    assert json.loads((tmp_path / graph["graph"]).read_text())["resistors_ohm"][0][2] == 5.5
+    netlist.write_text(text + "stale")
+    with pytest.raises(ValueError, match="DSPF extraction"):
+        electrical._network(tmp_path, prepared)
+    monkeypatch.setenv("ANAKIM_EXTRACTOR", "klayout")
+    with pytest.raises(ValueError, match="StarRC"):
+        electrical.environment(CORE.pdk, tmp_path, ["TT"])
+
+
+def test_worker_requires_ics55_kit(monkeypatch, tmp_path):
+    monkeypatch.delenv("ICS55_ROOT", raising=False)
+    monkeypatch.delenv("ANAKIM_SIMULATOR", raising=False)
+    monkeypatch.delenv("ANAKIM_EXTRACTOR", raising=False)
+    with pytest.raises(ValueError, match="ICS55_ROOT"):
+        electrical.environment(CORE.pdk, tmp_path, ["TT"])
 
 
 @pytest.mark.parametrize("old,new", [

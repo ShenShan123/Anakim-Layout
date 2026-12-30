@@ -66,9 +66,9 @@ def _audit_index(root, cells, decks):
     return rows
 
 
-def test_fixed_release(expanded_cells):
+def test_fixed_release(expanded_cells, fixed_counts):
     root = ROOT / "docs/release"
-    cells = circuit.selected_cells(circuit.topologies(), TECHS)
+    cells = set(fixed_counts)
     rows = _audit_index(root, cells, {p: verify.deck_info(t) for p, t in TECHS.items()})
     assert len(rows) == len({r["gds_sha256"] for r in rows}) == 7760
     assert sum(r["representative"] == "True" for r in rows) == 181

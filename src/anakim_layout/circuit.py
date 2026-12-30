@@ -171,8 +171,15 @@ def pending_sources() -> dict:
         if not isinstance(registry, dict) or not isinstance(registry.get("circuits"), dict):
             continue
         for name, spec in registry["circuits"].items():
-            if name in known or not isinstance(spec, dict) or "source" not in spec:
+            if name in known or not isinstance(spec, dict):
                 continue
+            # New ICsprout55 variants can be registered by parent before
+            # publication. They are inventory entries only, never previews.
+            if "source" not in spec:
+                parent = spec.get("parent")
+                if (spec.get("new") is not True or not isinstance(parent, str) or parent not in graphs()
+                        or graphs()[parent]["class"] != spec.get("category")):
+                    continue
             if sources.setdefault(name, spec["category"]) != spec["category"]:
                 raise ValueError(f"conflicting categories for registered source {name}")
     return sources

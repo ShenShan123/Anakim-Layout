@@ -45,7 +45,8 @@ def test_all_passive_values_and_aspect_ratios(tech):
                 values[words[0][0].upper()].add(circuit.evaluate(expr, dict(zip(fields, selected, strict=True))))
     # The LNA and receiver each add 32 distinct 10k/vb values on their processes.
     if tech.name == "icsprout55":
-        assert (len(values["R"]), len(values["C"])) == (202, 96)
+        extended = ("ai_rx_coupled", tech.name) in circuit.release_cells()
+        assert (len(values["R"]), len(values["C"])) == ((398, 97) if extended else (202, 96))
     else:
         assert len(values["R"]) == (2355 if ("ai_lna", tech.name) in circuit.release_cells() else 2291)
         assert len(values["C"]) == 182

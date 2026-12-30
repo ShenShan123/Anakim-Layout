@@ -165,11 +165,11 @@ def _edits(network, tech, spec, selected, common_centroid, only=None):
                     side: [variants.get(g["id"], g) for g in spec[side]] for side in _ROWS}
 
 
-def menu(network, tech, spec, *, common_centroid=True):
+def menu(network, tech, spec, *, common_centroid=True, conflict=None):
     """List concrete actions using this candidate's exact group and net IDs."""
     selected = plans.realize(network, tech, spec, common_centroid=common_centroid)
     return [request for request, changes in _edits(network, tech, spec, selected, common_centroid)
-            if any(spec.get(k) != v for k, v in changes.items())]
+            if any(spec.get(k) != v for k, v in changes.items()) and not (conflict and conflict(request, changes))]
 
 
 def apply(network, tech, spec, action, *, common_centroid=True):

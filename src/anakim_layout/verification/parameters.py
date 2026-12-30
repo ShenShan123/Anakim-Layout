@@ -1,7 +1,9 @@
 """Enumerate physical choices in Anakim's finite collection grids and audit release coverage."""
 
 from collections import defaultdict
+import csv
 from functools import lru_cache
+from hashlib import sha256
 from itertools import product
 from math import isclose, radians
 import json
@@ -10,7 +12,48 @@ import gdstk
 
 from anakim_layout import circuit, reference
 from anakim_layout.devices.mos import centroid_half, transistor
-from anakim_layout.tech import TECHS
+from anakim_layout.tech import ICS55, TECHS
+
+
+@lru_cache
+def _ics55_widths(root):
+    """Use the finer measured width grid only on families in the published additions."""
+    result = {}
+    for phase in circuit.PHASES:
+        folder = root / "data/releases" / phase
+        if not (folder / "manifest.json").is_file():
+            continue
+        manifest = json.loads((folder / "manifest.json").read_text())
+        campaigns = manifest.get("extension", {}).get("campaigns", {})
+        names = set()
+        for name in ("reliability", "strict_switches", "balance55"):
+            path = f"configs/spaces/{name}.json"
+            if path not in campaigns:
+                continue
+            data = (root / path).read_bytes()
+            if sha256(data).hexdigest() != manifest["benches"][path]:
+                raise ValueError(f"changed sizing campaign {path}")
+            campaign = json.loads(data)
+            if ICS55.name in campaign["pdks"]:
+                names.update(campaign["circuits"])
+        if not names:
+            continue
+        curves = folder / "device_curves.csv"
+        if sha256(curves.read_bytes()).hexdigest() != manifest["sha256"][curves.name]:
+            raise ValueError(f"changed device curves in {phase}")
+        sizes = defaultdict(set)
+        with curves.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                if row["pdk"] == ICS55.name:
+                    if row["size_unit"] != ICS55.size_unit or int(row["length_nm"]) != ICS55.length:
+                        raise ValueError(f"wrong ICsprout55 curve geometry in {phase}")
+                    sizes[row["model"]].add(int(row["size"]))
+        models = json.loads((root / "configs/pdks/icsprout55.json").read_text())["models"]
+        widths = sorted(sizes[models["nmos"]])
+        if widths != list(range(200, 1001, 10)) or set(widths) != sizes[models["pmos"]]:
+            raise ValueError(f"incomplete ICsprout55 characterization in {phase}")
+        result.update(dict.fromkeys(names, widths))
+    return result
 
 
 @lru_cache
@@ -41,6 +84,8 @@ def axes(name, pdk, *, preview=False):
     if pdk in TECHS and pilot["size_unit"] != TECHS[pdk].size_unit:
         raise ValueError(f"{pdk} size unit differs from the pilot grid")
     widths = pilot["pilot_sizes"]
+    if pdk == ICS55.name:
+        widths = _ics55_widths(circuit.ANAKIM).get(name, widths)
     collection = _config("collection")
     if cat == "ota":
         options = [(width, 1) for width in widths]

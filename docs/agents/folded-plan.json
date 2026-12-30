@@ -1,0 +1,430 @@
+{
+  "version": 1,
+  "inputs": {
+    "phase": "phase1",
+    "design_id": "0faa119eb9b64256c3fe3f57470cc743f94f14979687aaf506512e50fa43daa4",
+    "topology": "folded_cascode",
+    "category": "ota",
+    "pdk": "icsprout55",
+    "sizes": {
+      "vb": 0.512003,
+      "inp": 500.0,
+      "mir": 650.0,
+      "tail": 200.0,
+      "minp": 1.0,
+      "mmir": 1.0,
+      "mtail": 1.0
+    },
+    "ports": [
+      "BIAS",
+      "BN",
+      "BP",
+      "IM",
+      "IP",
+      "OUT",
+      "VDD",
+      "VSS"
+    ],
+    "left_out": {
+      "Ebp": "behavioral source",
+      "Ebn": "behavioral source"
+    },
+    "source_sha256": "7541ad5c9ec1b1398631ea5af68a0eae4c061107a633410241dc41da05ef8703",
+    "graph_sha256": "50931eff9a18e13565587aba19efb04cf3931b03a722ac46686a4b14dce74aae",
+    "model_revision": "c8af27462417697b366abfd0d438295e0a8517e6",
+    "tech_sha256": "d3fcbc1cde6555ddf956bdceda5a81d37a687f566da94804752ebbe6b7986ac5",
+    "gdstk": "0.9.62",
+    "common_centroid": true,
+    "short_wires": false
+  },
+  "placement": {
+    "array": false,
+    "lower": [
+      {
+        "id": "a65650f12f8ed22a6e43e930736b3adfc86bd19072f215d7fae477d2a5772b27",
+        "occurrence": 0,
+        "bank": [
+          "pmos",
+          "VDD"
+        ],
+        "members": [
+          "VDD_TAP",
+          "8",
+          "1",
+          "5",
+          "2",
+          "9"
+        ],
+        "cells": [
+          "ring_n_12800_3240",
+          "pmos_w650_nf1",
+          "pmos_w500_nf1",
+          "pmos_w200_nf1",
+          "pmos_w500_nf1",
+          "pmos_w650_nf1"
+        ],
+        "pairs": [
+          {
+            "left": "1",
+            "right": "2",
+            "role": "differential",
+            "common_centroid": false,
+            "reverse_terminals": false
+          },
+          {
+            "left": "8",
+            "right": "9",
+            "role": "mirror",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      }
+    ],
+    "upper": [
+      {
+        "id": "cfd4a8022bf0b095ea5d6e7011365c6ad1e758ee7f5421486fbe8dd61cf5c279",
+        "occurrence": 0,
+        "bank": [
+          "nmos",
+          "VSS"
+        ],
+        "members": [
+          "VSS_TAP",
+          "3",
+          "4",
+          "6",
+          "7"
+        ],
+        "cells": [
+          "ring_p_10400_3090",
+          "nmos_w200_nf1",
+          "nmos_w200_nf1",
+          "nmos_w500_nf1",
+          "nmos_w500_nf1"
+        ],
+        "pairs": [
+          {
+            "left": "3",
+            "right": "4",
+            "role": "matched_load",
+            "common_centroid": false,
+            "reverse_terminals": false
+          },
+          {
+            "left": "6",
+            "right": "7",
+            "role": "matched_load",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      }
+    ],
+    "offset_nm": 2800,
+    "trunk_multipliers": {},
+    "mim_bottom": {}
+  },
+  "routing": {
+    "height_nm": 1760,
+    "tracks": 8,
+    "length_nm": 159575,
+    "ports_nm": {
+      "IP": [
+        -140,
+        1255
+      ],
+      "BIAS": [
+        -140,
+        1605
+      ],
+      "BP": [
+        -140,
+        205
+      ],
+      "VDD": [
+        -140,
+        -570
+      ],
+      "VSS": [
+        13840,
+        2030
+      ],
+      "IM": [
+        13840,
+        205
+      ],
+      "BN": [
+        13840,
+        1255
+      ],
+      "OUT": [
+        13840,
+        1605
+      ]
+    },
+    "trunks_nm": {
+      "VDD": [
+        -320,
+        13380,
+        -570,
+        300
+      ],
+      "REF": [
+        1820,
+        11780,
+        555,
+        150
+      ],
+      "SRC": [
+        3420,
+        10180,
+        -145,
+        150
+      ],
+      "IP": [
+        -320,
+        4580,
+        1255,
+        150
+      ],
+      "LEFT": [
+        5020,
+        8980,
+        1255,
+        150
+      ],
+      "BP": [
+        -320,
+        6980,
+        205,
+        150
+      ],
+      "IM": [
+        9020,
+        14020,
+        205,
+        150
+      ],
+      "RIGHT": [
+        6220,
+        12980,
+        905,
+        150
+      ],
+      "OUT": [
+        10620,
+        14020,
+        1605,
+        150
+      ],
+      "VSS": [
+        3020,
+        14020,
+        2030,
+        300
+      ],
+      "BIAS": [
+        -320,
+        7380,
+        1605,
+        150
+      ],
+      "BN": [
+        9420,
+        14020,
+        1255,
+        150
+      ]
+    },
+    "pins_nm": {
+      "VDD": [
+        [
+          0,
+          1200,
+          -2950,
+          true
+        ],
+        [
+          0,
+          6000,
+          -2725,
+          true
+        ],
+        [
+          0,
+          12400,
+          -2950,
+          true
+        ]
+      ],
+      "REF": [
+        [
+          0,
+          2000,
+          -1500,
+          true
+        ],
+        [
+          0,
+          2800,
+          -3350,
+          true
+        ],
+        [
+          0,
+          11600,
+          -1500,
+          true
+        ],
+        [
+          1,
+          10400,
+          -2900,
+          true
+        ]
+      ],
+      "SRC": [
+        [
+          0,
+          3600,
+          -2875,
+          true
+        ],
+        [
+          0,
+          7600,
+          -3125,
+          true
+        ],
+        [
+          0,
+          10000,
+          -2875,
+          true
+        ]
+      ],
+      "IP": [
+        [
+          0,
+          4400,
+          -1575,
+          true
+        ]
+      ],
+      "LEFT": [
+        [
+          0,
+          5200,
+          -3275,
+          true
+        ],
+        [
+          1,
+          5600,
+          -2750,
+          true
+        ],
+        [
+          1,
+          8800,
+          -2500,
+          true
+        ]
+      ],
+      "BP": [
+        [
+          0,
+          6800,
+          -1725,
+          true
+        ]
+      ],
+      "IM": [
+        [
+          0,
+          9200,
+          -1575,
+          true
+        ]
+      ],
+      "RIGHT": [
+        [
+          0,
+          8400,
+          -3275,
+          true
+        ],
+        [
+          1,
+          6400,
+          -2750,
+          true
+        ],
+        [
+          1,
+          12800,
+          -2500,
+          true
+        ]
+      ],
+      "OUT": [
+        [
+          0,
+          10800,
+          -3350,
+          true
+        ],
+        [
+          1,
+          11200,
+          -2900,
+          true
+        ]
+      ],
+      "VSS": [
+        [
+          1,
+          4000,
+          -2350,
+          true
+        ],
+        [
+          1,
+          8000,
+          -2350,
+          true
+        ]
+      ],
+      "BIAS": [
+        [
+          1,
+          4800,
+          -1350,
+          true
+        ],
+        [
+          1,
+          7200,
+          -1350,
+          true
+        ]
+      ],
+      "BN": [
+        [
+          1,
+          9600,
+          -1200,
+          true
+        ],
+        [
+          1,
+          12000,
+          -1200,
+          true
+        ]
+      ]
+    }
+  },
+  "gds_sha256": "0c125d3626bc74a1ae71e0f00fe6cdb00d74784834d637b2d37049721f5f7d4e"
+}

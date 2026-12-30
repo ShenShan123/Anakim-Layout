@@ -1,11 +1,34 @@
 """The archived coverage inventory stays fixed as the adjacent release grows."""
 
 import csv
+import json
 from pathlib import Path
 
 import pytest
 
 from anakim_layout import circuit
+from anakim_layout.tech import TECHS
+
+
+@pytest.fixture(scope="session")
+def fixed_counts():
+    """Reconstruct the published 7,760 cells before the later training campaigns."""
+    counts = {k: n for k, n in circuit.release_cells().items() if k[1] in TECHS}
+    campaigns = set()
+    for phase in circuit.PHASES:
+        manifest = circuit.ANAKIM / "data/releases" / phase / "manifest.json"
+        campaigns.update(json.loads(manifest.read_text())["extension"]["campaigns"])
+    for tag in ("functional", "reliability", "strict_switches"):
+        path = f"configs/spaces/{tag}.json"
+        if path not in campaigns:
+            continue
+        config = json.loads((circuit.ANAKIM / path).read_text())
+        for name, spec in config["circuits"].items():
+            pdks = {"icsprout55"} if spec.get("kit_only") else set(config["pdks"]) & TECHS.keys()
+            for pdk in pdks:
+                counts[name, pdk] -= spec["train"]
+                assert counts[name, pdk] >= 0
+    return {k: n for k, n in counts.items() if n}
 
 
 @pytest.fixture(scope="session")

@@ -113,7 +113,7 @@ def search(session, *, method="local", seed=0, parent=None, guide=None, trials=N
     if type(promote) is not bool:
         raise ValueError("expected a boolean promotion setting")
     if parent is None:
-        parent = state["baselines"]["short"]
+        parent = state["baselines"][manifest["constraints"].get("lock_baseline", "short")]
     c = jobs.candidate(state, parent)
     plan, _, _ = evidence.load(session.root, manifest, c)
     menu = session.menu(plan["placement"])

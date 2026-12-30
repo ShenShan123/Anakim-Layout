@@ -13,7 +13,7 @@ from anakim_layout.verification import klayout as verify, parameters
 from anakim_layout.tech import GF180, SKY130, TECHS
 
 
-def test_representatives_cover_actual_dut_tree(expanded_cells):
+def test_representatives_cover_actual_dut_tree(expanded_cells, fixed_counts):
     tree, choices = cli.inventory()
     duts = list((circuit.ANAKIM / "circuits").rglob("dut.sp"))
     known = tree | circuit.pending_templates() | circuit.pending_modules() | circuit.pending_sources()
@@ -25,10 +25,13 @@ def test_representatives_cover_actual_dut_tree(expanded_cells):
     assert len({tree[n] for n, _ in expanded_cells}) == 33
     assert set(choices) == set(tree.values())
     assert all(tree[t] == cat for cat, t in choices.items())
-    cells = circuit.selected_cells(tree, TECHS)
-    assert (len(tree), len(choices), len(cells)) == (7078, 42, 7760)
-    assert sum(circuit.release_cells()[key] for key in cells) == 1_095_404
-    assert {t for t, p in cells if p == "sky130"} == set(tree)
+    current = circuit.selected_cells(tree, TECHS)
+    assert {name for name, _ in current} == set(tree)
+    cells = set(fixed_counts)
+    assert cells <= current
+    assert (len({n for n, _ in cells}), len(choices), len(cells)) == (7078, 42, 7760)
+    assert sum(fixed_counts.values()) == 1_095_404
+    assert {t for t, p in cells if p == "sky130"} == {n for n, _ in cells}
     assert sum(p == "gf180mcu" for _, p in cells) == 203
     assert sum(p == "freepdk45" for _, p in cells) == 212
     assert sum(p == "asap7" for _, p in cells) == 221
@@ -67,13 +70,16 @@ def test_source_registry_cannot_override_released_or_preview_duts(tmp_path, monk
     folder = tmp_path / "configs/spaces"
     folder.mkdir(parents=True)
     monkeypatch.setattr(circuit, "ANAKIM", tmp_path)
-    monkeypatch.setattr(circuit, "graphs", lambda: {"released": {}})
+    monkeypatch.setattr(circuit, "graphs", lambda: {"released": {"class": "mux"}})
     monkeypatch.setattr(circuit, "pending_templates", lambda: {"preview": "mux"})
     monkeypatch.setattr(circuit, "pending_modules", lambda: {})
     specs = {n: dict(source="dataset", category="mux") for n in ("released", "preview", "pending")}
+    specs.update(variant=dict(new=True, category="mux", parent="released"),
+                 unknown=dict(new=True, category="mux", parent="missing"),
+                 unrelated=dict(new=True, category="ldo", parent="released"))
     (folder / "imports.json").write_text(json.dumps(dict(circuits=specs)))
     (folder / "options.json").write_text(json.dumps(["unrelated"]))
-    assert circuit.pending_sources.__wrapped__() == {"pending": "mux"}
+    assert circuit.pending_sources.__wrapped__() == {"pending": "mux", "variant": "mux"}
     specs["pending"]["category"] = "gainstage"
     (folder / "more.json").write_text(json.dumps(dict(circuits=specs)))
     with pytest.raises(ValueError, match="conflicting categories"):

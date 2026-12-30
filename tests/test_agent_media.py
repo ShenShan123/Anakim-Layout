@@ -201,3 +201,27 @@ def test_nonuniform_traces_and_solver_mismatch(tmp_path):
     (post / "traces.dat").write_text(samples + "3e-9 2\n")
     with pytest.raises(ValueError, match="stale trace"):
         media.waveform(*records)
+
+
+def test_printed_ota_traces_require_matching_extractor_and_probe_index(tmp_path):
+    paths = [tmp_path / side for side in ("a", "b")]
+    for directory, extractor in zip(paths, ("starrc", "quantus")):
+        post = directory / "post"
+        post.mkdir(parents=True)
+        (post / "pulse.sp").write_text(".tran 0.1n 3n\n.print tran v(out)\n")
+        table = post / "pulse.dat"
+        table.write_text("0 .6\n1e-10 .61\n")
+        report = dict(pdk="icsprout55", topology="ota_5t", model_revision="r", simulator="hspice",
+                      extractor=extractor, gds_sha256="a"*64, corner="TT", condition_id="t",
+                      design_id="test", temperature_c="25", vdd_v="1.2")
+        (directory / "result.json").write_text(json.dumps(report))
+        index = dict(side="post", path="post/pulse.dat", axis="time_s", probes=["v(out)"], windows={},
+                     max_step_s=1e-10, condition_id="t", sha256=sha256(table.read_bytes()).hexdigest())
+        (directory / "traces.json").write_text(json.dumps([index]))
+    with pytest.raises(ValueError, match="incomparable"):
+        media.waveform(*paths)
+    (paths[1] / "result.json").write_text(json.dumps(dict(report, extractor="starrc")))
+    assert media.waveform(*paths)["mean_delta"] == 0
+    (paths[1] / "traces.json").unlink()
+    with pytest.raises(ValueError, match="metadata"):
+        media.waveform(*paths)

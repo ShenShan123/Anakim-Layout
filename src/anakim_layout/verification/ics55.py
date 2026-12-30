@@ -47,6 +47,15 @@ def _calibre(work, c, cfg, gds, root, query):
         raise ValueError(f"Calibre query failed, inspect {work / 'query.log'}")
 
 
+def starrc_driver():
+    """QuickCap may put a different StarXtract ahead of the StarRC driver."""
+    if "STARXTRACT" not in os.environ and (engine := shutil.which("xTractor")):
+        sibling = Path(engine).absolute().with_name("StarXtract")
+        if sibling.is_file():
+            return sibling
+    return tools.executable("StarXtract")
+
+
 def _starrc(work, c, cfg, gds, root):
     grid, = spice.ics55_files(root, "techfile/nxtgrd/").values()
     cci = root / "pv/CCI"
@@ -58,13 +67,7 @@ def _starrc(work, c, cfg, gds, root):
     text = text.replace("POWER_EXTRACT: NO", "POWER_EXTRACT: YES")
     text = text.replace("TRANSLATE_RETAIN_BULK_LAYERS: NO", "TRANSLATE_RETAIN_BULK_LAYERS: YES")
     (work / "CCI_cmd").write_text(text)
-    # QuickCap can put another StarXtract ahead of the matching StarRC driver.
-    driver = tools.executable("StarXtract")
-    if "STARXTRACT" not in os.environ and (engine := shutil.which("xTractor")):
-        sibling = Path(engine).absolute().with_name("StarXtract")
-        if sibling.is_file():
-            driver = sibling
-    log = tools.run(work, "starrc.log", [driver, "CCI_cmd"])
+    log = tools.run(work, "starrc.log", [starrc_driver(), "CCI_cmd"])
     if re.search(r"^ERROR:|Errors:\s*[1-9]|EX-2196|SX-0959", log, re.M) or not re.search(r"^Done\s+Elp=", log, re.M):
         raise ValueError(f"StarRC failed or left dangling vias, inspect {work / 'starrc.log'}")
     return work / f"{top}.spf", grid
@@ -82,12 +85,16 @@ log_file -file_name quantus.log
 """
 
 
+def quantus_query(quantus):
+    example = quantus.resolve().parents[2] / "share/extraction/examples/query_cmd"
+    return Path(os.environ.get("QUANTUS_QUERY", example))
+
+
 def _quantus(work, c, cfg, gds, root):
     """Build a private field solver technology file from the pinned ICT."""
     quantus = tools.executable("quantus")
     techgen = tools.executable("Techgen")
-    example = quantus.resolve().parents[2] / "share/extraction/examples/query_cmd"
-    query = Path(os.environ.get("QUANTUS_QUERY", example))
+    query = quantus_query(quantus)
     (work / "query_output").mkdir()
     _calibre(work, c, cfg, gds, root, query.read_text())
     tech = work / "tech"

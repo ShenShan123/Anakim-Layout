@@ -2,6 +2,9 @@
 
 ## 2026-12-30
 
+- Added [pin and device locks, routing keepouts, movement reports and offline layout review](docs/agents/interfaces.md). The viewer links circuit terminals, GDS channel paths, extracted loads and voltage traces. Screened 427 layout pairs across five processes.
+- Extended [ICsprout55 support](docs/icsprout55/extended/README.md) to 70 topologies and 41,630 released physical sizes. Added StarRC and Quantus checks to the worker. A confirmed folded-cascode edit saved 3.55 µm of wire while preserving three pins and the PMOS group.
+
 - Reviewed [Virtuoso Floorplan and CoLayout](docs/agents/layout-tools.md) for Anakim. Measured port movement across 357 layout pairs and checked three GF180MCU op-amp layouts with all six port sides fixed.
 
 ## 2026-12-29

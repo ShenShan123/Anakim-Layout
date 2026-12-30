@@ -20,6 +20,7 @@ from anakim_layout import views as masks
 from anakim_layout.devices.geometry import Cell
 from anakim_layout.routing import Channel
 from anakim_layout.tech import Tech
+from . import connectivity as wiring, interface
 
 
 @dataclass(frozen=True)
@@ -107,7 +108,7 @@ def _channel_names(top, tech, route):
     return names
 
 
-class _Scene:
+class Scene:
     def __init__(self, frame):
         self.frame = frame
         self.sha = sha256(frame.gds.read_bytes()).hexdigest()
@@ -367,13 +368,13 @@ def _camera(scene, point, viewport, marker, net, group):
 
 
 def inspect(frame, *, point_nm=None, viewport_nm=None, layers=None, views=None, width_px=900,
-            net=None, group=None, pixel=None, stored=None, marker_nm=None):
+            net=None, group=None, pixel=None, stored=None, marker_nm=None, connectivity=False):
     """Return inline media, routed measurements and all exact point hits.
 
     A pixel is interpreted only through an attachment saved by the worker.
     Readback from a large array overview resolves device shapes in a local tile.
     """
-    scene = _Scene(frame)
+    scene = Scene(frame)
     if type(width_px) is not int or not 1 <= width_px <= 4096:
         raise ValueError("expected pixel width from 1 to 4096")
     if (pixel is None) != (stored is None):
@@ -433,7 +434,11 @@ def inspect(frame, *, point_nm=None, viewport_nm=None, layers=None, views=None, 
         layers = ["met2", "via2", "met3"]
     _validate_camera(box, width_px, frame.tech, layers)
     visible = [g for g in scene.groups.values() if group is None or g["id"] == group]
-    result = dict(attachments=[], hits=[], groups=visible)
+    result = dict(attachments=[], hits=[], groups=visible, interface=interface.measure(scene))
+    if type(connectivity) is not bool:
+        raise ValueError("expected a boolean connectivity selection")
+    if connectivity:
+        result["connectivity"] = wiring.trace(scene.top, frame.tech, scene.route)
     if group is not None:
         result["pairs"] = scene.pair_measurements(group)
     if summary is not None:
@@ -571,7 +576,7 @@ def _common(frames, viewport_nm, layers, width_px):
               for f in frames]
     if any(data != inputs[0] for data in inputs):
         raise ValueError("cannot align different design inputs")
-    scenes = [_Scene(f) for f in frames]
+    scenes = [Scene(f) for f in frames]
     overview = viewport_nm is None and any(s.large for s in scenes)
     box = _union(s.bounds for s in scenes) if viewport_nm is None else viewport_nm
     _validate_camera(box, width_px, scenes[0].frame.tech, layers)
@@ -677,11 +682,25 @@ def _trace(directory, probe):
     post = run / "post"
     pulse = (post / "pulse.dat").exists()
     path = post / ("pulse.dat" if pulse else "traces.dat")
-    deck = (post / ("pulse.cir" if pulse else "functional.cir")).read_text()
-    analysis = re.search(r"^tran (.*)$", deck, flags=re.M)
+    commercial = report.get("simulator") in ("hspice", "spectre")
+    name = "pulse" if pulse else "functional"
+    deck = (post / (name + (".sp" if commercial else ".cir"))).read_text()
+    analysis = re.search(r"^\.?tran (.*)$", deck, flags=re.M)
     if not analysis:
         raise ValueError("expected a transient analysis")
-    signals = ["v(out)"] if pulse else re.findall(r"^let trace\d+ = (.*)$", deck, flags=re.M)
+    trace_index = directory / "traces.json"
+    entry = None
+    if trace_index.exists():
+        entry, = [r for r in json.loads(trace_index.read_text()) if r["side"] == "post"
+                  and Path(r["path"]).name == path.name]
+    if commercial:
+        # The paired print reader reconstructs power and differential
+        # probes before saving the measured columns in traces.dat.
+        if not entry or entry["axis"] != "time_s":
+            raise ValueError("missing transient trace metadata")
+        signals = entry["probes"]
+    else:
+        signals = ["v(out)"] if pulse else re.findall(r"^let trace\d+ = (.*)$", deck, flags=re.M)
     if not signals:
         raise ValueError("missing transient probes")
     if probe is None:
@@ -701,10 +720,7 @@ def _trace(directory, probe):
     source = dict(candidate=report["gds_sha256"], gds_sha256=report["gds_sha256"],
                   sha256=sha256(path.read_bytes()).hexdigest(), file=str(path.relative_to(directory)),
                   column=col, samples=len(table), sweep=analysis.group(1), axis="time_s", probe=probe)
-    trace_index = directory / "traces.json"
-    if trace_index.exists():
-        entry, = [r for r in json.loads(trace_index.read_text()) if r["side"] == "post"
-                  and Path(r["path"]).name == path.name]
+    if entry:
         if (source["sha256"] != entry["sha256"] or entry["condition_id"] != report["condition_id"]
                 or entry["probes"][col - 1] != probe):
             raise ValueError("stale trace metadata")
@@ -720,7 +736,7 @@ def waveform(before_corner_dir, after_corner_dir, *, probe=None, window_ns=None)
     a, p, ta, ya = _trace(Path(before_corner_dir), probe)
     b, q, tb, yb = _trace(Path(after_corner_dir), p["probe"])
     identity = ("pdk", "topology", "corner", "condition_id", "design_id", "temperature_c", "vdd_v",
-                "model_revision", "refined", "lumped_nets", "seeded_dc")
+                "model_revision", "refined", "lumped_nets", "seeded_dc", "simulator", "extractor", "rc_corner")
     if (any(k not in a or k not in b for k in identity[:7]) or any(a.get(k) != b.get(k) for k in identity)
             or p["sweep"] != q["sweep"] or p.get("max_step_s") != q.get("max_step_s")
             or p.get("windows") != q.get("windows")):

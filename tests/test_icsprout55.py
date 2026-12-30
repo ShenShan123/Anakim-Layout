@@ -88,8 +88,8 @@ def test_plate_marker_matches_drawn_overlap(ff):
     assert drawn == pytest.approx(ff * 1e-15, rel=.01, abs=0)
 
 
-def test_process_coverage_and_evidence():
-    cells = circuit.selected_cells(circuit.topologies(), {ICS55.name})
+def test_process_coverage_and_evidence(fixed_counts):
+    cells = {key for key in fixed_counts if key[1] == ICS55.name}
     layouts = {row["topology"]: row for row in read("index.csv")}
     assert len(cells) == len(layouts) == 46 and set(layouts) == {name for name, _ in cells}
     assert len({row["category"] for row in layouts.values()}) == 42
@@ -105,7 +105,7 @@ def test_process_coverage_and_evidence():
         for row in rows:
             name = row["topology"]
             assert row["tested"] == row["planned"] == row["generated"] == row["drc_clean"] == row["lvs_clean"]
-            assert int(row["design_ids"]) == circuit.release_cells()[name, ICS55.name]
+            assert int(row["design_ids"]) == fixed_counts[name, ICS55.name]
             if stem == "extremes":
                 assert int(row["tested"]) == sum(1 for _ in parameters.combinations(name, ICS55.name, extremes_only=True))
     upstream = json.loads((STUDY / "calibre.json").read_text())
@@ -121,3 +121,34 @@ def test_process_coverage_and_evidence():
         assert all(r[k] == layouts[r["topology"]][k] for k in ("design_id", "gds_sha256"))
         assert float(r["schematic"]) == pytest.approx(float(r["released"]), rel=.001, abs=1e-9)
         assert r["schematic_functional"] == r["extracted_functional"] == "True"
+
+
+def test_extended_55nm_physical_records():
+    study = STUDY / "extended"
+    layouts = {r["topology"]: r for r in read("extended/index.csv")}
+    assert len(layouts) == 70 and sum(r["representative"] == "True" for r in layouts.values()) == 42
+    upstream = json.loads((study / "calibre.json").read_text())
+    assert upstream["source_sha256"] == icsprout55_drc.SHA256 and upstream["rules"] == 673
+    for name, r in layouts.items():
+        assert r["drc_clean"] == r["lvs_clean"] == r["passed"] == "True"
+        assert r["drc_violations"] == "0" and int(r["drc_rules"]) == klayout.RULE_COUNTS[ICS55.name]
+        assert upstream["blocks"][name] == dict(gds_sha256=r["gds_sha256"], violations={})
+    for stem, tested in (("extremes", 650), ("sizes", 41630)):
+        report = json.loads((study / f"{stem}.json").read_text())
+        assert report["clean"] and not report["errors"] and report["tested"] == tested
+        assert report["design_ids"] == 50655 and report["released"] == 41630
+        assert report["decks"] == {ICS55.name: klayout.deck_info(ICS55)}
+        rows = read(f"extended/{stem}.csv")
+        assert {r["topology"] for r in rows} == layouts.keys()
+        assert sum(int(r["tested"]) for r in rows) == tested
+        for r in rows:
+            assert r["tested"] == r["planned"] == r["generated"] == r["drc_clean"] == r["lvs_clean"]
+    if ("ai_rx_coupled", ICS55.name) in circuit.release_cells():
+        assert circuit.selected_cells(circuit.topologies(), {ICS55.name}) == {(n, ICS55.name) for n in layouts}
+        assert parameters.axes("diode_bias", ICS55.name)["width",] == [(n,) for n in range(200, 1001, 10)]
+        assert len(parameters.axes("ota_5t", ICS55.name)["inp", "minp"]) == 17
+        for name, parent in (("ai_rx_coupled", "ai_receiver"), ("ai_tx_match", "ai_transmitter")):
+            assert circuit.scope()[name] == circuit.scope()[parent]
+            c = circuit.load(name, ICS55.name, dict(width=800, mir=900, vb=.56))
+            assert not any(port.startswith("WL") for port in c.ports)
+            assert set(circuit.scope()[name]) <= c.left_out.keys()

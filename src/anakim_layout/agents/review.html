@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Anakim layout review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192e43;background:#edf2f5;font:14px system-ui,sans-serif}
+header,.row,.bar,.chips{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{padding:18px 24px;background:#0d2337;color:white;gap:16px}
+header strong{color:#6ad5c2;font-size:16px;letter-spacing:.06em}
+h1{font-size:20px;margin:0;font-weight:580}
+h2{font-size:15px;margin:0}
+p{line-height:1.6;margin:6px 0}
+small,code,.small{font:12px ui-monospace,monospace;color:#52687c;overflow-wrap:anywhere}
+header small{color:#b9cbd9}
+main{display:grid;grid-template-columns:minmax(165px,16%) minmax(0,1fr) minmax(260px,23%);align-items:start;gap:14px;padding:16px;max-width:1900px;margin:auto}
+section,aside{border:1px solid #d5e0e7;background:#fff;border-radius:10px;overflow:hidden}
+.bar,.pad{padding:15px}
+.bar{justify-content:space-between;border-bottom:1px solid #e4ebef}
+.stack{display:grid;gap:14px;min-width:0}
+.row{justify-content:space-between}
+.chips{gap:6px}
+button,select,input{color:inherit;background:white;border:1px solid #cbd7df;border-radius:5px;padding:7px 10px;font:inherit;cursor:pointer}
+button:hover,.active{color:#005e58;border-color:#048574;background:#e1f6f1}
+button:focus-visible{outline:3px solid #529fce}
+input{width:100%;cursor:text}
+#nets{max-height:70vh;overflow:auto;padding:5px}
+#nets button{width:100%;border:0;text-align:left;overflow-wrap:anywhere;margin-bottom:2px}
+#nets .active{box-shadow:inset 3px 0 #098976}
+#field{height:clamp(335px,49vh,650px);padding:12px;background:radial-gradient(#ccdae4 .7px,transparent .8px) 0 0 / 12px 12px,#f2f6fa;touch-action:none;cursor:grab}
+#field svg{width:100%;height:100%;overflow:hidden}
+#field polygon{cursor:pointer}
+#field polygon.focus{fill:#d11665;stroke:#a40c50;stroke-width:1.4px;vector-effect:non-scaling-stroke}
+#field polygon.related{fill:#009d8e}
+#field polygon.fade{opacity:.2}
+#field polygon:hover{opacity:1;stroke:#162f45;vector-effect:non-scaling-stroke;stroke-width:2px}
+#field polygon.fault{fill:#ffb01e;stroke:#dd3600;stroke-width:2px;vector-effect:non-scaling-stroke;opacity:1}
+#field rect.device{fill:#0fbbae1c;stroke:#007869;stroke-width:1.4px;vector-effect:non-scaling-stroke;pointer-events:none}
+#field rect.lock{fill:none;stroke:#384c6d;stroke-dasharray:5 3;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+#layers{border-top:1px solid #e4ebef;padding:10px 15px}
+#layers button{font-size:12px;border-left:5px solid var(--color)}
+#layers button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#parts{border-left:2px solid #007f71;margin:10px 0 12px 7px;padding-left:15px;max-height:44vh;overflow:auto}
+.part{border:1px solid #d8e4e8;border-radius:6px;padding:9px;margin-bottom:10px;background:#f7fafb;position:relative}
+.part:before{content:"";position:absolute;left:-17px;width:16px;top:19px;border-top:2px solid #007f71}
+.part .chips{margin-top:8px}
+.part button,#coupling button{font:12px ui-monospace,monospace;padding:5px;overflow-wrap:anywhere}
+.part .title{border:0;background:transparent;font:bold 14px system-ui;padding:0}
+.part.selected{border-color:#007f71}
+.badge{border-radius:5px;color:#364e62;background:#e5ebf1;padding:5px 9px;font:12px ui-monospace,monospace}
+.pass{background:#cef5ea;color:#004e47}
+.failed,.inconclusive,.unchecked{background:#ffebcf;color:#853300}
+#issues{display:none;padding:12px 22px;background:#ffedd8;color:#6d2d05}
+#issues button{margin:2px 6px 2px 0}
+#plot svg{width:100%;display:block;color:#567180}
+#plot{min-height:44px}
+#detail,#position{overflow-wrap:anywhere}
+#detail{margin:8px 0}
+#stats{background:#f4f8fb;border-radius:6px;padding:10px;margin-bottom:12px}
+#stats strong{font-size:19px}
+footer{padding:0 18px 20px}
+@media(max-width:1000px){main{grid-template-columns:165px minmax(0,1fr)}aside{grid-column:1/-1}#parts{max-height:unset}}
+@media(max-width:640px){main{display:block;padding:9px}section,aside{margin-bottom:10px}#nets{max-height:124px}.stack{gap:0}header{padding:12px}#field{height:340px}}
+</style>
+<header><strong>ANAKIM</strong><h1 id="title"></h1><small id="id"></small><span style="flex:1"></span><div class="chips" id="status"></div></header>
+<div id="issues"></div>
+<main>
+<section><div class="pad"><div class="row"><h2>Nets</h2><small id="count"></small></div><p></p><input id="find" aria-label="Filter nets" placeholder="Filter nets"></div><div id="nets"></div></section>
+<div class="stack">
+<section>
+<div class="bar"><h2 id="layoutTitle">GDS layout</h2><div class="chips"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+<div id="field"></div><div class="chips" id="layers"></div>
+<div class="pad"><div class="row"><b id="selected"></b><small id="wire"></small></div><p id="position"></p><small id="move"></small></div>
+</section>
+<section><div class="bar"><h2 id="wave">Extracted waveform</h2><div class="chips" id="corners"></div></div><div class="pad" id="plot"></div></section>
+</div>
+<aside>
+<div class="bar"><h2>Connected devices</h2><small id="partCount"></small></div>
+<div class="pad"><div id="pin"></div><div id="parts"></div><p class="small" id="detail"></p></div>
+<div class="bar"><h2>Extracted interconnect</h2></div>
+<div class="pad"><div id="stats"></div><div class="chips" id="coupling"></div></div>
+</aside>
+</main>
+<footer><small id="footer"></small></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), names=Object.keys(data.nets).sort(), svgNS="http://www.w3.org/2000/svg";
+const add=(parent,tag,text,cls="")=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e};
+function button(parent,label,fn,cls=""){const b=add(parent,"button",label,cls);b.onclick=fn;return b}
+function shape(parent,tag,attrs,text=""){const e=document.createElementNS(svgNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);e.textContent=text;parent.append(e);return e}
+const fmt=n=>Number(n.toPrecision(5)).toString(), netButtons=new Map();
+let net=names.includes("OUT")?"OUT":names[0],corner="TT",device=null;
+$("title").textContent=data.topology+"  /  "+data.pdk;
+$("id").textContent=data.candidate.slice(0,12);
+$("id").title=data.candidate;
+for(const key of ["physical","simulation"])add($("status"),"span",key+" · "+data[key],"badge "+data[key]);
+if(data.violations.length)add($("status"),"span","constraints unmet","badge failed");
+$("footer").textContent="GDS SHA-256  "+data.candidate+"  ·  Reference design  "+data.design;
+$("field").innerHTML=data.svg;
+const svg=$("field").firstElementChild, camera=svg.viewBox.baseVal, home=svg.getAttribute("viewBox");
+svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+const overlay=shape(svg,"g",{transform:"scale(1 -1)"});
+if(data.channel_only)$("layoutTitle").textContent="GDS channel";
+const polygons=[...svg.querySelectorAll("polygon")], routes=new Map();
+for(const c of data.trace.components)for(const id of c.shapes)routes.set(id,[...new Set([...c.labels,...c.planned_nets])]);
+for(const id of ["diff","poly","contact","met1","via1","met2","via2","met3"]){
+ const g=$(id);if(!g||!g.childElementCount)continue;
+ const b=button($("layers"),id,()=>{g.style.display=g.style.display?"":"none";b.setAttribute("aria-pressed",String(!g.style.display))});
+ b.style.setProperty("--color",g.getAttribute("fill")==="#ffffff"?"#a1b8cb":g.getAttribute("fill"));b.setAttribute("aria-pressed","true")
+}
+function zoom(f){const h=Number(home.split(" ")[3]);if(camera.height*f<h/150||camera.height*f>h*2)return;
+ camera.x+=camera.width*(1-f)/2;camera.y+=camera.height*(1-f)/2;camera.width*=f;camera.height*=f}
+$("fit").onclick=()=>svg.setAttribute("viewBox",home);
+$("plus").onclick=()=>zoom(.75);$("minus").onclick=()=>zoom(1.33);
+$("field").onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9)};
+let drag=null,moved=false;
+svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,camera.x,camera.y];moved=false};
+window.onpointerup=()=>drag=null;
+window.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
+ if(moved){const scale=svg.getScreenCTM().a;camera.x=drag[2]-dx/scale;camera.y=drag[3]-dy/scale}};
+function refFor(p){const match=p.id.match(/^ref(\d+)-/);return match&&data.refs[+match[1]]}
+for(const p of polygons){
+ p.onclick=()=>{if(moved)return;const n=routes.get(p.id)?.find(n=>names.includes(n)),ref=refFor(p);
+ if(n)select(n);else if(ref&&data.devices[ref.member])selectDevice(ref.member)}
+}
+function selectDevice(name){
+ const d=data.devices[name],pins=["d","g","s","b","a"].map(k=>d[k]).filter(Boolean);
+ select(pins.includes(net)?net:pins[0],name)
+}
+function highlight(fault=[]){
+ const members=new Set(data.nets[net].terminals.map(t=>t.device));
+ overlay.replaceChildren();
+ for(const p of polygons){
+  const ref=refFor(p),m=ref&&ref.member;
+  p.setAttribute("class",fault.includes(p.id)?"fault":routes.get(p.id)?.includes(net)?"focus":m&&(device?device===m:members.has(m))?"related":"fade")
+ }
+ for(const ref of data.refs){
+  if(device?ref.member!==device:!members.has(ref.member))continue;
+  const [x,y,r,t]=ref.bounds_nm;
+  shape(overlay,"rect",{x,y,width:r-x,height:t-y,class:"device"})
+ }
+ for(const key of Object.keys(data.locks.groups||{})){
+  const group=data.groups[key];if(!group)continue;const [x,y,r,t]=group.bounds_nm;
+  shape(overlay,"rect",{x,y,width:r-x,height:t-y,class:"lock"})
+ }
+}
+function graph(item){
+ const root=$("parts");root.replaceChildren();
+ const devices=[...new Set(item.terminals.map(t=>t.device))];
+ $("partCount").textContent=devices.length+" total";
+ $("pin").textContent=net+" · schematic terminals";
+ for(const name of devices){
+  const d=data.devices[name],box=add(root,"div","","part"+(name===device?" selected":""));
+  button(box,name+" · "+d.kind,()=>selectDevice(name),"title");
+  const list=add(box,"div","","chips");
+  for(const k of d.g?["d","g","s","b"]:["a","b"]){
+   button(list,k.toUpperCase()+" "+d[k],()=>select(d[k],name),d[k]===net?"active":"")
+  }
+ }
+ const d=data.devices[device];
+ $("detail").textContent=d?device+" · "+(d.fingers?d.fingers+" × "+d.width+" "+data.size_unit+" per finger":
+ fmt(d.value)+(d.kind==="C"?" F":" Ω")):"Select a terminal to follow its net. Dashed outlines mark locked groups."
+}
+function waveform(item){
+ const root=$("plot");root.replaceChildren();$("corners").replaceChildren();
+ const options=Object.keys(item.samples).sort((a,b)=>["TT","SS","FF"].indexOf(a)-["TT","SS","FF"].indexOf(b));
+ $("wave").textContent="Extracted waveform · "+net;
+ if(!options.length){add(root,"p","No transient voltage recorded for this net.");return}
+ if(!options.includes(corner))corner=options[0];
+ for(const k of options)button($("corners"),k,()=>{corner=k;waveform(item)},corner===k?"active":"");
+ const pts=item.samples[corner],ys=pts.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys),first=pts[0][0],last=pts.at(-1)[0];
+ const plot=shape(root,"svg",{viewBox:"0 0 670 138","font-size":12,fill:"currentColor"});
+ for(const t of [0,.5,1]){
+  const y=12+98*t;shape(plot,"line",{x1:104,x2:653,y1:y,y2:y,stroke:"#d5dfe6"});
+  shape(plot,"text",{x:2,y:y+4},(hi-t*(hi-lo)).toPrecision(7)+" V")
+ }
+ shape(plot,"polyline",{fill:"none",stroke:"#00857c","stroke-width":2,points:pts.map(([x,y])=>
+  (104+549*(x-first)/(last-first))+","+(hi===lo?61:12+98*(hi-y)/(hi-lo))).join(" ")});
+ shape(plot,"text",{x:104,y:133},fmt(first)+" ns");shape(plot,"text",{x:653,y:133,"text-anchor":"end"},fmt(last)+" ns")
+}
+function select(name,member=null,issue=null){
+ if(!names.includes(name))return;
+ net=name;device=member;
+ const item=data.nets[net],p=item.port,delta=data.movement.ports?.[net]?.delta_nm;
+ for(const [n,b] of netButtons)b.classList.toggle("active",n===net);
+ $("selected").textContent=net+(data.locks.ports?.[net]?" · constrained":"");
+ $("wire").textContent=fmt(item.wire/1000)+" µm planned channel wire";
+ $("position").textContent=p?"M2 · "+p.side+" · ("+p.point_nm.join(", ")+") nm from lower left":"Internal net";
+ $("move").textContent=data.diagnostic?"Unverified GDS · coordinates and devices come from the reference":
+ delta?"Movement from parent   Δx "+delta[0]+" nm   Δy "+delta[1]+" nm":"Channel metal in pink · connected devices in teal";
+ const fault=issue?.path||issue?.components?.flatMap(i=>data.trace.components[i].shapes)||[];
+ highlight(fault);graph(item);waveform(item);
+ const stats=$("stats");stats.replaceChildren();$("coupling").replaceChildren();
+ if(!data.rc.extractor){add(stats,"p","No verified extraction available.");return}
+ add(stats,"strong",item.load==null?"No port load":fmt(item.load)+" fF");
+ add(stats,"p",data.rc.extractor+" · "+item.segments+" wire resistors"+(item.lumped?" · lumped":""));
+ add(stats,"small","Coupling by neighboring net");
+ for(const [n,v] of Object.entries(item.coupling).sort((a,b)=>b[1]-a[1])){
+  if(names.includes(n))button($("coupling"),n+"  "+fmt(v)+" fF",()=>select(n))
+ }
+}
+$("count").textContent=names.length;
+for(const n of names)netButtons.set(n,button($("nets"),n,()=>select(n)));
+$("find").oninput=e=>{for(const [n,b] of netButtons)b.hidden=!n.toLowerCase().includes(e.target.value.toLowerCase())};
+const problems=$("issues");
+if(data.diagnostic||data.trace.issues.length||data.violations.length){
+ problems.style.display="block";
+ add(problems,"p","Channel diagnosis · top-cell M1 through M3 only. KLayout determines physical acceptance.");
+ for(const issue of data.trace.issues){
+  const label=issue.kind.replaceAll("_"," ")+" · "+(issue.nets||[issue.net]).join(" / ");
+  button(problems,label,()=>select(issue.net||issue.nets[0],null,issue))
+ }
+ for(const v of data.violations)add(problems,"p",v.rule+" · "+(v.target||"block"))
+}
+select(net);
+if(data.trace.issues.length)problems.querySelector("button")?.click();
+</script>
+</html>

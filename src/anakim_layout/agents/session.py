@@ -11,7 +11,7 @@ import time
 
 from anakim_layout import actions, build, circuit, placement, plans, views
 from anakim_layout.tech import TECHS
-from . import evidence, jobs, observations, policy
+from . import evidence, interface, jobs, observations, policy
 from .store import Store, charge, digest, encode, file_hash, read, remaining
 
 VERSION = 1
@@ -20,7 +20,7 @@ FIELDS = {
     "start": ("topology", "pdk", "design_id", "constraints", "objective", "corners", "limits",
               "electrical", "budget", "views"),
     "inspect": ("candidate", "job", "history", "point_nm", "net", "group", "pixel", "view", "marker",
-                "views", *CAMERA),
+                "views", "connectivity", *CAMERA),
     "propose": ("parent", "trials", "hypothesis", "view", "preview"),
     "evaluate": ("candidate", "stage", "refine", "defer"),
     "run": ("job",),
@@ -142,9 +142,23 @@ class Session:
         design, = build.select(circuit.topologies()[topology], {topology}, {pdk}, design_id)
         tech = TECHS[pdk]
         network = circuit.load(topology, pdk, design.sizes)
-        sides = settings["constraints"]["port_sides"]
+        constraints = settings["constraints"]
+        interface.validate(constraints, network, tech)
+        sides = constraints["port_sides"]
         if unknown := sides.keys() - set(network.ports):
             raise ValueError(f"unknown ports {sorted(unknown)}")
+        anchor = constraints.get("lock_baseline", "short")
+        specs = {}
+        for name in ("compact", "short"):
+            if sides or (name == anchor and constraints.get("locked_groups")):
+                spec = plans.recipe(network, placement.select_plan(network, tech, short_wires=name == "short"))
+                if sides:
+                    spec["port_sides"] = sides
+                if name == anchor:
+                    ids = {g["id"] for g in spec["lower"] + spec["upper"]}
+                    if unknown := set(constraints.get("locked_groups", [])) - ids:
+                        raise ValueError(f"unknown baseline groups {sorted(unknown)}")
+                specs[name] = spec
         pins = evidence.pins(design, settings)
         self.root.mkdir(parents=True, exist_ok=True)
         (self.root / "candidates").mkdir()
@@ -152,12 +166,8 @@ class Session:
         candidates, baselines = {}, {}
         for name in ("compact", "short"):
             short = name == "short"
-            spec = None
-            if sides:
-                spec = plans.recipe(network, placement.select_plan(network, tech, short_wires=short))
-                spec["port_sides"] = sides
             with TemporaryDirectory(dir=self.root / "candidates") as tmp:
-                c, plan = evidence.preview(Path(tmp), design, short, spec=spec, action={"action": name},
+                c, plan = evidence.preview(Path(tmp), design, short, spec=specs.get(name), action={"action": name},
                                            parent=baselines.get("compact"))
                 if c["id"] not in candidates:
                     Path(tmp).rename(self.root / "candidates" / c["id"])
@@ -165,9 +175,18 @@ class Session:
                 manifest = dict(version=VERSION, design=asdict(design), inputs=plan["inputs"],
                                 compact_area_um2=c["metrics"]["area_um2"], controls=controls, pins=pins,
                                 started=started, deadline=started + settings["budget"]["seconds"], **settings)
-            c["violations"] = policy.violations(manifest, c["metrics"], plan["placement"])
             baselines[name] = c["id"]
             candidates.setdefault(c["id"], c)
+        order = list(candidates)
+        if constraints.keys() & set(interface.FIELDS):
+            key = baselines[anchor]
+            plan, geometry, path = evidence.load(self.root, manifest, candidates[key])
+            baseline = interface.measure(evidence.scene(path.parent, manifest, plan, geometry))
+            manifest["locks"] = interface.bind(constraints, baseline, key)
+            order.sort(key=lambda k: k != key)
+        for c in candidates.values():
+            plan, _, path = evidence.load(self.root, manifest, c)
+            c["violations"] = evidence.screen(manifest, path.parent, plan, c)
         if legacy is not None:
             path = Path(legacy)
             record = read(path)
@@ -182,15 +201,19 @@ class Session:
                 (self.root / "legacy.gds").write_bytes(gds.read_bytes())
         self.store.initialize(manifest, candidates, baselines)
         checks = []
-        for key in candidates:
+        for key in order:
             job = jobs.schedule(self.store, manifest, key, baseline=True)
             checks.append(jobs.run(self.store, manifest, job["job"]))
+            if "locks" in manifest and not self.store.state()["fallback"]:
+                break
         state = self.store.state()
         status = "failed" if all(j["status"] in ("pass", "failed") for j in checks) else "inconclusive"
         if state["best"]:
             status = "pass"
         result = dict(status=status, stage="baseline", baselines=baselines, jobs=checks, inputs=manifest["inputs"],
                       candidates=[_brief(c, manifest) for c in state["candidates"].values()])
+        if "locks" in manifest:
+            result["locks"] = manifest["locks"]
         if manifest.get("legacy"):
             result["legacy"] = manifest["legacy"]
         if state["fallback"]:
@@ -214,6 +237,8 @@ class Session:
                           candidates=[_brief(c, manifest) for c in state["candidates"].values()],
                           media_seconds=state["media_seconds"], media_bytes=state["media_bytes"],
                           objective=manifest["objective"], constraints=manifest["constraints"])
+            if "locks" in manifest:
+                result["locks"] = manifest["locks"]
             if _boolean(history):
                 result["history"] = self.store.history()
             return result
@@ -235,15 +260,25 @@ class Session:
         if history:
             raise ValueError("use session inspection for history")
         observation = observations.inspect(self.store, manifest, c, self.tech, options)
+        if "net" in observation:
+            name = observation["net"]["name"]
+            observation["net"]["terminals"] = observations.terminals(network).get(name, [])
+            observation["net"]["traces"] = observations.traces(c, name)
         return dict(status="ok", candidate=candidate, record=c, recipe=plan["placement"],
                     graph=observations.graph(network, plan), actions=menu, **observation)
 
     def menu(self, spec, network=None):
-        constraints = self.manifest["constraints"]
+        manifest = self.manifest
+        constraints = manifest["constraints"]
         if spec["array"] and not constraints["array_edits"]:
             return []
-        return [a for a in actions.menu(network or self.network(), self.tech, spec)
-                if not (a["action"] == "set_port_side" and a["net"] in constraints["port_sides"])]
+
+        def conflict(action, changes):
+            return interface.conflict(manifest, spec, action, changes)
+
+        fixed = constraints["port_sides"].keys() | manifest.get("locks", {}).get("ports", {}).keys()
+        return [a for a in actions.menu(network or self.network(), self.tech, spec, conflict=conflict)
+                if not (a["action"] == "set_port_side" and a["net"] in fixed)]
 
     def propose(self, parent, trials, hypothesis="", view=None, preview=0):
         state, manifest = self.store.state(), self.manifest
@@ -266,6 +301,8 @@ class Session:
             context = dict(op="trial", parent=parent, hypothesis=hypothesis, view=view, action=trial)
             try:
                 spec = actions.apply(network, self.tech, plan["placement"], trial)
+                if error := interface.conflict(manifest, plan["placement"], trial, spec):
+                    raise error
                 for net, side in manifest["constraints"]["port_sides"].items():
                     if spec.get("port_sides", {}).get(net) != side:
                         raise actions.ActionError("locked port side", target=net, expected=side)
@@ -299,7 +336,7 @@ class Session:
             child, routed = evidence.preview(Path(tmp), self.design, plan["inputs"]["short_wires"], spec=spec,
                                               parent=c["id"], action=context["action"])
             key = child["id"]
-            child.update(violations=policy.violations(manifest, child["metrics"], spec),
+            child.update(violations=evidence.screen(manifest, evidence.block(Path(tmp), manifest), routed, child),
                          hypothesis=context["hypothesis"], view=context["view"], changed_nets=_changed(plan, routed),
                          seconds=time.monotonic()-start,
                          delta={k: v - c["metrics"][k] for k, v in child["metrics"].items()})

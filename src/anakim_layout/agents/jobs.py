@@ -58,6 +58,11 @@ def schedule(store, manifest, key, *, stage=None, refine=False, baseline=False, 
     event = dict(op="reserve", candidate=key, stage=stage, confirm=confirm)
     with store.transaction(event) as state:
         c = candidate(state, key)
+        if "locks" in manifest and (not baseline or key != manifest["locks"]["candidate"]):
+            anchor = candidate(state, manifest["locks"]["candidate"])
+            if anchor["physical"]["status"] != "pass":
+                raise ValueError("unverified lock baseline")
+            evidence.validate(store.root, manifest, anchor)
         if any(j["candidate"] == key and j["status"] in ACTIVE for j in state["jobs"].values()):
             raise ValueError("candidate already has an outstanding job")
         if not baseline and c["violations"]:

@@ -1,5 +1,7 @@
 # What Anakim can borrow from Virtuoso Floorplan and CoLayout
 
+**Implementation update.** The [worker and local review](interfaces.md) now support fixed pin locations, group locks, routing keepouts, movement reports, linked net selection and channel fault paths. The [ICsprout55 checks](../icsprout55/extended/README.md) include 70 additional comparisons and a confirmed edit with distributed RC simulation.
+
 **Start with port movement reports and optional locks on selected pins and device groups.** In 147 of 357 analog layout comparisons, all ports stayed on their original edges but at least one moved along the edge. Flag these moves before they break a connection to a parent block.
 
 - **[CoLayout at 72dbe7a](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/README.en.md)** is a Windows editor. The designer defines regions and public pins. Its [agent API](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/docs/en/api.md) lets a client work inside one region. Its [routing algorithms](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/builtin.py) include A* path search. The designer must enable agent access to the automatic router.

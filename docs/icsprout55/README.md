@@ -1,5 +1,7 @@
 # ICsprout55 layouts
 
+The [extended release](extended/README.md) adds 24 topologies and a finer width grid. See the [interactive layout worker](../agents/interfaces.md) for verified editing and full RC simulations on two ICsprout55 OTAs. The results below describe the fixed release.
+
 **All 46 released ICsprout55 topologies passed GDS readback, KLayout DRC and LVS.** All 46 also passed 673 upstream Calibre design rule checks per block. The process covers all 42 Anakim categories. Adding `--refine-wires` reduced total channel wire from 64.576 to 58.915 mm across the same 46 design IDs.
 
 [Layout index](index.csv) · [KLayout results and negative controls](summary.json) · [Calibre results](calibre.json) · [HSPICE measurements](measurements.csv)

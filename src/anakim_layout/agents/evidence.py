@@ -11,7 +11,7 @@ from anakim_layout import build, circuit, plans
 from anakim_layout.tech import TECHS
 from anakim_layout.verification import controls, klayout
 
-from . import electrical, policy
+from . import electrical, interface, media, policy
 from .store import digest, file_hash, lock, read, write
 
 
@@ -22,8 +22,8 @@ def pins(design, settings):
         raise RuntimeError("KLayout is required")
     package = Path(build.__file__).parent
     files = [*package.glob("*.py"), *package.glob("devices/*.py"), *package.glob("config/*.json"),
-             *package.glob("verification/*.py"), Path(__file__), Path(policy.__file__), Path(electrical.__file__)]
-    files = [p for p in files if p.name not in ("views.py", "cli.py", "__main__.py")]
+             *package.glob("verification/*.py"), *package.glob("agents/*.py")]
+    files = [p for p in files if p.name not in ("views.py", "cli.py", "__main__.py", "review.py")]
     directory = circuit.ANAKIM / "data/releases" / design.phase
     data = [directory / "graphs.json", directory / "models.json", directory / (design.category + ".csv.gz"),
             circuit.ANAKIM / "circuits" / design.category / design.topology / "dut.sp"]
@@ -94,6 +94,19 @@ def load(root, manifest, candidate):
     return plans.read(plan), read(geometry), gds
 
 
+def scene(directory, manifest, plan, geometry):
+    path = directory / geometry["gds"]
+    return media.Scene(media.Frame(geometry["gds_sha256"], path, TECHS[manifest["design"]["pdk"]], plan, geometry))
+
+
+def screen(manifest, directory, plan, candidate):
+    errors = policy.violations(manifest, candidate["metrics"], plan["placement"])
+    if "locks" in manifest:
+        preview = scene(directory, manifest, plan, read(directory / "geometry.json"))
+        errors.extend(interface.violations(manifest, preview))
+    return errors
+
+
 def check_files(root, record):
     if not record.get("evidence"):
         raise RuntimeError("missing evidence")
@@ -150,6 +163,11 @@ def physical(root, manifest, candidate, out):
         errors.append("independent replay changed the reference, GDS, geometry or routing")
     c = circuit.load(design.topology, design.pdk, design.sizes)
     actions.check_requirements(c, TECHS[design.pdk], plan["placement"], report)
+    violations = []
+    if "locks" in manifest:
+        violations = interface.violations(manifest, scene(directory, manifest, plan, report))
+        if policy.violations(manifest, report, plan["placement"]) + violations != candidate["violations"]:
+            errors.append("interface or constraints changed on replay")
     if not errors and drc.get("rules") != klayout.RULE_COUNTS[design.pdk]:
         errors.append("incomplete DRC report")
     passed = (result["passed"] and report["passed"] and drc["clean"] and not drc["violations"]
@@ -157,6 +175,7 @@ def physical(root, manifest, candidate, out):
     return dict(status="inconclusive" if errors else "pass" if passed else "failed",
                 stage="drc" if not drc["clean"] else "lvs" if not lvs["clean"] else "physical",
                 directory=str(directory.relative_to(root)), evidence=hashes, errors=errors, drc=drc,
+                interface_violations=violations,
                 markers=markers(directory / "drc.lyrdb") if drc["violations"] else [],
                 lvs={k: lvs.get(k) for k in ("clean", "error", "reasons", "resistor_tolerance", "deck_sha256")})
 

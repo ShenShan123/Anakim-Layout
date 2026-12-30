@@ -1,11 +1,12 @@
 """Link worker-owned views and simulator samples to named, immutable candidates."""
 
+from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
 import time
 
 from anakim_layout import views
-from . import evidence, jobs, media, policy
+from . import connectivity, evidence, interface, jobs, media, policy
 from .store import charge, digest, file_hash, lock, read, write
 
 
@@ -17,6 +18,32 @@ def graph(network, plan):
                 groups.setdefault(name, []).append(group["id"])
     return dict(ports=network.ports, external=network.left_out, groups=groups,
                 devices=[asdict(part) for part in network.mos + network.passives])
+
+
+def terminals(network):
+    result = defaultdict(list)
+    for part in network.mos + network.passives:
+        for key in ("dgsb" if hasattr(part, "g") else "ab"):
+            result[getattr(part, key)].append(dict(device=part.name, terminal=key))
+    return result
+
+
+def traces(candidate, net):
+    """Only expose recorded single-ended voltages for this exact net."""
+    result = []
+    for key in ("simulation", "refinement"):
+        sim = candidate.get(key, {})
+        if sim.get("status") not in ("pass", "failed"):
+            continue
+        for entry in sim.get("traces", []):
+            if entry["side"] != "post" or entry["axis"] != "time_s":
+                continue
+            if sim["evidence"].get(entry["path"]) != entry["sha256"]:
+                raise RuntimeError("unverified trace")
+            for col, probe in enumerate(entry["probes"], 1):
+                if probe.lower() == f"v({net.lower()})":
+                    result.append(dict(stage=key, column=col, **entry))
+    return result
 
 
 def frame(root, manifest, c, tech):
@@ -33,7 +60,7 @@ def cached(store, manifest, source, count, render):
     """Charge once per actual view. Persist SVG bytes for filesystem-free clients."""
     if count == 0:
         return render()
-    key = digest([source, file_hash(Path(media.__file__)), file_hash(Path(views.__file__))])
+    key = digest([source, *(file_hash(Path(module.__file__)) for module in (media, views, interface, connectivity))])
     directory = store.root / "media"
     with lock(directory / (key + ".lock")):
         return _render(store, manifest, key, count, render)
@@ -137,9 +164,11 @@ def comparison(store, manifest, parent, child, tech, *, images=True, branch=Fals
         if result["incomparable"]:
             result["delta"] = {k: v for k, v in result["delta"].items() if k in policy.GEOMETRY}
     keys = [parent["id"], child["id"]]
+    frames = [frame(store.root, manifest, c, tech) for c in (parent, child)]
+    result["movement"] = interface.compare(*(interface.measure(media.Scene(f)) for f in frames))
     if images:
         def aligned():
-            return media.compare(*(frame(store.root, manifest, c, tech) for c in (parent, child)), **camera)
+            return media.compare(*frames, **camera)
         result.update(cached(store, manifest, ["compare", keys, camera], 3, aligned))
     if branch:
         state = store.state()

@@ -1,0 +1,129 @@
+{
+  "clean": true,
+  "errors": 0,
+  "checks": [
+    "generated",
+    "drc_clean",
+    "lvs_clean"
+  ],
+  "python_extractions": 0,
+  "tested": 41630,
+  "released_only": true,
+  "extremes": false,
+  "klayout": "KLayout 0.29.12",
+  "design_ids": 50655,
+  "released": 41630,
+  "classes": {
+    "icsprout55": [
+      "adc",
+      "bandgap",
+      "biasref",
+      "buck",
+      "chargepump",
+      "clockbank",
+      "comparator",
+      "converter",
+      "currentdac",
+      "currentport",
+      "currentstage",
+      "dac",
+      "delay",
+      "differential",
+      "filter",
+      "flash",
+      "gainbank",
+      "gainstage",
+      "lcstage",
+      "ldo",
+      "linearizer",
+      "lna",
+      "mixer",
+      "mux",
+      "opamp",
+      "ota",
+      "pa",
+      "passbank",
+      "powergate",
+      "rdac",
+      "receiver",
+      "rfstage",
+      "samplebank",
+      "sampler",
+      "sensor",
+      "sensorhub",
+      "shunt",
+      "slicer",
+      "transmitter",
+      "tuning",
+      "vco",
+      "voltageamp"
+    ]
+  },
+  "negative_controls": {
+    "icsprout55": {
+      "drc": {
+        "M2_OFFGRID": 4,
+        "NW1.TAP": 1,
+        "ACT.W": 1,
+        "ACT.A": 1,
+        "POLY.W": 1,
+        "POLY.A": 1,
+        "IMPLANT.ACT": 1,
+        "IMPLANT.POLY": 1,
+        "CT.LAND": 1,
+        "CT.M1": 1,
+        "V2.M2": 2,
+        "V2.M3": 1,
+        "M2.W": 1,
+        "M2.S": 1,
+        "M2.S150": 1,
+        "POLYRES.BODY": 1,
+        "PLATE.1": 1
+      },
+      "lvs": {
+        "original": [],
+        "open": [
+          "pins ['IP']"
+        ],
+        "short": [
+          "netlists differ",
+          "pins ['IM', 'IM,IP', 'IP']"
+        ],
+        "swapped_inputs": [
+          "netlists differ"
+        ],
+        "width": [
+          "netlists differ",
+          "finger widths or counts differ"
+        ],
+        "fingers": [
+          "finger widths or counts differ"
+        ],
+        "body": [
+          "netlists differ"
+        ],
+        "R": [
+          "netlists differ"
+        ],
+        "C": [
+          "netlists differ"
+        ]
+      }
+    }
+  },
+  "decks": {
+    "icsprout55": {
+      "drc": {
+        "file": "icsprout55.drc",
+        "sha256": "e1b19c892da6869de1e3c9a45d1856aea4acf1eb8cf4fbae98280460a919cf93",
+        "options": {},
+        "process_data_sha256": "e55c36559f4b10b6c25993c0702a4dc518dafa68e3942fd20d815e25c4de39a0"
+      },
+      "lvs": {
+        "file": "anakim.lvs",
+        "sha256": "2e1cb53900ce52134c471ab805ef87708c269e27e69b3d0939bf658624f3e5b2",
+        "process_data_sha256": "e55c36559f4b10b6c25993c0702a4dc518dafa68e3942fd20d815e25c4de39a0"
+      }
+    }
+  }
+}

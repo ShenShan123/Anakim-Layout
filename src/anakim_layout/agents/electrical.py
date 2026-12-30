@@ -1,4 +1,4 @@
-"""Trusted Magic and paired SPICE checks for individual verified candidates."""
+"""Trusted interconnect extraction and paired SPICE checks for verified candidates."""
 
 from collections import defaultdict
 from dataclasses import asdict
@@ -9,10 +9,12 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 from anakim_layout import circuit, plans
-from anakim_layout.verification import families, klayout, ota, pex, postlayout, printing, rcnet, spice, tools
+from anakim_layout.tech import ICS55
+from anakim_layout.verification import families, ics55, klayout, ota, pex, postlayout, printing, rcnet, spice, tools
 from .store import digest, file_hash, write
 
 ERRORS = (ValueError, KeyError, TypeError, OSError, ImportError, RuntimeError, subprocess.SubprocessError)
@@ -22,8 +24,20 @@ def environment(pdk, out, corners, *, extract_only=False):
     """Resolve executables and technology in the worker, outside the request."""
     if (not corners or len(set(corners)) != len(corners) or set(corners) - set(postlayout.CORNERS)):
         raise ValueError("expected distinct TT, SS or FF corners")
-    if pdk not in pex.MAGIC_VARIANTS:
-        raise ValueError(f"Magic extraction is unavailable for {pdk}")
+    if pdk == ICS55.name:
+        extractor = os.environ.get("ANAKIM_EXTRACTOR", "starrc")
+        simulator = os.environ.get("ANAKIM_SIMULATOR", "hspice")
+        if extractor not in ("starrc", "quantus") or simulator not in ("hspice", "spectre"):
+            raise ValueError("ICsprout55 requires StarRC or Quantus and HSPICE or Spectre")
+        if not (directory := os.environ.get("ICS55_ROOT")):
+            raise ValueError("set ICS55_ROOT to the ICsprout55 v2 kit for RC extraction")
+        args = SimpleNamespace(out=out, corners=corners, simulator=simulator,
+                               extractor=extractor, icsprout55=Path(directory).resolve())
+        if not extract_only:
+            setattr(args, simulator, tools.executable(simulator))
+        return None, args
+    if pdk not in pex.MAGIC_VARIANTS or os.environ.get("ANAKIM_EXTRACTOR", "magic") != "magic":
+        raise ValueError(f"only Magic extraction on SKY130 and GF180MCU is available outside {ICS55.name}")
     variant = pex.MAGIC_VARIANTS[pdk]
     if directory := os.environ.get("ANAKIM_MAGIC_TECH"):
         root = Path(directory)
@@ -60,6 +74,17 @@ def _rows(design, corners):
 
 
 def tool_version(exe, name):
+    if name in ("calibre", "starrc", "quantus"):
+        # Omit timestamps and environment dumps. StarXtract -v also writes
+        # a scratch file and can exit with 1 after printing all versions.
+        prefix = {"calibre": "//  Calibre v", "starrc": "Version:", "quantus": "Version"}[name]
+        with TemporaryDirectory() as work:
+            result = subprocess.run([exe, "-v" if name == "starrc" else "-version"], cwd=work,
+                                    text=True, timeout=15, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        versions = [line for line in result.stdout.splitlines() if line.startswith(prefix)]
+        if (result.returncode and (name != "starrc" or result.returncode != 1)) or not versions:
+            raise ValueError(f"missing version for {name}")
+        return "\n".join(versions)
     flag = {"spectre": "-W", "hspice": "-v"}.get(name, "--version")
     version = subprocess.check_output([exe, flag], text=True, timeout=15, stderr=subprocess.STDOUT).strip()
     if not version:
@@ -72,6 +97,20 @@ def _tool(exe, name):
     return dict(sha256=file_hash(exe), version=version)
 
 
+def _ics55_inputs(args):
+    equipment = dict(calibre=_tool(tools.executable("calibre"), "calibre"))
+    if args.extractor == "starrc":
+        equipment["starrc"] = _tool(ics55.starrc_driver(), "starrc")
+        grid = "techfile/nxtgrd/"
+    else:
+        exe = tools.executable("quantus")
+        equipment.update(quantus=_tool(exe, "quantus"), techgen_sha256=file_hash(tools.executable("Techgen")),
+                         query_sha256=file_hash(ics55.quantus_query(exe)))
+        grid = "techfile/ict/"
+    files = spice.ics55_files(args.icsprout55, "pv/") | spice.ics55_files(args.icsprout55, grid)
+    return dict(extractor=args.extractor, technology={k: file_hash(p) for k, p in files.items()}, **equipment)
+
+
 def fingerprint(design, corners, *, extract_only=False):
     """Pin the scored conditions and solver inputs. Missing tools cannot qualify."""
     if isinstance(design, circuit.Design):
@@ -82,12 +121,23 @@ def fingerprint(design, corners, *, extract_only=False):
         root = circuit.ANAKIM
         release = root / "data/releases" / design["phase"]
         revision = json.loads((release / "models.json").read_text())[pdk]["revision"]
-        # Force a fresh checksum check, including the PMOS include under SKY130.
-        spice.model_cards.cache_clear()
-        cards = {c: digest(spice.model_cards(pdk, c, revision, simulator=args.simulator)) for c in corners}
-        rows = _rows(design, corners)
         network = circuit.load(design["topology"], pdk, design["sizes"])
-        sources = [Path(mod.__file__) for mod in (postlayout, pex, spice, ota, families, rcnet, printing, tools)]
+        if pdk == ICS55.name:
+            if network.passives or not network.mos:
+                raise ValueError("the ICsprout55 CCI adapter requires a MOS-only physical core")
+            extraction = _ics55_inputs(args)
+        else:
+            extraction = dict(extractor="magic", magic=_tool(args.magic, "magic"),
+                              technology={f.name: file_hash(f) for f in tech.parent.glob(tech.stem + "*.tech")})
+        # Revalidate indirect includes, including the ICsprout55 post-layout well diode.
+        spice.model_cards.cache_clear()
+        cards = {}
+        for corner in corners:
+            model = (pdk, corner, revision, (), args.simulator, getattr(args, "icsprout55", None))
+            modes = (False, True) if pdk == ICS55.name and not extract_only else (False,)
+            cards[corner] = digest([spice.model_cards(*model, rc=rc) for rc in modes])
+        rows = _rows(design, corners)
+        sources = [Path(mod.__file__) for mod in (postlayout, pex, spice, ota, families, ics55, rcnet, printing, tools)]
         source_hashes = {f.name: file_hash(f) for f in sources}
         if network.category == "ota":
             folder = root / "circuits/ota/shared"
@@ -101,8 +151,7 @@ def fingerprint(design, corners, *, extract_only=False):
             bench = None
         solver = None if extract_only else _tool(getattr(args, args.simulator), args.simulator)
         return dict(supported=True, mode="extraction" if extract_only else "simulation",
-                    magic=_tool(args.magic, "magic"), **{args.simulator: solver},
-                    technology={f.name: file_hash(f) for f in sorted(tech.parent.glob(tech.stem + "*.tech"))},
+                    **extraction, **{args.simulator: solver},
                     checks_sha256=digest(source_hashes), numpy=metadata.version("numpy"),
                     model_revision=revision, models_sha256=cards, testbench_sha256=digest(bench),
                     conditions_sha256=digest(rows),
@@ -136,23 +185,32 @@ def _physical(block):
 
 
 def _network(out, prepared):
-    """Report port loads from flat.ext and the verified distributed RC graph separately."""
+    """Build a probe graph from the distributed network sent to the simulator."""
     c, _, post, probes, stats = prepared
     work = out / c.pdk / c.topology
     directory = work / ("pex_lumped" if stats.get("lumped_nets") else "pex")
-    ext = (directory / "flat.ext").read_text()
-    # The substrate and Magic-internal nodes have no direct named-port measurement.
-    named = {line.split()[1].strip('"') for line in ext.splitlines() if line.startswith("node ")}
-    ports = sorted(named.intersection(c.ports))
-    loads = pex._capacitances(ext, set(ports))
+    dspf = c.pdk == ICS55.name
+    if dspf:
+        report = json.loads((directory / "extraction.json").read_text())
+        if (report["gds_sha256"] != stats["gds_sha256"] or report["topology"] != c.topology
+                or report["extractor"] not in ("starrc", "quantus")
+                or any(report[k] != stats[k] for k in ("wire_r", "wire_c", "fingers"))
+                or file_hash(directory / report["netlist"]) != stats["dspf_sha256"]
+                or report["dspf_sha256"] != stats["dspf_sha256"]):
+            raise ValueError("inconsistent DSPF extraction evidence")
+    else:
+        ext = (directory / "flat.ext").read_text()
+        named = {line.split()[1].strip('"') for line in ext.splitlines() if line.startswith("node ")}
+        loads = pex._capacitances(ext, named.intersection(c.ports))
     wires, caps = [], []
     for line in post.splitlines():
         if line.startswith("R") and not line.startswith("Rstrip"):
             _, a, b, value = line.split()
-            wires.append([a, b, float(value)])
+            wires.append([a, b, ics55._value(value) if dspf else float(value)])
         elif line.startswith("C") and not line.startswith("Cunit"):
             _, a, b, value = line.split()
-            caps.append([a, b, float(value[:-1]) * {"f": 1, "p": 1000}[value[-1]]])
+            ff = ics55._value(value) * 1e15 if dspf else float(value[:-1]) * {"f": 1, "p": 1000}[value[-1]]
+            caps.append([a, b, ff])
     root = rcnet._components([(a, b) for a, b, _ in wires], c.ports)
     names = {root(node): name for name, node in probes.items()}
     coupling = defaultdict(float)
@@ -164,8 +222,16 @@ def _network(out, prepared):
     for a, _, _ in wires:
         if name := names.get(root(a)):
             count[name] += 1
-    if (len(wires) != stats["wire_r"] or len(caps) != stats["wire_c"]
-            or not 0 <= stats["distributed_nets"] <= stats["magic_nets"] or not stats["magic_nets"]):
+    if len(wires) != stats["wire_r"] or len(caps) != stats["wire_c"]:
+        raise ValueError("incomplete interconnect graph")
+    if dspf:
+        if any(root(n) not in names for a, b, _ in wires + caps for n in (a, b)):
+            raise ValueError("unmapped DSPF segment")
+        # Collapse resistive segments for attribution only. Coupling inside
+        # one equipotential net contributes no load in this measurement.
+        loads = {p: sum(ff for nets, ff in coupling.items() if p in nets) for p in c.ports}
+        stats = dict(stats, extractor=report["extractor"], distributed_nets=len(count), total_nets=len(names))
+    elif not 0 <= stats["distributed_nets"] <= stats["magic_nets"] or not stats["magic_nets"]:
         raise ValueError("invalid extraction coverage")
     write(directory / "rc_graph.json", dict(probes=probes, resistors_ohm=wires, capacitances_ff=caps,
                                            coupling_ff=[[a, b, ff] for (a, b), ff in sorted(coupling.items())]))
@@ -281,6 +347,8 @@ def evaluate(block, out, *, corners, refine=False, extract_only=False, limits=No
         prepared = postlayout.prepare(block, tech, args)
         work = out / pdk / name
         report["extraction"] = _network(out, prepared)
+        if report["extraction"].get("extractor", "magic") != pins["extractor"]:
+            raise ValueError("extraction does not match the pinned tool")
         if extract_only:
             report["deferred_limits"] = limits or {}
             report["status"] = "pass"
