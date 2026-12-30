@@ -11,7 +11,7 @@ import time
 
 from anakim_layout import actions, build, circuit, placement, plans, views
 from anakim_layout.tech import TECHS
-from . import evidence, interface, jobs, observations, policy
+from . import evidence, interface, jobs, observations, policy, regions
 from .store import Store, charge, digest, encode, file_hash, read, remaining
 
 VERSION = 1
@@ -19,7 +19,7 @@ CAMERA = ("layers", "viewport_nm", "width_px")
 FIELDS = {
     "start": ("topology", "pdk", "design_id", "constraints", "objective", "corners", "limits",
               "electrical", "budget", "views"),
-    "inspect": ("candidate", "job", "history", "point_nm", "net", "group", "pixel", "view", "marker",
+    "inspect": ("candidate", "job", "history", "point_nm", "net", "group", "pixel", "view", "marker", "region",
                 "views", "connectivity", *CAMERA),
     "propose": ("parent", "trials", "hypothesis", "view", "preview"),
     "evaluate": ("candidate", "stage", "refine", "defer"),
@@ -35,6 +35,7 @@ def _changed(before, after):
     def path(plan, name):
         route = plan["routing"]
         return (route["trunks_nm"].get(name), route["ports_nm"].get(name), route["pins_nm"].get(name),
+                route.get("detail", {}).get(name),
                 route["height_nm"] if any(p[0] for p in route["pins_nm"].get(name, [])) else None)
 
     return sorted(n for n in before["routing"]["trunks_nm"] if path(before, n) != path(after, n))
@@ -259,7 +260,14 @@ class Session:
         menu = self.menu(plan["placement"], network)
         if history:
             raise ValueError("use session inspection for history")
+        region = options.pop("region", None)
+        if region is not None:
+            info = regions.describe(network, self.tech, plan["placement"], region, manifest["constraints"])
+            if "action" in info:
+                menu.append(info["action"])
         observation = observations.inspect(self.store, manifest, c, self.tech, options)
+        if region is not None:
+            observation["region"] = info
         if "net" in observation:
             name = observation["net"]["name"]
             observation["net"]["terminals"] = observations.terminals(network).get(name, [])
@@ -277,8 +285,9 @@ class Session:
             return interface.conflict(manifest, spec, action, changes)
 
         fixed = constraints["port_sides"].keys() | manifest.get("locks", {}).get("ports", {}).keys()
-        return [a for a in actions.menu(network or self.network(), self.tech, spec, conflict=conflict)
-                if not (a["action"] == "set_port_side" and a["net"] in fixed)]
+        edits = actions.menu(network or self.network(), self.tech, spec, conflict=conflict)
+        return regions.menu(spec, constraints) + [
+            a for a in edits if not (a["action"] == "set_port_side" and a["net"] in fixed)]
 
     def propose(self, parent, trials, hypothesis="", view=None, preview=0):
         state, manifest = self.store.state(), self.manifest
@@ -300,7 +309,10 @@ class Session:
         for trial in _trials(trials):
             context = dict(op="trial", parent=parent, hypothesis=hypothesis, view=view, action=trial)
             try:
-                spec = actions.apply(network, self.tech, plan["placement"], trial)
+                if isinstance(trial, dict) and trial.get("action") in ("route_local", "route_stage", "reinforce_supplies"):
+                    spec = regions.apply(network, plan["placement"], trial, manifest)
+                else:
+                    spec = actions.apply(network, self.tech, plan["placement"], trial)
                 if error := interface.conflict(manifest, plan["placement"], trial, spec):
                     raise error
                 for net, side in manifest["constraints"]["port_sides"].items():

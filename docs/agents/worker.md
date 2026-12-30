@@ -2,7 +2,7 @@
 
 The Python library and JSON Lines worker implement the [agent design](README.md) on all five processes. A client selects a release, inspects named objects, proposes edits and asks the worker to check them. The worker owns all paths, the release reader, the independent reference and the verification tools. Keep the session directory and the executable environment writable only by the operator.
 
-Use the [interface guide](interfaces.md) to lock ports or groups, screen routing keepouts, inspect GDS connectivity and export a self-contained HTML review.
+Use the [interface guide](interfaces.md) to lock ports or groups, screen routing keepouts, inspect GDS connectivity and export a self-contained HTML review. Enable [local routing](local-routing.md) to repair blocked exits or inspect a stage with `region="1"`.
 
 ## Try a session
 
@@ -68,7 +68,12 @@ The agent can request up to 128 actions per proposal. Integer ranges are inclusi
 | `set_bank` with `group, arrangement` | A process-generated nested or adjacent bank with the same domains and required pairs. |
 | `set_passive_variant` with `group, cell` | One generated cell choice, applied to equal-valued copies as a unit. |
 | `set_port_side` with `net, side` | Existing port on the west or east boundary. A frozen port side cannot be overridden. |
-| `swap_stages` with `stages:[a,b]` | Adjacent numbered array stages on both rows. Arrays support this and port-side edits only. |
+| `swap_stages` with `stages:[a,b]` | Adjacent numbered array stages on both rows. |
+| `route_local` | Reconnect displaced exits or route around blocked channel shapes on general floorplans. |
+| `route_stage` with `stage, interface` | Use the complete action returned by `inspect` with `region`. Only private connections of that array stage can change. |
+| `reinforce_supplies` | Add redundant cuts to eligible VDD and VSS landings on general floorplans. |
+
+The last three actions require `constraints.local_routing=true`. The stage action is available through `propose` after inspecting that stage. A trial can fail when no path or supply landing fits. Every accepted change still requires whole-block verification.
 
 ## Requirements and budgets
 

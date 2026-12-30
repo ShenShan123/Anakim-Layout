@@ -97,7 +97,13 @@ def trace(top, tech, route):
         if (label.layer, label.texttype) == tech.layers["label"]:
             locate(label.text, "met2", *(round(v) for v in label.origin), label=True)
     for net, (left, right, y, _) in route["trunks_nm"].items():
-        locate(net, "met2", (left+right)//2, y)
+        detail = route.get("detail", {}).get(net)
+        if detail:
+            for layer, path in detail["paths_nm"]:
+                for x, cy in path:
+                    locate(net, layer, x, cy)
+        else:
+            locate(net, "met2", (left+right)//2, y)
         for upper, x, py, _ in route["pins_nm"][net]:
             locate(net, "met3", x, route["height_nm"]-py if upper else py)
     for i, points in names.items():

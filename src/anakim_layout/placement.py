@@ -72,6 +72,8 @@ class RoutedPlan:
     array: bool = False
     port_sides: dict[str, str] = field(default_factory=dict)
     stage_order: tuple[str, ...] = ()
+    route_options: dict = field(default_factory=dict)
+    alternating: bool = False
 
 
 def route_plan(circuit: Circuit, tech: Tech, lower, upper, offset_nm, *,
@@ -86,7 +88,7 @@ def route_plan(circuit: Circuit, tech: Tech, lower, upper, offset_nm, *,
 
 
 @lru_cache(maxsize=1024)
-def _bank(tech, devices, pairs, local):
+def _bank(tech, devices, pairs, local, alternating=False):
     """Share a tap only between devices of the same polarity and body potential."""
     kind, body = devices[0].kind, devices[0].b
     well = kind == "pmos"
@@ -115,7 +117,8 @@ def _bank(tech, devices, pairs, local):
     # Each reflected half of a centroid pair contains both electrical devices.
     halves = {name: (by_name[p.left], by_name[p.right]) for p in pairs if p.common_centroid
               for name in (p.left, p.right)}
-    cells = [centroid_half(tech, m.kind, m.width, m.fingers, halves[m.name][0].s == halves[m.name][1].s)
+    cells = [centroid_half(tech, m.kind, m.width, m.fingers, halves[m.name][0].s == halves[m.name][1].s,
+                           alternating=alternating)
              if m.name in halves else transistor(tech, m.kind, m.width, m.fingers) for m in devices]
     bounds = [c.bounds() for c in cells]
     below = tech.row_gap - min(b[1] for b in bounds)
@@ -313,7 +316,7 @@ def _outline(bank):
     return bank.left, bank.right, bank.height, bank.width, bank.bank, bank.rail, pins
 
 
-def _banks(devices, tech, pairs, local=False, *, force_adjacent=False):
+def _banks(devices, tech, pairs, local=False, *, force_adjacent=False, alternating=False):
     groups = defaultdict(list)
     for m in devices:
         groups[m.kind, m.b].append(m)
@@ -323,7 +326,7 @@ def _banks(devices, tech, pairs, local=False, *, force_adjacent=False):
         group = groups[key]
         matched = tuple(constraints[m.name] for m in group if m.name in constraints)
         adjacent = (len(group) >= 10 and len(matched) > 1) or any(p.common_centroid for p in matched)
-        yield _bank(tech, tuple(group), matched, local and (adjacent or force_adjacent))
+        yield _bank(tech, tuple(group), matched, local and (adjacent or force_adjacent), alternating)
 
 
 def _array_options(tech, passives, banks, parts, pairs):

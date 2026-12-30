@@ -13,7 +13,8 @@ def _interleave(menu):
     groups = defaultdict(list)
     for action in menu:
         groups[action["action"]].append(action)
-    priority = ("shift_upper", "swap_groups", "swap_stages", "set_mim_bottom", "set_bank",
+    priority = ("route_local", "shift_upper", "swap_groups", "swap_stages", "set_mim_bottom", "set_bank",
+                "reinforce_supplies",
                 "widen_trunk", "set_passive_variant", "set_port_side")
     return [a for row in zip_longest(*(groups[k] for k in priority)) for a in row if a]
 

@@ -212,11 +212,12 @@ def check_readback(c, tech, path, geometry):
     devices = {m.name: m for m in c.mos}
     halves = {}
     for pair in geometry["symmetry_pairs"]:
-        if pair.get("pattern") == "ABBA":
+        if pair.get("pattern") in ("ABBA", "ABBA/BAAB"):
             a, b = devices[pair["left"]], devices[pair["right"]]
             if (a.kind, a.b, a.width, a.fingers) != (b.kind, b.b, b.width, b.fingers) or a.g == b.g:
                 raise ValueError(f"unequal centroid pair {a.name}, {b.name}")
-            halves[a.name] = halves[b.name] = centroid_half(tech, a.kind, a.width, a.fingers, a.s == b.s)
+            halves[a.name] = halves[b.name] = centroid_half(
+                tech, a.kind, a.width, a.fingers, a.s == b.s, alternating=pair["pattern"] == "ABBA/BAAB")
     refs = defaultdict(list)
     measured = set()
     passives = {p.name: p for p in c.passives}

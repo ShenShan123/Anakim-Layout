@@ -218,7 +218,7 @@ def check_requirements(network, tech, spec, geometry, *, common_centroid=True):
         for pair, axis in row.pairs:
             data = dict(left=pair.left, right=pair.right, role=pair.role, axis_nm=axis)
             if pair.common_centroid:
-                data["pattern"] = "ABBA"
+                data["pattern"] = "ABBA/BAAB" if selected.alternating else "ABBA"
             pairs.append(data)
         for name, cell, x, y in row.cells:
             flip = name in mates

@@ -83,7 +83,7 @@ def emit_gds(circuit: Circuit, tech: Tech, path: Path, selected: RoutedPlan, *,
         for pair, axis in row.pairs:
             symmetry.append(dict(left=pair.left, right=pair.right, role=pair.role, axis_nm=axis))
             if pair.common_centroid:
-                symmetry[-1]["pattern"] = "ABBA"
+                symmetry[-1]["pattern"] = "ABBA/BAAB" if selected.alternating else "ABBA"
         for name, cell, x, y in row.cells:
             y = gap - y if index else y
             # GDS reflects across x before rotating. A half turn plus

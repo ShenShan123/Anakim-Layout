@@ -117,6 +117,9 @@ def _generate(row, out, common_centroid, short_wires, *, refine_wires=False, rep
     if replay is not None and gds_sha256 != replay["gds_sha256"]:
         raise ValueError("replayed GDS hash differs from saved plan")
     parameters.check_readback(c, tech, gds, geometry)
+    if selected.channel.detail:
+        from anakim_layout.verification import channel
+        channel.check(gds, tech, selected)
     snapshot = plans.snapshot(c, selected, inputs, gds_sha256)
     plan.write_text(json.dumps(snapshot, indent=2, allow_nan=False) + "\n")
     record = dict(**asdict(row), length_nm=tech.length, size_unit=tech.size_unit, model_revision=model["revision"],

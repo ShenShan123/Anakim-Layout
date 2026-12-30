@@ -123,7 +123,7 @@ def test_process_coverage_and_evidence(fixed_counts):
         assert r["schematic_functional"] == r["extracted_functional"] == "True"
 
 
-def test_extended_55nm_physical_records():
+def test_extended_55nm_physical_records(balance55):
     study = STUDY / "extended"
     layouts = {r["topology"]: r for r in read("extended/index.csv")}
     assert len(layouts) == 70 and sum(r["representative"] == "True" for r in layouts.values()) == 42
@@ -144,9 +144,11 @@ def test_extended_55nm_physical_records():
         for r in rows:
             assert r["tested"] == r["planned"] == r["generated"] == r["drc_clean"] == r["lvs_clean"]
     if ("ai_rx_coupled", ICS55.name) in circuit.release_cells():
-        assert circuit.selected_cells(circuit.topologies(), {ICS55.name}) == {(n, ICS55.name) for n in layouts}
+        original = {r["topology"]: int(r["design_ids"]) for r in read("extended/sizes.csv")}
+        counts = {n: count for (n, pdk), count in circuit.release_cells().items() if pdk == ICS55.name}
+        assert counts == {n: original.get(n, 0) + balance55.get(n, 0) for n in layouts.keys() | balance55.keys()}
         assert parameters.axes("diode_bias", ICS55.name)["width",] == [(n,) for n in range(200, 1001, 10)]
-        assert len(parameters.axes("ota_5t", ICS55.name)["inp", "minp"]) == 17
+        assert len(parameters.axes("ota_5t", ICS55.name)["inp", "minp"]) == (90 if "ota_5t" in balance55 else 17)
         for name, parent in (("ai_rx_coupled", "ai_receiver"), ("ai_tx_match", "ai_transmitter")):
             assert circuit.scope()[name] == circuit.scope()[parent]
             c = circuit.load(name, ICS55.name, dict(width=800, mir=900, vb=.56))

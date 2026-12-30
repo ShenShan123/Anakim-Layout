@@ -1,15 +1,24 @@
 # What Anakim can borrow from Virtuoso Floorplan and CoLayout
 
-**Implementation update.** The [worker and local review](interfaces.md) now support fixed pin locations, group locks, routing keepouts, movement reports, linked net selection and channel fault paths. The [ICsprout55 checks](../icsprout55/extended/README.md) include 70 additional comparisons and a confirmed edit with distributed RC simulation.
+**All four priorities have working examples and verification results.** Keep the straight router and single-row common centroid as the defaults. All 7,760 archived plans replayed with identical GDS and plan bytes. The [expanded check](local-routing.md#check-the-defaults) covers 7,835 layouts.
 
-**Start with port movement reports and optional locks on selected pins and device groups.** In 147 of 357 analog layout comparisons, all ports stayed on their original edges but at least one moved along the edge. Flag these moves before they break a connection to a parent block.
+| Priority | Result |
+| --- | --- |
+| 1. [Pin and group locks](interfaces.md) | Of 329 shorter routes, 58 preserved every port. Locks apply during action selection, preview and independent replay. |
+| 2. [Linked review and fault tracing](interfaces.md#review-nets-and-diagnose-faults) | The worker links terminals, masks, extracted loads and waveforms. Actual open, short and swapped-label controls exercise all five processes. |
+| 3. [Local and stage routing](local-routing.md) | Fixed exits and M2, M3 and via obstacles passed on two processes. A stage repair changed one private flash net and kept 385 ports fixed. The worker rejected a stale action. |
+| 4. [Matched rows and redundant vias](local-routing.md#fixed-size-measurements) | Alternating rows kept gate centers coincident and increased loading. Extra supply cuts reduced VDD path resistance and increased capacitance. Both experiments remain optional. |
+
+## Original review
+
+In 147 of 357 analog layout comparisons, all ports stayed on their original edges but at least one moved along the edge. Flag these moves before they break a connection to a parent block.
 
 - **[CoLayout at 72dbe7a](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/README.en.md)** is a Windows editor. The designer defines regions and public pins. Its [agent API](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/docs/en/api.md) lets a client work inside one region. Its [routing algorithms](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/builtin.py) include A* path search. The designer must enable agent access to the automatic router.
 - **[Virtuoso Floorplan at 26bd88f](https://github.com/BlackieOnly/virtuoso-floorplan/blob/26bd88f22576a4be7d2716a1d0dad54e37979ea0/README.md)** uses a browser to review placement and wiring alongside the schematic. Its [workbench](https://github.com/BlackieOnly/virtuoso-floorplan/blob/26bd88f22576a4be7d2716a1d0dad54e37979ea0/docs/USER_MANUAL.en.md#L129-L170) gives an agent the selection, locks and layout context. The browser checks proposed moves. Its Auto Routing workflow relies on an agent to propose wiring.
 
 I reviewed both projects' source and tests. All measurements below come from [Anakim at a9ebd80](https://github.com/ShenShan123/Anakim-Layout/tree/a9ebd8058acda1af71a7e2853d6aab70ab9ea68b). I did not run the external tools in Virtuoso.
 
-## What to build first
+## Original implementation priorities
 
 | Priority | Source feature | Adaptation for Anakim | Effort |
 | --- | --- | --- | --- |
@@ -31,7 +40,7 @@ Keep these extra locks optional. Start by screening existing candidates. Measure
 ### Review and routing
 
 - **Make failures traceable.** Build on the [GDS and waveform views](media.md). Trace actual metal and via contacts for a short, or show disconnected components for an open. Keep planned net names separate from extracted connections. CoLayout's [tests](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/tests_lite/test_agent_connectivity.py#L53-L122) cover matching labels on disconnected shapes and crossing metals without a via. Exercise both against Anakim's [fault controls](../../src/anakim_layout/verification/controls.py). Local checks can guide repairs. Independent KLayout design rule checks (DRC) and layout versus schematic comparison (LVS) still decide physical acceptance.
-- **Limit the router to the affected area.** Preserve the fast metal 2 trunks and metal 3 risers for ordinary blocks. For a blocked exit, reserve the landing, try an L or Z path, then use bounded A* search around obstacles. Restrict layers, vias and search steps. Retry [failed nets first](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/reorder.py) and [validate candidate geometry](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/validation.py) independently. Version the [plan format](../../src/anakim_layout/plans.py) before adding bends. The current format reconstructs straight trunks and risers.
+- **Limit the router to the affected area.** Preserve the fast metal 2 trunks and metal 3 risers for ordinary blocks. For a blocked exit, reserve the landing, try an L or Z path, then use bounded A* search around obstacles. Restrict layers, vias and search steps. Retry [failed nets first](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/reorder.py) and [validate candidate geometry](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/autoroute/validation.py) independently. Version 1 of the [plan format](../../src/anakim_layout/plans.py) reconstructs straight trunks and risers. Version 2 adds local paths.
 - **Scale by stage.** CoLayout [limits edits by region](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/regions/constraints.py) and [tracks dependencies](https://github.com/zyc649/CoLayout/blob/72dbe7abbc76f9e52b5dd4b5fea4eab4e350f49e/colayout_lite/scope_state.py). Start with a single stage of the [385-port flash array](array.md). Expose its boundary pins and blocked layers. Reject a stale proposal if the parent moved its interface. Check the entire block after combining stages because the channel is shared.
 
 ## Evidence from Anakim

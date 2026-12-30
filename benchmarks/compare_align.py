@@ -83,7 +83,7 @@ def run_align(root, executable, pdk):
     print(root.parent.name, root.name, code, [g.name for g in work.glob("*.gds")], flush=True)
 
 
-def input_geometry(library, top, bounds, tech=SKY130):
+def input_geometry(library, top, bounds, tech=SKY130, *, channels=None):
     """Find the two gate nets through their labels, then measure only their connected masks."""
     import klayout.db as db
 
@@ -138,6 +138,9 @@ def input_geometry(library, top, bounds, tech=SKY130):
                      for axis in ("x", "y"))
 
     a, b = gates["IP"], gates["IM"]
+    if channels is not None:
+        for name, region in gates.items():
+            channels[name] = [p.bbox() for p in region.each()]
     dx = a.bbox().left + b.bbox().right
     reflected = a.transformed(db.Trans(db.Trans.M90, dx, 0))
     (ax, ay), (bx, by) = centroid(a), centroid(b)

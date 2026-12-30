@@ -20,6 +20,8 @@ Planar MOS, cut arrays and guard rings
   The common-centroid variant splits the gate and drain bars, centers a
   shared source at the group boundary and uses separate diffusion strips
   for degenerated sources. Width, gate length and total fingers are retained.
+  The experimental two-row layout arrays four isolated one-finger units
+  per half and extends their terminal bars to independent access columns.
   FreePDK45 support adds tapped p-wells, coincident VTG masks and grid-aligned
   cuts spanning an odd number of grid steps.
   Copyright (c) 2024 OpenFASOC Team. See gLayout-MIT.txt.

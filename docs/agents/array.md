@@ -1,5 +1,7 @@
 # Whole-stage edits on large arrays
 
+To keep every stage in place and reroute a private connection, use the [stage routing guide](local-routing.md#limit-a-repair-to-one-stage). The whole-stage operations below change placement.
+
 The array planner assigns each numbered stage its transistor banks, matched pairs and local passives before balancing the rows. A `swap_stages` action exchanges two adjacent entries in the current stage order. Each stage keeps its original row assignments and internal order on both rows. Unnumbered groups such as a shared decoder keep their position in the sequence. The engine rejoins the groups, reapplies well spacing and reroutes. Replay checks both rows against a complete process-derived array option and the recorded permutation.
 
 Use the stage names in the candidate menu. For example, the last two stages in the released `sys_flash_edge_128` floorplan are `"127"` and `"0"`. The order comes from the block hierarchy. Numeric sorting would select a different pair.

@@ -55,7 +55,16 @@ def measure(scene):
                 or (label.layer, label.texttype) != tech.layers["label"]):
             raise ValueError(f"wrong GDS port {name}")
         left, right, cy, w = scene.route["trunks_nm"][name]
-        if not left < x < right or cy != y:
+        detail = scene.route.get("detail", {}).get(name)
+        if detail:
+            # The first or last segment can turn immediately at a fixed exit.
+            # Read back the actual M2 under this label, never the old centre.
+            boxes = [p.bounding_box() for i, p in enumerate(scene.top.polygons)
+                     if scene.nets[f"top-p{i}"] == name and (p.layer, p.datatype) == tech.layers["met2"]]
+            if not any(a <= x-tech.riser_end and b <= y-w//2 and c >= x+tech.riser_end and d >= y+w//2
+                       for (a, b), (c, d) in boxes):
+                raise ValueError(f"missing local landing for {name}")
+        if not left < x < right or (cy != y and not detail):
             raise ValueError(f"missing metal at port {name}")
         # Some cell margins put labels farther than one riser end from the
         # outline. Clip to real M2, including when a short trunk ends nearby.

@@ -13,7 +13,7 @@ from anakim_layout.verification import klayout as verify, parameters
 from anakim_layout.tech import GF180, SKY130, TECHS
 
 
-def test_representatives_cover_actual_dut_tree(expanded_cells, fixed_counts):
+def test_representatives_cover_actual_dut_tree(expanded_cells, fixed_counts, balance55):
     tree, choices = cli.inventory()
     duts = list((circuit.ANAKIM / "circuits").rglob("dut.sp"))
     known = tree | circuit.pending_templates() | circuit.pending_modules() | circuit.pending_sources()
@@ -36,7 +36,9 @@ def test_representatives_cover_actual_dut_tree(expanded_cells, fixed_counts):
     assert sum(p == "freepdk45" for _, p in cells) == 212
     assert sum(p == "asap7" for _, p in cells) == 221
     assert sum(p == "icsprout55" for _, p in cells) == 46
-    assert len(circuit.selected_cells(circuit.modules(), TECHS)) == 228
+    modules = circuit.selected_cells(circuit.modules(), TECHS)
+    added = {(n, "icsprout55") for n in circuit.modules() if n in balance55}
+    assert added <= modules and len(modules - added) == 228
     examples = cli.representative_cells(tree, choices, TECHS)
     assert len(examples) == 181
     assert {("ai_csva", "asap7"), ("ai_mixer", "asap7"), ("blk_at_1410", "asap7")} <= examples

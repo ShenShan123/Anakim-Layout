@@ -167,9 +167,37 @@ def _bars(cell, tech, gate, s, d, fingers, split):
     return cell
 
 
+def _alternating_half(tech, kind, width, fingers):
+    """Four isolated one-finger units. Reflection completes the ABBA and BAAB rows."""
+    if fingers != 4 or tech.name not in ("sky130", "gf180mcu"):
+        raise ValueError("alternating rows require four fingers on SKY130 or GF180MCU")
+    unit = transistor(tech, kind, width, 1)
+    # Each row needs three distinct access columns per unit. Extend only the
+    # bars, keeping both source diffusions and the two row fanouts separate.
+    columns = max(6, unit.slots)
+    span = columns * tech.slot
+    cell = Cell("ALT_" + unit.name, 2 * columns)
+    _, bottom, _, top = unit.bounds()
+    stride = top - bottom + tech.cell_gap
+    x = (columns - unit.slots) * tech.pitch
+    cell.arrays.append((unit, x, 0, 2, 2, span, stride))
+    margin = tech.pitch - tech.riser_end
+    for row, order in enumerate(("AB", "BA")):
+        for side, owner in enumerate(order):
+            for index, terminal in enumerate("SGD"):
+                bar = unit.pins[terminal]
+                y0, y1 = bar.y0 + row*stride, bar.y1 + row*stride
+                col = side*columns + 2*index + row
+                cell.rect(tech.layers["met2"], side*span + margin, y0, (side+1)*span - margin, y1)
+                cell.pins[f"{owner}{row}{terminal}"] = Pin(y0, y1, (col,))
+    return cell
+
+
 @lru_cache(maxsize=None)
-def centroid_half(tech, kind, width, fingers, shared_source):
+def centroid_half(tech, kind, width, fingers, shared_source, *, alternating=False):
     """The left AB strip is reflected to BA on the right of the pair axis."""
+    if alternating:
+        return _alternating_half(tech, kind, width, fingers)
     if fingers < 4 or fingers % 2:
         raise ValueError("a centroid pair needs two equal groups of at least two fingers")
     if shared_source:

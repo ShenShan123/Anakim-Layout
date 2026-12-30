@@ -61,6 +61,14 @@ Group IDs include the topology, body domain, hierarchical member names and occur
 
 For Python callers, `placement.select_plan` returns the winning groups, resolved rows and channel. `layout.emit_gds` writes that selection directly. `plans.recipe` returns a detached description and `plans.realize` rebuilds and routes it. The [five-candidate pilot](pilot.md#reproduce-in-a-fresh-directory) shows how trusted Python experiments can pass a recipe through `build.build`. Array plans must match a complete generated arrangement with any [whole-stage permutation](array.md) reapplied. Edited recipes can also record fixed port sides. Both optional fields are omitted for the original plans. A legacy GDS remains viewable without a plan.
 
+## Plan version 2
+
+Only [local routing and alternating rows](local-routing.md) use version 2. Ordinary plans still use version 1. The worker protocol stays at version 1.
+
+`placement.route_options` records the requested block-relative keepouts and exits, the array stage or the supply cut option. `placement.alternating` selects the experimental two-row cells. Replay rebuilds the original straight channel first. It computes the replacement paths again and rejects any mismatch with the saved routing, GDS hash or version.
+
+For each affected net, `routing.detail` contains its complete M2 and M3 paths, absolute cut centers, optional M3 landing pads, the routing methods and wire length. All coordinates there are integer GDS nanometres. For these nets the straight `trunks_nm` and `pins_nm` describe the underlying track assignment. Use `paths_nm` and `cuts_nm` for the final metal and contacts. Unaffected nets retain their version 1 interpretation.
+
 ## Check the release
 
 The check below compares the new index to the [archived representatives](../release/index.csv), replays all 181 plans and repeats GDS readback. It requires identical GDS bytes and plan hashes. Use `--all` on both commands for all 7,760 blocks. The release used `--batch-size 64` on the full build.

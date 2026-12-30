@@ -1,7 +1,8 @@
 """Route facing rows using staggered met3 risers and shared met2 tracks."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import pairwise
 
 from anakim_layout.tech import Tech
 
@@ -14,18 +15,43 @@ class Channel:
     trunks: dict  # net -> (left, right, centre, width)
     pins: dict
     length: int  # Total horizontal and vertical wire length, in nm
+    detail: dict = field(default_factory=dict)  # Only nets changed by a local route
+
+    def rectangles(self, net, tech):
+        """Yield the actual channel masks in writer order, including local replacements."""
+        left, right, y, width = self.trunks[net]
+        h = tech.cut["via2"][0] // 2
+        if net in self.detail:
+            detail = self.detail[net]
+            for layer, points in detail["paths_nm"]:
+                for a, b in pairwise(points):
+                    yield layer, segment(tech, layer, width, a, b)
+            for pad in detail.get("pads_nm", ()):
+                yield "met3", pad
+            for x, cy in detail["cuts_nm"]:
+                yield "via2", (x-h, cy-h, x+h, cy+h)
+            return
+        yield "met2", (left, y - width//2, right, y + width//2)
+        for top, x, py, via in self.pins[net]:
+            landing = self.height - py if top else py
+            yield "met3", segment(tech, "met3", width, (x, y), (x, landing))
+            for cy in ([y, landing] if via else [y]):
+                yield "via2", (x-h, cy-h, x+h, cy+h)
 
     def draw(self, wires, tech: Tech):
-        via_half = tech.cut["via2"][0] // 2
-        half = tech.riser // 2
-        for net, (left, right, y, width) in self.trunks.items():
-            wires.rect(tech.layers["met2"], left, y - width // 2, right, y + width // 2)
-            for top, x, py, via in self.pins[net]:
-                landing = self.height - py if top else py
-                wires.rect(tech.layers["met3"], x - half, min(y, landing) - tech.riser_end,
-                           x + half, max(y, landing) + tech.riser_end)
-                for cy in ([y, landing] if via else [y]):
-                    wires.rect(tech.layers["via2"], x - via_half, cy - via_half, x + via_half, cy + via_half)
+        for net in self.trunks:
+            for layer, box in self.rectangles(net, tech):
+                wires.rect(tech.layers[layer], *box)
+
+
+def segment(tech, layer, width, a, b):
+    """A rectilinear segment with a landing at each end, in integer nm."""
+    x, y = a
+    u, v = b
+    if (x != u and y != v) or layer not in ("met2", "met3"):
+        raise ValueError("invalid channel segment")
+    dx, dy = (tech.riser_end, width//2) if layer == "met2" else (tech.riser//2, tech.riser_end)
+    return min(x, u)-dx, min(y, v)-dy, max(x, u)+dx, max(y, v)+dy
 
 
 def _pack(spans, widths, space):

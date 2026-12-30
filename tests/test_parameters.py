@@ -29,7 +29,7 @@ def test_passive_arithmetic_matches_grid_variables():
 
 
 @pytest.mark.parametrize("tech", TECHS.values(), ids=TECHS)
-def test_all_passive_values_and_aspect_ratios(tech):
+def test_all_passive_values_and_aspect_ratios(tech, balance55):
     """Project onto each passive's own axes, including values missing from released designs."""
     values = {"R": set(), "C": set()}
     for name, pdk in circuit.selected_cells(circuit.topologies(), {tech.name}):
@@ -46,7 +46,8 @@ def test_all_passive_values_and_aspect_ratios(tech):
     # The LNA and receiver each add 32 distinct 10k/vb values on their processes.
     if tech.name == "icsprout55":
         extended = ("ai_rx_coupled", tech.name) in circuit.release_cells()
-        assert (len(values["R"]), len(values["C"])) == ((398, 97) if extended else (202, 96))
+        expected = (440, 183) if balance55 else (398, 97) if extended else (202, 96)
+        assert (len(values["R"]), len(values["C"])) == expected
     else:
         assert len(values["R"]) == (2355 if ("ai_lna", tech.name) in circuit.release_cells() else 2291)
         assert len(values["C"]) == 182

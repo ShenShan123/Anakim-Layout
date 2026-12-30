@@ -1,6 +1,7 @@
 """The archived coverage inventory stays fixed as the adjacent release grows."""
 
 import csv
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -11,9 +12,28 @@ from anakim_layout.tech import TECHS
 
 
 @pytest.fixture(scope="session")
-def fixed_counts():
+def balance55():
+    """Additional 55 nm training sizes published after the 70-topology study."""
+    path = "configs/spaces/balance55.json"
+    for phase in circuit.PHASES:
+        manifest = circuit.ANAKIM / "data/releases" / phase / "manifest.json"
+        release = json.loads(manifest.read_text())
+        if path in release["extension"]["campaigns"]:
+            data = (circuit.ANAKIM / path).read_bytes()
+            assert sha256(data).hexdigest() == release["benches"][path]
+            config = json.loads(data)
+            assert config["pdks"] == ["icsprout55"]
+            return {name: spec["train"] for name, spec in config["circuits"].items()}
+    return {}
+
+
+@pytest.fixture(scope="session")
+def fixed_counts(balance55):
     """Reconstruct the published 7,760 cells before the later training campaigns."""
     counts = {k: n for k, n in circuit.release_cells().items() if k[1] in TECHS}
+    for name, added in balance55.items():
+        counts[name, "icsprout55"] -= added
+        assert counts[name, "icsprout55"] >= 0
     campaigns = set()
     for phase in circuit.PHASES:
         manifest = circuit.ANAKIM / "data/releases" / phase / "manifest.json"

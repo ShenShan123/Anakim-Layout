@@ -93,7 +93,7 @@ def _channel_names(top, tech, route):
     for net, trunk in route["trunks_nm"].items():
         cell = Cell("routes", 0)
         channel = Channel(route["height_nm"], route["tracks"], route["ports_nm"], {net: trunk},
-                          route["pins_nm"], route["length_nm"])
+                          route["pins_nm"], route["length_nm"], route.get("detail", {}))
         channel.draw(cell, tech)
         for layer, points in cell.shapes:
             expected[layer, tuple(sorted(points))].append(net)
@@ -197,6 +197,11 @@ class Scene:
                 order = [0]*count + [1]*count
                 if pair.get("pattern") == "ABBA":
                     order = [0]*(count//2) + [1]*count + [0]*(count//2)
+                elif pair.get("pattern") == "ABBA/BAAB":
+                    boxes.sort(key=lambda b: (b[1], b[0]))
+                    order = [0, 1, 1, 0, 1, 0, 0, 1]
+                    if references[a].x_reflection:
+                        order.reverse()
                 centers = {n: [] for n in names}
                 for k, (x, y, u, v) in zip(order, boxes, strict=True):
                     centers[names[k]].append([(x+u)/2, (y+v)/2])
@@ -224,13 +229,18 @@ class Scene:
         if not isinstance(name, str) or name not in trunks:
             raise ValueError("unknown routed net")
         left, right, y, width = trunks[name]
+        detail = self.route.get("detail", {}).get(name)
+        if detail:
+            return dict(name=name, stage="routing", original_trunk_nm=trunks[name],
+                        port_nm=self.route["ports_nm"].get(name), wire_nm=detail["length_nm"],
+                        via_count=len(detail["cuts_nm"]), **detail)
         risers, neighbors = [], []
         for side, x, py, via in self.route["pins_nm"][name]:
             landing = self.route["height_nm"] - py if side else py
             risers.append(dict(x_nm=x, landing_y_nm=landing, via_y_nm=[y, landing] if via else [y]))
         for neighbor, (a, b, cy, w) in trunks.items():
             overlap = min(b, right) - max(a, left)
-            if neighbor != name and overlap > 0:
+            if neighbor != name and overlap > 0 and neighbor not in self.route.get("detail", {}):
                 neighbors.append(dict(net=neighbor, overlap_nm=overlap,
                                       gap_nm=abs(cy-y) - (w + width) // 2))
         return dict(name=name, stage="routing", trunk_nm=trunks[name], span_nm=right-left,
@@ -361,6 +371,10 @@ def _camera(scene, point, viewport, marker, net, group):
     if group is not None:
         return _pad(scene.groups[group]["bounds_nm"], padding)
     if net:
+        if "paths_nm" in net:
+            points = [p for _, path in net["paths_nm"] for p in path] + net["cuts_nm"]
+            xs, ys = zip(*points)
+            return _pad([min(xs), min(ys), max(xs), max(ys)], padding)
         left, right, y, _ = net["trunk_nm"]
         ys = [y] + [r["landing_y_nm"] for r in net["risers"]]
         return _pad([left, min(ys), right, max(ys)], padding)

@@ -1,7 +1,7 @@
 """Versioned records for replaying one selected floorplan without a new search."""
 
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ import gdstk
 from anakim_layout import circuit, placement as p
 from anakim_layout.tech import Tech
 
-VERSION = 1
+VERSION = 2
 
 
 def _json(value):
@@ -69,6 +69,28 @@ def recipe(network: circuit.Circuit, selected: p.RoutedPlan) -> dict:
         spec["port_sides"] = dict(selected.port_sides)
     if selected.stage_order:
         spec["stage_order"] = list(selected.stage_order)
+    if selected.route_options:
+        spec["route_options"] = json.loads(_json(selected.route_options))
+    if selected.alternating:
+        spec["alternating"] = True
+    return spec
+
+
+def alternating_recipe(network, tech, selected):
+    """Keep the chosen bank order, offset and passive variants for a two-row comparison."""
+    if selected.array or selected.route_options:
+        raise ValueError("start with a straight general floorplan")
+    spec = recipe(network, selected)
+    pairs = p.match_block(network)
+    for local in (False, True):
+        banks = p._banks(network.mos, tech, pairs, local=local, force_adjacent=True, alternating=True)
+        variants = {g["id"]: g for g in _groups(network.topology, banks)}
+        for row in ("lower", "upper"):
+            for index, old in enumerate(spec[row]):
+                new = variants.get(old["id"])
+                if new and old["members"] == new["members"]:
+                    spec[row][index] = new
+    spec["alternating"] = True
     return spec
 
 
@@ -85,8 +107,11 @@ def _general_groups(network, tech, spec, common_centroid):
                 and group["members"] == [name for name, *_ in block.cells])
 
     pairs = p.match_block(network, common_centroid=common_centroid)
-    nested = p._banks(network.mos, tech, pairs)
-    adjacent = p._banks(network.mos, tech, pairs, local=True, force_adjacent=True)
+    alternating = spec.get("alternating", False)
+    if alternating and not any(pair.common_centroid for pair in pairs):
+        raise ValueError("alternating rows require a common-centroid pair")
+    nested = p._banks(network.mos, tech, pairs, alternating=alternating)
+    adjacent = p._banks(network.mos, tech, pairs, local=True, force_adjacent=True, alternating=alternating)
     blocks = []
     for a, b in zip(nested, adjacent, strict=True):
         if matches(a):
@@ -164,7 +189,7 @@ def realize(network: circuit.Circuit, tech: Tech, spec: dict, *, common_centroid
     try:
         array = p.uses_array(network)
         dx, widths = spec["offset_nm"], spec["trunk_multipliers"]
-        if (array is not spec["array"] or (array and (widths or dx != tech.pitch))
+        if (array is not spec["array"] or (array and (widths or dx != tech.pitch or "alternating" in spec))
                 or (not array and "stage_order" in spec)):
             raise ValueError("unsupported array plan")
         if not spec["lower"] or not all(isinstance(spec[side], list) for side in ("lower", "upper")):
@@ -186,6 +211,12 @@ def realize(network: circuit.Circuit, tech: Tech, spec: dict, *, common_centroid
             lo, hi = _general_groups(network, tech, spec, common_centroid)
         selected = p.route_plan(network, tech, lo, hi, dx, trunk_multipliers=widths, array=array,
                                 port_sides=sides, stage_order=spec.get("stage_order", ()))
+        if spec.get("alternating") is True:
+            selected = replace(selected, alternating=True)
+        if "route_options" in spec:
+            from anakim_layout.local_routing import repair
+            options = json.loads(_json(spec["route_options"]))
+            selected = replace(selected, channel=repair(network, tech, selected, options), route_options=options)
         if _json(recipe(network, selected)) != _json(spec):
             raise ValueError("plan groups, variants or bindings differ from sized circuit")
         return selected
@@ -197,21 +228,28 @@ def _routing(channel):
     return dict(height_nm=channel.height, tracks=channel.tracks, length_nm=channel.length,
                 ports_nm={n: list(xy) for n, xy in channel.labels.items()},
                 trunks_nm={n: list(span) for n, span in channel.trunks.items()},
-                pins_nm={n: [list(pin) for pin in pins] for n, pins in channel.pins.items()})
+                pins_nm={n: [list(pin) for pin in pins] for n, pins in channel.pins.items()},
+                **({"detail": channel.detail} if channel.detail else {}))
+
+
+def _version(spec):
+    return VERSION if "route_options" in spec or "alternating" in spec else 1
 
 
 def snapshot(network, selected, inputs, gds_sha256):
     """Capture the emitted geometry's recipe, resolved wiring and exact byte hash."""
-    return dict(version=VERSION, inputs=inputs, placement=recipe(network, selected),
+    spec = recipe(network, selected)
+    return dict(version=_version(spec), inputs=inputs, placement=spec,
                 routing=_routing(selected.channel), gds_sha256=gds_sha256)
 
 
 def header(record: dict) -> dict:
     """Check the envelope before resolving a release or interpreting any groups."""
     if (not isinstance(record, dict) or record.keys() != {"version", "inputs", "placement", "routing", "gds_sha256"}
-            or type(record["version"]) is not int or record["version"] != VERSION):
+            or type(record["version"]) is not int or not isinstance(record["placement"], dict)
+            or record["version"] != _version(record["placement"])):
         raise ValueError("invalid or unsupported plan version")
-    if not isinstance(record["placement"], dict) or not isinstance(record["routing"], dict):
+    if not isinstance(record["routing"], dict):
         raise ValueError("invalid placement or routing record")
     data = record["inputs"]
     if (not isinstance(data, dict) or not all(isinstance(data.get(k), str) and data[k] for k in ("pdk", "topology"))

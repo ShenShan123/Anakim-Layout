@@ -20,7 +20,7 @@ All interface measurements use **integer nanometres from the lower-left corner o
 | `locked_groups` | List of group IDs. Preserve each member's cell, position, reflection, rotation, row and plate binding. A lock includes the matched partner and all occurrences of a split device. |
 | `routing_keepouts` | List of objects with `layer` and `rect_nm`. Block positive-area overlap by top-cell `met2`, `via2` or `met3` shapes on the selected layer. Edge contact is allowed. Include any required clearance in the rectangle. |
 
-Port access is the M2 trunk under the label, clipped horizontally to one process riser end on each side. This measures available metal at the pin. A parent via still needs its own enclosure and spacing checks. Keepouts screen channel shapes only. Device-internal polygons are outside this check.
+Port access is the M2 metal under the label, clipped horizontally to one process riser end on each side. A parent via still needs its own enclosure and spacing checks. Keepouts screen channel shapes only. Device-internal polygons are outside this check. To repair a violation, enable [local routing](local-routing.md) when starting the session.
 
 For example, this request holds the OUT landing on the selected five-transistor OTA and reserves a small part of the lower row against channel vias.
 
