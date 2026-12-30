@@ -21,26 +21,32 @@ def _bias(c, vdd):
     return sources
 
 
-def _deck(c, cards, dut, vdd, temp, pulse):
+def fixture(c, cards, dut, vdd, temp, *, pulse=False, rail=False):
     # The inductor shorts OUT to Vout at DC. Change only the AC excitation to
     # measure the rail response on the same device at the same operating point.
     if pulse:
         load = ["Vdiff diff 0 DC -1m PWL(0 -1m 0.5n -1m 0.6n 1m)", "Rload out mid 1k"]
+    else:
+        load = [f"Vdiff diff 0 0 AC {int(not rail)}", "Lout out mid 1e12"]
+    return [
+        f"* {c.pdk} {c.topology} OTA", cards, f".temp {temp}",
+        ".option reltol=1e-6 abstol=1e-14 vntol=1e-9 itl1=5000",
+        dut, f"Vsup VDD 0 {vdd} AC {int(rail)}", f"Vbias bias 0 {vdd*c.sizes['vb']}",
+        f"Vcm cm 0 {vdd*.65}", "Ep ip cm diff 0 0.5", "Em im cm diff 0 -0.5",
+        *_bias(c, vdd), f"Vout mid 0 {vdd*.5}", "Cout out 0 0.5p", *load,
+    ]
+
+
+def _deck(c, cards, dut, vdd, temp, pulse):
+    if pulse:
         analyses = ["tran 0.1n 3n 0 0.1n", "wrdata pulse.dat v(out)"]
     else:
-        load = ["Vdiff diff 0 0 AC 1", "Lout out mid 1e12"]
         analyses = ["dc Vdiff -1m 1m 1m", "wrdata dc.dat i(vout) i(vsup)",
                     "ac dec 12 1 1e12", "wrdata ac.dat vdb(out)",
                     "alter @vdiff[acmag] = 0", "alter @vsup[acmag] = 1",
                     "ac lin 1 1k 1k", "wrdata rail.dat vdb(out)"]
-    return "\n".join([
-        f"* {c.pdk} {c.topology} OTA", cards, f".temp {temp}",
-        ".option reltol=1e-6 abstol=1e-14 vntol=1e-9 itl1=5000",
-        dut, f"Vsup VDD 0 {vdd} AC 0", f"Vbias bias 0 {vdd*c.sizes['vb']}",
-        f"Vcm cm 0 {vdd*.65}", "Ep ip cm diff 0 0.5", "Em im cm diff 0 -0.5",
-        *_bias(c, vdd), f"Vout mid 0 {vdd*.5}", "Cout out 0 0.5p", *load,
-        ".control", "set numdgt=13", "set wr_singlescale", *analyses, "quit", ".endc", ".end", "",
-    ])
+    return "\n".join([*fixture(c, cards, dut, vdd, temp, pulse=pulse),
+                      ".control", "set numdgt=13", "set wr_singlescale", *analyses, "quit", ".endc", ".end", ""])
 
 
 def _fall(freq, db, threshold):

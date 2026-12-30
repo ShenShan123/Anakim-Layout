@@ -12,7 +12,7 @@ import subprocess
 from time import monotonic
 
 from anakim_layout import build, circuit, placement, plans
-from anakim_layout.agents.electrical import environment, evaluate
+from anakim_layout.agents.electrical import environment, evaluate, tool_version
 from anakim_layout.tech import TECHS
 from anakim_layout.verification import controls, klayout, postlayout
 
@@ -133,8 +133,8 @@ def rebuild(cases, out, jobs, *, short_wires=False):
     tools = {}
     for pdk in pdks:
         tech, args = environment(pdk, out / "sim", CORNERS)
-        tools[pdk] = dict(technology=tech.name, magic=subprocess.check_output([args.magic, "--version"], text=True).strip(),
-                          ngspice=subprocess.check_output([args.ngspice, "--version"], text=True).strip())
+        tools[pdk] = {"technology": tech.name, "magic": tool_version(args.magic, "magic"),
+                      args.simulator: tool_version(getattr(args, args.simulator), args.simulator)}
     tree = {c["topology"]: c["category"] for c in cases}
     sources = circuit.source_hashes(tree, set(tree))
     index, measurements, errors, drift = [], [], {}, {}

@@ -53,6 +53,16 @@ KLayout DRC decks under src/anakim_layout/verification/decks/
   cards or libraries are redistributed. The optional Calibre benchmark
   sets the input GDS and disables chip-edge and density checks on a working
   copy of the upstream DRC deck for individual blocks.
+  The optional ICsprout55 RC driver edits local copies of the upstream
+  LVS and CCI settings to select the block, enable CCI, disable the CCI
+  soft well check, retain bulk layers and extract supply nets. It adds
+  layout_scale 0.9 to a working copy of the typical ICT for Quantus.
+  The device cards, grids, decks and vendor examples stay external.
+
+  The optional HSPICE and Spectre drivers translate the pinned SkyWater
+  1.8 V SPICE models locally, retaining the Apache-2.0 notices. They
+  inline the PMOS include, quote expressions and evaluate the disabled
+  mismatch term at zero. No model files are distributed here.
 
   asap7.drc
   Adapted from flow/platforms/asap7/drc/asap7.lydrc in OpenROAD-flow-scripts.

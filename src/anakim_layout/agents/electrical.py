@@ -1,4 +1,4 @@
-"""Trusted Magic and paired ngspice checks for individual verified candidates."""
+"""Trusted Magic and paired SPICE checks for individual verified candidates."""
 
 from collections import defaultdict
 from dataclasses import asdict
@@ -8,12 +8,11 @@ import json
 import math
 import os
 from pathlib import Path
-import shutil
 import subprocess
 from types import SimpleNamespace
 
 from anakim_layout import circuit, plans
-from anakim_layout.verification import families, klayout, ota, pex, postlayout, rcnet, spice
+from anakim_layout.verification import families, klayout, ota, pex, postlayout, printing, rcnet, spice, tools
 from .store import digest, file_hash, write
 
 ERRORS = (ValueError, KeyError, TypeError, OSError, ImportError, RuntimeError, subprocess.SubprocessError)
@@ -36,14 +35,13 @@ def environment(pdk, out, corners, *, extract_only=False):
     if not tech.is_file():
         raise ValueError(f"missing compiled technology {tech}")
 
-    def executable(name):
-        path = shutil.which(os.environ.get(name.upper(), name))
-        if not path:
-            raise ValueError(f"cannot find {name}")
-        return Path(path).resolve()
-
-    args = SimpleNamespace(out=out, corners=corners, magic=executable("magic"),
-                           ngspice=None if extract_only else executable("ngspice"), lumped_supplies=False)
+    simulator = "ngspice" if extract_only else os.environ.get("ANAKIM_SIMULATOR", "ngspice")
+    if simulator not in postlayout.SIMULATORS:
+        raise ValueError(f"unknown ANAKIM_SIMULATOR {simulator}")
+    args = SimpleNamespace(out=out, corners=corners, magic=tools.executable("magic"), simulator=simulator,
+                           extractor="magic", lumped_supplies=False)
+    if not extract_only:
+        setattr(args, simulator, tools.executable(simulator))
     return tech, args
 
 
@@ -61,8 +59,16 @@ def _rows(design, corners):
     return _conditions(json.dumps(design, sort_keys=True), tuple(corners), file_hash(table))
 
 
-def _tool(exe):
-    version = subprocess.check_output([exe, "--version"], text=True, timeout=10).strip()
+def tool_version(exe, name):
+    flag = {"spectre": "-W", "hspice": "-v"}.get(name, "--version")
+    version = subprocess.check_output([exe, flag], text=True, timeout=15, stderr=subprocess.STDOUT).strip()
+    if not version:
+        raise ValueError(f"missing version for {name}")
+    return version
+
+
+def _tool(exe, name):
+    version = tool_version(exe, name)
     return dict(sha256=file_hash(exe), version=version)
 
 
@@ -78,10 +84,10 @@ def fingerprint(design, corners, *, extract_only=False):
         revision = json.loads((release / "models.json").read_text())[pdk]["revision"]
         # Force a fresh checksum check, including the PMOS include under SKY130.
         spice.model_cards.cache_clear()
-        cards = {c: digest(spice.model_cards(pdk, c, revision)) for c in corners}
+        cards = {c: digest(spice.model_cards(pdk, c, revision, simulator=args.simulator)) for c in corners}
         rows = _rows(design, corners)
         network = circuit.load(design["topology"], pdk, design["sizes"])
-        sources = [Path(mod.__file__) for mod in (postlayout, pex, spice, ota, families, rcnet)]
+        sources = [Path(mod.__file__) for mod in (postlayout, pex, spice, ota, families, rcnet, printing, tools)]
         source_hashes = {f.name: file_hash(f) for f in sources}
         if network.category == "ota":
             folder = root / "circuits/ota/shared"
@@ -93,8 +99,9 @@ def fingerprint(design, corners, *, extract_only=False):
             source_hashes["pandas"] = metadata.version("pandas")
         else:
             bench = None
+        solver = None if extract_only else _tool(getattr(args, args.simulator), args.simulator)
         return dict(supported=True, mode="extraction" if extract_only else "simulation",
-                    magic=_tool(args.magic), ngspice=_tool(args.ngspice) if args.ngspice else None,
+                    magic=_tool(args.magic, "magic"), **{args.simulator: solver},
                     technology={f.name: file_hash(f) for f in sorted(tech.parent.glob(tech.stem + "*.tech"))},
                     checks_sha256=digest(source_hashes), numpy=metadata.version("numpy"),
                     model_revision=revision, models_sha256=cards, testbench_sha256=digest(bench),

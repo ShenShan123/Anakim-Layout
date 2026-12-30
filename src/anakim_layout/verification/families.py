@@ -47,7 +47,7 @@ def _behavior(line):
     return line
 
 
-def _wrapper(c, dut):
+def _wrapper(c, dut, behavior=_behavior):
     """Wrap the extracted port list in the original interface, restoring every omitted leaf."""
     ports, leaves = reference.source_network(c.topology)
     body, call = dut.rsplit("\nXdut ", 1)
@@ -79,7 +79,7 @@ def _wrapper(c, dut):
             return "v(" + ",".join(nets) + ")"
 
         value = re.sub(r"\bv\(([^)]+)\)", voltage, value, flags=re.I)
-        lines.append(_behavior(" ".join([kind + net_name(name), *nodes, value])))
+        lines.append(behavior(" ".join([kind + net_name(name), *nodes, value])))
     if outside != set(c.left_out):
         raise ValueError("unresolved ideal or external components")
     source = (ANAKIM / "circuits" / c.category / c.topology / "dut.sp").read_text()
@@ -145,7 +145,7 @@ def _number(value):
     return float(value)
 
 
-def deck(c, cards, dut, probes, vdd, temp, *, refine=False):
+def fixture(c, cards, dut, probes, vdd, temp, *, refine=False, behavior=_behavior):
     params = " ".join(f"{name}={value}" for name, value in c.sizes.items())
     template = _template(c)
     iterations = "itl1=5000"
@@ -156,7 +156,7 @@ def deck(c, cards, dut, probes, vdd, temp, *, refine=False):
         iterations = limit[0] + " itl2=120"
         if dut.startswith(".subckt flat "):
             dut = rcnet.dc_network(dut)
-    core, boundary = _wrapper(c, dut)
+    core, boundary = _wrapper(c, dut, behavior)
     lines = [f"* {c.pdk} {c.topology} functional bench", cards, f".temp {temp}", f".param vd={vdd} {params}",
              f".option reltol=1e-6 abstol=1e-14 vntol=1e-9 {iterations}", *core]
     if c.category == "bandgap" or "method=gear" in template:
@@ -191,7 +191,7 @@ def deck(c, cards, dut, probes, vdd, temp, *, refine=False):
         elif line.startswith("X"):
             lines.append(line.rsplit(" ", 1)[0] + " device")
         elif not line.startswith("."):
-            lines.append(_behavior(line))
+            lines.append(behavior(line))
     if not sweep or not measures or "$connections" in "\n".join(lines):
         raise ValueError(f"incomplete {c.category} bench for {c.topology}")
     if sweep[0] == "tran":
@@ -199,6 +199,11 @@ def deck(c, cards, dut, probes, vdd, temp, *, refine=False):
         sweep[3:3] = ["0", step[1] if step else sweep[1]]
         if refine:
             sweep[4] = f"{_number(sweep[4]) / 4:.12g}"
+    return lines, sweep, signals, measures
+
+
+def deck(c, cards, dut, probes, vdd, temp, *, refine=False):
+    lines, sweep, signals, measures = fixture(c, cards, dut, probes, vdd, temp, refine=refine)
     saved = {}
     for signal in signals:
         for kind, nodes in re.findall(r"([vi])\(([^)]+)\)", signal):
@@ -325,6 +330,10 @@ def simulate(work, c, cards, dut, probes, vdd, temp, ngspice, *, refine=False, g
         # The transmitter bench solves two independent distributed RC cores
         # together over 120 ns at a maximum step of 3 ps.
         spice.run(work, "functional", contents, ngspice, timeout=3600 if c.category == "transmitter" else 600)
+    return measurements(work, c, vdd, sweep, signals, measures)
+
+
+def measurements(work, c, vdd, sweep, signals, measures):
     data = np.loadtxt(work / "traces.dat", ndmin=2)
     axis = data[:, 0]
     if (data.shape[1] != len(signals) + 1 or not np.isfinite(data).all()

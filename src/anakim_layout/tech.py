@@ -205,6 +205,18 @@ ASAP7 = Tech(
 # ICsprout55 1P6M, revision c8af2746. Anakim uses the 1.2 V standard-Vt
 # transistors with drawn L=100 nm. POLYres identifies both P+ strip types.
 ICS55_REVISION = "c8af27462417697b366abfd0d438295e0a8517e6"
+ICS55_LAYOUT_SCALE = 0.9  # The model wrappers and the StarRC grid scale the drawn geometry.
+# ICsprout55 1P6M. Techgen combines the four ICT diffusion definitions in
+# N_SOURCE_DRAIN. These Calibre connect layers cover the SVT MOS core.
+ICS55_QUANTUS_LAYERS = {
+    "FOXA": "nWell,pWell", "N_SOURCE_DRAIN": "nSD,nTap,pSD,pTap",
+    "POLY": "npoly,ppoly,ncore_svt_gate,pcore_svt_gate",
+    "M1": "M1s", "M2": "M2s", "M3": "M3s", "M4": "M4s", "M5": "M5s", "TM": "M6s", "RDL": "APs",
+}
+ICS55_QUANTUS_VIAS = {
+    "CT_ND": "ndfCT", "CT_PD": "pdfCT", "CT_NP": "npoCT", "CT_PP": "ppoCT",
+    "V1": "VA1", "V2": "VA2", "V3": "VA3", "V4": "VA4", "TV": "VA5", "RV": "PAS",
+}
 ICS55 = Tech(
     name="icsprout55", length=100, grid=5,
     mos=Planar(poly_gap=85, poly_end=180, gate_space=120, diff_enclosure=60, implant=180,

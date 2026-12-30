@@ -53,6 +53,8 @@ For the two MOS-only OTAs we also ran the upstream Calibre LVS deck. We set the 
 
 ## Simulation
 
+The [StarRC and Quantus checks](../commercial/README.md#extract-icsprout55-interconnect) add extracted wire resistance and capacitance for the two MOS-only OTAs. The earlier eight-bench study below uses nominal devices.
+
 All 24 paired HSPICE cases passed at TT (25 °C), SS (125 °C) and FF (−40 °C). They cover `ota_5t`, `folded_cascode`, `miller_2stage`, `nested_miller`, `dual_pnp`, `shunt_trim`, `pmos_feedback` and `pmos_input`. Each schematic measurement matched the corresponding release value. For example, at TT the `dual_pnp` reference was 0.40785988 V in the schematic and 0.40785963 V with the drawn passives.
 
 The [comparison](../../benchmarks/icsprout55_sim.py) reads each MOS finger, resistor strip and plate overlap from the GDS and restores the bench's external devices on both sides. Both runs use the pre-layout model section. This checks nominal devices and connectivity. Wire resistance, parasitic capacitance and stability margins remain unverified. HSPICE reported suppressed warnings inside protected model blocks.

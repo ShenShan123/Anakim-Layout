@@ -2,6 +2,8 @@
 
 ## 2026-12-29
 
+- Added [Synopsys and Cadence support](docs/commercial/README.md) for GDS readback, paired simulation and ICsprout55 interconnect extraction. Both editors preserved all five OTA layouts. StarRC and Quantus passed 24 OTA comparisons. HSPICE, Spectre and ngspice confirmed the GF180MCU mux loses function at SS after Magic extraction.
+
 - Added [ICsprout55 v2](docs/icsprout55/README.md) across 42 categories. All 46 blocks, 3,345 distinct released sizes and 470 endpoint combinations passed KLayout checks. Calibre confirmed the block DRC results. All 24 nominal HSPICE comparisons passed. The five-process release now contains 7,760 layouts.
 
 - Added `--refine-wires` to layout builds, plan replay and sizing sweeps. It shortened routing on 295 of 357 [OTA, op-amp, bandgap and LDO layouts](docs/analog/README.md) with no area increase over `--short-wires`. All 357 passed physical checks. Paired simulations retained 272 of 292 functional schematic cases on SKY130 and GF180MCU.

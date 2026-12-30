@@ -46,11 +46,15 @@ The index and each `result.json` give the GDS bounding-box dimensions in `width_
 
 The [common-centroid benchmark](docs/align/centroid.md) compares actual GDS geometry and extracted input parasitics with mirrored placement and ALIGN. The [original SKY130 benchmark](docs/align/README.md) covers ten OTA test cases and a separate set of exact released sizes.
 
+### Synopsys and Cadence
+
+The [commercial tool guide](docs/commercial/README.md) covers GDS import and readback with **Virtuoso** and **Custom Compiler**, paired simulations with **HSPICE** and **Spectre**, and **StarRC** and **Quantus** extraction for ICsprout55 MOS-only blocks. Both editors preserved the five process versions of `ota_5t`. All 24 ICsprout55 OTA comparisons with extracted interconnect passed. See the [measurements](docs/commercial/measurements.csv) for the GF180MCU mux failure at SS.
+
 ### Post-layout simulation
 
 The [optimized examples](docs/release/optimized.csv) include two new SKY130 selections. The PA and VCO retained function after extraction at TT, SS and FF. The default PA missed the slow-corner threshold and the default VCO lost oscillation at all three corners. See the [paired measurements and limitations](docs/release/README.md#rf-simulations).
 
-The optional Magic extraction and ngspice flow supports SKY130 and GF180MCU. Library runs skip the other processes with a message. The separate [ICsprout55 HSPICE comparison](docs/icsprout55/README.md#simulation) uses nominal KLayout devices and omits interconnect parasitics.
+Magic extraction supports SKY130 and GF180MCU. Use ngspice by default or select `--simulator hspice` or `--simulator spectre`. With either commercial simulator, `--extractor klayout` checks nominal devices on all five processes. The separate [ICsprout55 HSPICE comparison](docs/icsprout55/README.md#simulation) uses nominal KLayout devices and omits interconnect parasitics.
 
 The [optimized representatives](docs/optimized/README.md) passed KLayout DRC and LVS on both Magic processes. Magic extraction and ngspice retained all 165 functional schematic cases in the original 171 comparisons. The [four additional SKY130 classes](src/anakim_layout/config/additional_representatives.json) brought the total to 177 retained in 183 comparisons. Six cases were already nonfunctional before extraction. The LC stage passed the published startup test. Separate 20 µs tests confirmed a response to two delayed control pulses at every corner and exposed a difference from the schematic.
 

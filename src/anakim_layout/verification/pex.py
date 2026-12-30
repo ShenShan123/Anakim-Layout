@@ -13,7 +13,7 @@ import subprocess
 import gdstk
 import numpy as np
 
-from anakim_layout import circuit
+from anakim_layout import circuit, reference
 from anakim_layout.tech import TECHS
 
 MAGIC_VARIANTS = {"sky130": "sky130A", "gf180mcu": "gf180mcuC"}
@@ -201,20 +201,32 @@ def extract(flat_gds: Path, top: str, tech_file: Path, work: Path, inputs: dict,
     return metrics
 
 
-def verified_block(block, tech_file):
+def verified_layout(block):
+    """Check the saved layout and interface before handing it to another tool."""
     record = json.loads((block / "result.json").read_text())
     gds = block / record["gds"]
-    if not (record["passed"] and record["drc"]["clean"] and record["lvs"]["clean"]
+    if not (record["passed"] is True and record["drc"]["clean"] is True and record["lvs"]["clean"] is True
+            and not record["drc"].get("error") and not record["lvs"].get("error")
+            and not record["drc"].get("violations") and not record["lvs"].get("reasons")
             and sha256(gds.read_bytes()).hexdigest() == record["gds_sha256"]):
         raise ValueError("a verified block with the original GDS checksum is required")
     c = circuit.load(record["topology"], record["pdk"], record["sizes"])
+    if set(record["ports_nm"]) != set(c.ports):
+        raise ValueError("layout ports differ from circuit")
+    source = circuit.ANAKIM / "circuits" / c.category / c.topology / "dut.sp"
+    if sha256(source.read_bytes()).hexdigest() != record["source_sha256"]:
+        raise ValueError(f"source changed since layout generation for {c.topology}")
+    reference.check_instances(c)
+    return record, c, gds
+
+
+def verified_block(block, tech_file):
+    record, c, gds = verified_layout(block)
     if c.pdk not in MAGIC_VARIANTS:
         raise ValueError(f"Magic extraction is unavailable for {c.pdk}")
     variant = MAGIC_VARIANTS[c.pdk]
     if tech_file.stem != variant or not tech_file.is_file():
         raise ValueError(f"expected the {variant}.tech file for {c.pdk}")
-    if set(record["ports_nm"]) != set(c.ports):
-        raise ValueError("layout ports differ from circuit")
     return record, c, gds
 
 

@@ -50,6 +50,8 @@ These results point to capacitive loading on SKY130 and a resistance-sensitive o
 
 ## Run the checks
 
+For HSPICE and Spectre, see [Synopsys and Cadence setup and measurements](../commercial/README.md). The following commands use the default ngspice engine.
+
 Use the [project setup](../../README.md#setup), a headless Tcl build of Magic with `extresist`, the compiled open_pdks technology files and ngspice. The recorded runs used [Magic 8.3.720 and open_pdks 196b1cb](../align/centroid.md#reproduce-the-benchmark) and ngspice 36. Set `PDK_ROOT` to the installed open_pdks tree. Keep the adjacent technology include files. The MOS model cards come from Anakim's `pdks/<process>/<revision>` tree or the absolute paths in its optional `configs/local/pdks.json`. The runner verifies the revision and card checksums.
 
 From the repository root, generate a single block and run all three corners in a new output directory.

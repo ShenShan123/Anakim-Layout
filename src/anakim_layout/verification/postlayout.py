@@ -1,23 +1,24 @@
-"""Compare schematic and Magic-extracted layouts with ngspice at released corners."""
+"""Compare schematic and extracted circuits at released corners."""
 
 import argparse
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import gzip
-from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
-import shutil
 import subprocess
 
-from anakim_layout import reference
 from anakim_layout.circuit import ANAKIM
 from anakim_layout.tech import TECHS
-from . import families, ota, pex, rcnet, spice
+from . import families, ota, pex, printing, rcnet, spice, tools
 
 
+SIMULATORS = ("ngspice", "hspice", "spectre")
+EXTRACTORS = dict(magic=tuple(pex.MAGIC_VARIANTS), klayout=tuple(TECHS),
+                  starrc=("icsprout55",), quantus=("icsprout55",))
 CORNERS = ("TT", "SS", "FF")
 FULL_FAMILIES = frozenset({
     "adc", "bandgap", "chargepump", "comparator", "converter", "dac", "delay",
@@ -97,19 +98,30 @@ def _lumped_nets(c, ext):
 
 
 def prepare(block, tech, args):
-    record, c, gds = pex.verified_block(block, tech)
-    source = ANAKIM / "circuits" / c.category / c.topology / "dut.sp"
-    if sha256(source.read_bytes()).hexdigest() != record["source_sha256"]:
-        raise ValueError(f"source changed since layout generation for {c.topology}")
-    reference.check_instances(c)
+    extractor = getattr(args, "extractor", "magic")
+    simulator = getattr(args, "simulator", "ngspice")
+    record, c, gds = pex.verified_block(block, tech) if extractor == "magic" else pex.verified_layout(block)
     work = args.out / c.pdk / c.topology
+    cfg, _ = spice.model_cards(c.pdk, args.corners[0], record["model_revision"], (), simulator,
+                               getattr(args, "icsprout55", None))
+    if cfg["length_nm"] != record["length_nm"] or cfg["length_nm"] != TECHS[c.pdk].length:
+        raise ValueError("wrong model length")
+    if extractor == "magic":
+        post, probes, stats = _magic(c, cfg, gds, work, tech, args)
+    elif extractor == "klayout":
+        post, probes, stats = spice.nominal(c, cfg, gds)
+    else:
+        from . import ics55
+        post, probes, stats = ics55.extract(c, cfg, gds, work / "pex", extractor, args.icsprout55)
+    stats.update(gds_sha256=record["gds_sha256"], model_revision=record["model_revision"])
+    return c, spice.schematic(c, cfg), post, probes, stats
+
+
+def _magic(c, cfg, gds, work, tech, args):
     flat, top = pex.flatten(gds, work)
     lumped = sorted(set(c.ports) & {"VDD", "VSS"}) if args.lumped_supplies else []
     ext, netlist = pex.run_magic(flat, top, tech, work / "pex", c.ports, magic=args.magic,
                                  full=True, circuit_check=c, lumped=lumped)
-    cfg, _ = spice.model_cards(c.pdk, args.corners[0], record["model_revision"])
-    if cfg["length_nm"] != record["length_nm"] or cfg["length_nm"] != TECHS[c.pdk].length:
-        raise ValueError("wrong model length")
     probes = {}
     # With no on-block bulk contact, Magic can leave the global substrate
     # as a capacitance-only node. The test fixture ties this substrate to VSS.
@@ -135,14 +147,12 @@ def prepare(block, tech, args):
         lumped = nets
     if lumped:
         stats["lumped_nets"] = " ".join(lumped)
-    pre = spice.schematic(c, cfg)
     log = (directory / "magic.log").read_text().splitlines()
     for label, key in (("Total Nets:", "magic_nets"), ("Nets output:", "distributed_nets")):
         line, = (line for line in log if line.startswith(label))
         stats[key] = int(line.split()[2])
-    stats.update(gds_sha256=record["gds_sha256"], model_revision=record["model_revision"])
     (directory / "net_map.json").write_text(json.dumps(probes, indent=2) + "\n")
-    return c, pre, post, probes, stats
+    return post, probes, stats
 
 
 def run_corner(block, row, args, *, refine_first=False):
@@ -152,32 +162,46 @@ def run_corner(block, row, args, *, refine_first=False):
     vdd, temp = float(row["vdd_v"]), float(row["temperature_c"])
     copies = 2 if c.category in ("vco", "transmitter") else 1
     widths = tuple(sorted({m.width for m in c.mos})) if copies * stats["fingers"] >= 256 else ()
-    _, cards = spice.model_cards(c.pdk, corner, stats["model_revision"], widths)
+    simulator = getattr(args, "simulator", "ngspice")
+    extractor = getattr(args, "extractor", "magic")
+    model_args = (c.pdk, corner, stats["model_revision"], widths, simulator, getattr(args, "icsprout55", None))
+    _, cards = spice.model_cards(*model_args)
+    if simulator != "ngspice" and c.pdk == "sky130":
+        work.mkdir(parents=True)
+        include = (work / "models.inc").resolve()
+        include.write_text(cards)
+        cards = f'.include "{include}"'
+    post_cards = spice.model_cards(*model_args, rc=True)[1] if extractor in ("starrc", "quantus") else cards
+    if simulator == "ngspice":
+        run_ota, run_family, engine = ota.simulate, families.simulate, (args.ngspice,)
+    else:
+        run_ota, run_family = printing.simulate_ota, printing.simulate_family
+        engine = simulator, getattr(args, simulator)
     if c.category == "ota":
-        a = ota.simulate(work / "pre", c, cards, pre, vdd, temp, args.ngspice)
-        b = ota.simulate(work / "post", c, cards, post, vdd, temp, args.ngspice)
+        a = run_ota(work / "pre", c, cards, pre, vdd, temp, *engine)
+        b = run_ota(work / "post", c, post_cards, post, vdd, temp, *engine)
     else:
         # Keep the comparison paired even if only the second simulation failed.
         finer = refine_first and c.category not in families.dataset()[0].SPAN
         for refine in ((True,) if finer else (False, True)):
             directory = work / "refined" if refine else work
             options = {"refine": refine}
-            if (c.category == "flash" and c.pdk == "gf180mcu" and stats["fingers"] >= 256
+            if (simulator == "ngspice" and extractor == "magic" and c.category == "flash"
+                    and c.pdk == "gf180mcu" and stats["fingers"] >= 256
                     and set(c.ports) == {"VIN", "OUT", "VDD", "VSS"}):
                 options["guesses"] = directory / "pre" / "guesses.dat"
                 stats = dict(stats, seeded_dc=True)
             try:
-                a = families.simulate(directory / "pre", c, cards, pre, {n: n for n in probes},
-                                      vdd, temp, args.ngspice, **options)
-                b = families.simulate(directory / "post", c, cards, post, probes,
-                                      vdd, temp, args.ngspice, **options)
+                a = run_family(directory / "pre", c, cards, pre, {n: n for n in probes},
+                               vdd, temp, *engine, **options)
+                b = run_family(directory / "post", c, post_cards, post, probes, vdd, temp, *engine, **options)
                 break
             except spice.TimestepError:
                 if refine:
                     raise
         if refine:
             stats = dict(stats, refined=True)
-    result = dict(**compare(row, a, b), **stats)
+    result = dict(**compare(row, a, b), simulator=simulator, extractor=extractor, **stats)
     (work / "result.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
     return result
 
@@ -189,14 +213,14 @@ def _csv(path, rows):
         writer.writerows(rows)
 
 
-def report(out, records, corners, results, errors):
+def report(out, records, corners, results, errors, *, simulator="ngspice", extractor="magic"):
     by_class = defaultdict(list)
     categories = {r["design_id"]: r["category"] for r in records}
     for r in results:
         by_class[categories[r["design_id"]]].append(r)
     multi = len(set(categories.values())) > 1
     if multi:
-        keys = ("pdk", "topology", "design_id", "condition_id", "corner", "temperature_c", "vdd_v",
+        keys = ("pdk", "simulator", "extractor", "topology", "design_id", "condition_id", "corner", "temperature_c", "vdd_v",
                 "release_functionality", "pre_functionality", "post_functionality", "reproduced", "lost_function",
                 "fingers", "strips", "wire_r", "wire_c", "magic_nets", "distributed_nets", "gds_sha256",
                 "model_revision", "lumped_nets", "refined", "seeded_dc")
@@ -206,7 +230,7 @@ def report(out, records, corners, results, errors):
             _csv(out / f"{category}.csv", rows)
     else:
         _csv(out / "results.csv", results)
-    summary = dict(layouts=len(records), comparisons=len(results), corners=corners,
+    summary = dict(simulator=simulator, extractor=extractor, layouts=len(records), comparisons=len(results), corners=corners,
                    reproduced=sum(r["reproduced"] for r in results),
                    pre_functional=sum(r["pre_functionality"] == "functional" for r in results),
                    post_functional=sum(r["post_functionality"] == "functional" for r in results),
@@ -246,16 +270,31 @@ def main():
     parser.add_argument("--corners", nargs="+", choices=CORNERS, default=CORNERS)
     parser.add_argument("--out", type=Path, required=True, help="new directory for decks, traces and results")
     parser.add_argument("--jobs", type=int, default=1)
-    parser.add_argument("--magic", default="magic")
-    parser.add_argument("--ngspice", default="ngspice")
+    parser.add_argument("--simulator", choices=SIMULATORS, default="ngspice")
+    parser.add_argument("--extractor", choices=EXTRACTORS, default="magic",
+                        help="Magic RC (default), nominal KLayout devices, or ICsprout55 RC")
+    parser.add_argument("--icsprout55", type=Path, default=os.environ.get("ICS55_ROOT"),
+                        help="ICsprout55 v2 PDK for CCI extraction or native Spectre cards")
+    for name in ("magic", *SIMULATORS):
+        parser.add_argument("--" + name, help=f"path to {name}")
     args = parser.parse_args()
     if args.jobs < 1 or len(set(args.corners)) != len(args.corners):
         parser.error("expected positive jobs and distinct corners")
-    for tool in ("magic", "ngspice"):
-        executable = shutil.which(getattr(args, tool))
-        if not executable:
-            parser.error(f"cannot find executable for {tool}")
-        setattr(args, tool, Path(executable).resolve())
+    if args.extractor != "magic" and args.simulator == "ngspice":
+        parser.error("choose --simulator hspice or spectre for this extractor")
+    if args.extractor != "magic" and args.lumped_supplies:
+        parser.error("--lumped-supplies applies only to Magic")
+    if args.extractor in ("starrc", "quantus") and not args.icsprout55:
+        parser.error("supply --icsprout55 or ICS55_ROOT for Calibre, StarRC and Quantus inputs")
+    if args.icsprout55:
+        args.icsprout55 = args.icsprout55.resolve()
+    try:
+        setattr(args, args.simulator, tools.executable(args.simulator, getattr(args, args.simulator)))
+        if args.extractor == "magic":
+            args.magic = tools.executable("magic", args.magic)
+    except ValueError as exc:
+        parser.error(str(exc))
+    supported = EXTRACTORS[args.extractor]
     if args.family_study and (args.block or args.families or args.representatives):
         parser.error("--family-study requires --library without other selection filters")
     if args.block:
@@ -265,11 +304,11 @@ def main():
     else:
         with (args.library / "index.csv").open(newline="") as stream:
             entries = [r for r in csv.DictReader(stream) if not args.representatives or r["representative"] == "True"]
-        if unsupported := {r["pdk"] for r in entries} - pex.MAGIC_VARIANTS.keys():
-            print(f"Skipping library processes without Magic extraction: {sorted(unsupported)}")
-            entries = [r for r in entries if r["pdk"] in pex.MAGIC_VARIANTS]
+        if unsupported := {r["pdk"] for r in entries} - set(supported):
+            print(f"Skipping library processes without {args.extractor} extraction: {sorted(unsupported)}")
+            entries = [r for r in entries if r["pdk"] in supported]
             if not entries:
-                parser.error("no layouts with supported Magic extraction in this library")
+                parser.error(f"no layouts with supported {args.extractor} extraction in this library")
         available = {r["category"] for r in entries}
         if args.family_study:
             entries = [r for r in entries if study_entry(r)]
@@ -280,15 +319,20 @@ def main():
     records = [json.loads((block / "result.json").read_text()) for block in blocks]
     if not records or len({(r["pdk"], r["topology"]) for r in records}) != len(records):
         parser.error("expected one layout per topology and process")
-    if unsupported := {r["pdk"] for r in records} - pex.MAGIC_VARIANTS.keys():
-        parser.error(f"Magic extraction is unavailable for {sorted(unsupported)}")
-    techs = [getattr(args, r["pdk"]) for r in records]
-    if not all(t and t.is_file() for t in techs):
+    if unsupported := {r["pdk"] for r in records} - set(supported):
+        parser.error(f"{args.extractor} extraction is unavailable for {sorted(unsupported)}")
+    techs = [getattr(args, r["pdk"]) if args.extractor == "magic" else None for r in records]
+    if args.extractor == "magic" and not all(t and t.is_file() for t in techs):
         parser.error("supply --sky130 and/or --gf180mcu technology files for the selected layouts")
     if args.out.exists():
         parser.error("--out must be a new directory")
     if any(r["category"] != "ota" for r in records):
         families.dataset()
+    if args.extractor == "klayout":
+        try:
+            import klayout.db
+        except ImportError:
+            parser.error("install the sweep extra for nominal KLayout extraction")
     args.out.mkdir(parents=True)
     errors, results = {}, []
     with ThreadPoolExecutor(args.jobs) as pool:
@@ -310,7 +354,7 @@ def main():
                 results.append(task.result())
             except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
                 errors[label] = str(error)
-    report(args.out, records, args.corners, results, errors)
+    report(args.out, records, args.corners, results, errors, simulator=args.simulator, extractor=args.extractor)
 
 
 if __name__ == "__main__":

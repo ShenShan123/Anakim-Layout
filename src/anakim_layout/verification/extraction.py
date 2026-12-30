@@ -237,7 +237,7 @@ def check_masks(tech, path, circuit):
     checked_network(tech, path, circuit)
 
 
-def checked_network(tech, path, circuit):
+def checked_network(tech, path, circuit, *, net_map=None):
     """Extract and validate individual fingers and nominal passives before reduction."""
     extraction = _extract(tech, path)
     top, = extraction.netlist().each_circuit()
@@ -272,7 +272,9 @@ def checked_network(tech, path, circuit):
             caps[pair] += coeff["area"] * param("A") + coeff["edge"] * param("P")
         else:
             raise ValueError(f"unknown device class {kind}")
-    check_network(circuit, mos, edges, caps)
+    mapping = check_network(circuit, mos, edges, caps)
+    if net_map is not None:
+        net_map.update(mapping)
     return mos, edges, caps
 
 

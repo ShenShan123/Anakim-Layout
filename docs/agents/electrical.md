@@ -2,9 +2,9 @@
 
 ## Worker setup
 
-Follow the [post-layout setup](../postlayout/README.md#run-the-checks), including the simulation extra, the adjacent Anakim source checkout and the released model cards. Select a headless Tcl build of Magic with `extresist`. The worker uses `MAGIC` and `NGSPICE` if set, or searches `PATH`. It looks under `$PDK_ROOT/{sky130A,gf180mcuC}/libs.tech/magic` for the compiled technology. For a standalone installation set `ANAKIM_MAGIC_TECH` to a directory containing the corresponding `.tech` files and includes. Set these variables on the worker before starting a session and keep them fixed.
+Follow the [post-layout setup](../postlayout/README.md#run-the-checks), including the simulation extra, the adjacent Anakim source checkout and the released model cards. Select a headless Tcl build of Magic with `extresist`. Set `ANAKIM_SIMULATOR` to `ngspice` (default), `hspice` or `spectre`. The worker uses `MAGIC` and the selected simulator variable (`NGSPICE`, `HSPICE` or `SPECTRE`) if set, or searches `PATH`. The selection and tool versions are pinned when the session starts. It looks under `$PDK_ROOT/{sky130A,gf180mcuC}/libs.tech/magic` for the compiled technology. For a standalone installation set `ANAKIM_MAGIC_TECH` to a directory containing the corresponding `.tech` files and includes. Set these variables on the worker before starting a session and keep them fixed.
 
-The worker's electrical flow supports SKY130 and GF180MCU. FreePDK45, ASAP7 and ICsprout55 sessions can verify physical layouts. Electrical requirements on those processes stay unmet. The [ICsprout55 nominal HSPICE comparison](../icsprout55/README.md#simulation) runs separately.
+The worker's electrical flow supports SKY130 and GF180MCU. FreePDK45, ASAP7 and ICsprout55 sessions can verify physical layouts. Electrical requirements on those processes stay unmet. The [five-process nominal and ICsprout55 RC comparisons](../commercial/README.md) run separately.
 
 ## Choose conditions and limits
 
