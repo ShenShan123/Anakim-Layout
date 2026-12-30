@@ -1,0 +1,309 @@
+original_path,bytes,kind,disposition,startup_reads,opened_after_startup_by_blind_id
+.gitignore,4698,Git rules,keep active patterns,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+AGENTS.md,3241,root instructions,minimal root,9,18440 25678 38461 60707 97830 98645
+CHANGELOG.md,3555,history,condense,0,25678 97830
+LICENSE,1065,license or attribution,preserve,0,25678 38461 97830 98645
+README.md,3428,guide,delete,0,25678 97830
+benchmarks/agent_cohort.py,20968,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/agent_interfaces.py,3907,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/agent_modalities.py,16751,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/agent_search.py,14340,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/array_actions.py,5320,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/check_replay.py,3162,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/compare_align.py,11612,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/compare_analog.py,9175,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/compare_centroid.py,4340,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/flash_regions.py,5644,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/icsprout55_drc.py,3947,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/icsprout55_sim.py,8791,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/layout_tools.py,11130,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/lc_response.py,5169,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+benchmarks/recheck_transients.py,3276,benchmark,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+docs/agents/README.md,28683,guide,delete,0,25678 97830
+docs/agents/array.csv,10318,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/array.md,3767,guide,delete,0,25678 97830
+docs/agents/bandgap-plan.json,7193,replay fixture,preserve,0,25678 38461 97830 98645
+docs/agents/bandgap.csv,2294,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/bandgap.html,110171,offline review artifact,preserve,0,25678 38461 97830 98645
+docs/agents/bandgap.md,6998,guide,delete,0,25678 97830
+docs/agents/bandgap.svg,40881,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/cohort.csv,39233,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/electrical.md,10752,guide,delete,0,25678 97830
+docs/agents/evaluation.md,12425,guide,delete,0,25678 97830
+docs/agents/extremes.json,3824,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/flash-branch.svg,11677,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/flash-regions.csv,13892,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/flash-section.svg,4538,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/flash-stack.svg,6151,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/folded-calibre.json,388,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/folded-plan.json,7036,replay fixture,preserve,0,25678 38461 97830 98645
+docs/agents/folded.html,94992,offline review artifact,preserve,0,25678 38461 97830 98645
+docs/agents/guide.json,17986,recorded decisions,preserve,0,25678 38461 97830 98645
+docs/agents/ics55-rc.csv,6200,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/interfaces.csv,114771,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/interfaces.md,10426,guide,delete,0,25678 97830
+docs/agents/layout-tools.csv,30822,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/layout-tools.md,15906,guide,delete,0,25678 97830
+docs/agents/local-routing.md,12579,guide,delete,0,25678 97830
+docs/agents/media.md,9780,guide,delete,0,25678 97830
+docs/agents/modalities.json,5458,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/modality-responses.json,2166,recorded decisions,preserve,0,25678 38461 97830 98645
+docs/agents/mux-feedback.svg,5056,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/mux.csv,5705,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/pa.csv,3712,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/pilot.md,7693,guide,delete,0,25678 97830
+docs/agents/port-check.csv,3440,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/port-movement.csv,19252,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/recovery.csv,2867,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/recovery.svg,16084,measurement figure,preserve,0,25678 38461 97830 98645
+docs/agents/refined.csv,5112,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/replay.md,7104,guide,delete,0,25678 97830
+docs/agents/search.csv,127998,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/search.json,2324,measurement or result,preserve,0,25678 38461 97830 98645
+docs/agents/worker.md,11718,guide,delete,0,25678 97830
+docs/align/README.md,7679,guide,delete,0,25678 97830
+docs/align/centroid.csv,8538,measurement or result,preserve,0,25678 38461 97830 98645
+docs/align/centroid.md,8181,guide,delete,0,25678 97830
+docs/align/centroid.svg,48021,measurement figure,preserve,0,25678 38461 97830 98645
+docs/align/comparison.csv,6233,measurement or result,preserve,0,25678 38461 97830 98645
+docs/align/ota_5t.svg,29154,measurement figure,preserve,0,25678 38461 97830 98645
+docs/analog/README.md,9568,guide,delete,0,25678 97830
+docs/analog/corners.csv,278167,measurement or result,preserve,0,25678 38461 97830 98645
+docs/analog/layouts.csv,128403,measurement or result,preserve,0,25678 38461 97830 98645
+docs/analog/refine.svg,25501,measurement figure,preserve,0,25678 38461 97830 98645
+docs/analog/response.svg,15673,measurement figure,preserve,0,25678 38461 97830 98645
+docs/analog/short.svg,25524,measurement figure,preserve,0,25678 38461 97830 98645
+docs/area.md,2989,guide,delete,0,25678 97830
+docs/areas.csv,6504,measurement or result,preserve,0,25678 38461 97830 98645
+docs/asap7.md,6388,guide,delete,0,25678 97830
+docs/commercial/README.md,11120,guide,delete,0,25678 97830
+docs/commercial/measurements.csv,48473,measurement or result,preserve,0,25678 38461 97830 98645
+docs/commercial/openaccess.csv,2419,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/README.md,6897,guide,delete,0,25678 97830
+docs/coverage/n_latch.csv,6131,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/passives.json,1741,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/refined.csv,670,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/representatives.csv,59059,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/sizing.csv,214587,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/sky_at_1197.csv,12141,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/sys_flash_edge_16.csv,7400,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/templates.csv,401687,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/templates.json,1637,measurement or result,preserve,0,25678 38461 97830 98645
+docs/coverage/tg_mux.csv,14260,measurement or result,preserve,0,25678 38461 97830 98645
+docs/expanded/area.md,6125,guide,delete,0,25678 97830
+docs/expanded/banks.csv,4307,measurement or result,preserve,0,25678 38461 97830 98645
+docs/expanded/baseline.csv,171158,measurement or result,preserve,0,25678 38461 97830 98645
+docs/expanded/index.csv,611294,measurement or result,preserve,0,25678 38461 97830 98645
+docs/expanded/ota_5t.svg,11479,measurement figure,preserve,0,25678 38461 97830 98645
+docs/expanded/summary.json,4521,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/expanded/templates/index.csv,11738,measurement or result,preserve,0,25678 38461 97830 98645
+docs/expanded/templates/summary.json,3679,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/freepdk45.md,5311,guide,delete,0,25678 97830
+docs/generation.md,4231,guide,delete,0,25678 97830
+docs/icsprout55/README.md,7034,guide,delete,0,25678 97830
+docs/icsprout55/calibre.json,6659,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/README.md,3574,guide,delete,0,25678 97830
+docs/icsprout55/extended/calibre.json,10034,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/extremes.csv,8480,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/extremes.json,2629,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/index.csv,22821,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/sizes.csv,9025,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/sizes.json,2631,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extended/summary.json,2529,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/icsprout55/extremes.csv,5516,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/extremes.json,2627,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/index.csv,14935,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/measurements.csv,6896,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/ota.svg,33405,measurement figure,preserve,0,25678 38461 97830 98645
+docs/icsprout55/sizes.csv,5791,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/sizes.json,2628,measurement or result,preserve,0,25678 38461 97830 98645
+docs/icsprout55/summary.json,2529,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/optimized/README.md,14393,guide,delete,0,25678 97830
+docs/optimized/alternatives.csv,8583,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/batches.jsonl,8540,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/combined.json,332,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/comparator.csv,6104,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/current_index.csv,19517,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/current_summary.json,4171,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/optimized/fixed_size.csv,5069,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/grids.csv,478,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/index.csv,18273,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/interfaces.csv,18133,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/lcstage.csv,4740,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/mux.csv,6041,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/placements.csv,3080,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/refined.csv,5382,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/response.csv,20012,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/response.png,228532,measurement figure,preserve,0,25678 38461 97830 98645
+docs/optimized/results.csv,59042,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/simulation.json,332,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/sizing.csv,23701,measurement or result,preserve,0,25678 38461 97830 98645
+docs/optimized/summary.json,4098,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/optimized/windings.csv,14294,measurement or result,preserve,0,25678 38461 97830 98645
+docs/parameters.csv,10383,measurement or result,preserve,0,25678 38461 97830 98645
+docs/parameters.json,20274,measurement or result,preserve,0,25678 38461 97830 98645
+docs/parameters.md,12352,guide,delete,0,25678 97830
+docs/postlayout/README.md,8856,guide,delete,0,25678 97830
+docs/postlayout/families/README.md,9217,guide,delete,0,25678 97830
+docs/postlayout/families/adc.csv,30124,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/bandgap.csv,36761,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/biasref.csv,4737,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/buck.csv,9357,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/chargepump.csv,14266,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/clockbank.csv,4776,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/comparator.csv,22482,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/converter.csv,25728,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/currentdac.csv,12578,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/currentstage.csv,5092,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/dac.csv,29688,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/delay.csv,23212,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/differential.csv,23859,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/filter.csv,17214,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/flash.csv,13515,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/gainbank.csv,12098,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/gainstage.csv,4717,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/lcstage.csv,4754,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/ldo.csv,51824,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/linearizer.csv,19728,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/mux.csv,22268,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/opamp.csv,229729,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/passbank.csv,5029,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/powergate.csv,12437,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/rdac.csv,21561,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/refined.csv,5158,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/results.csv,259864,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/samplebank.csv,4961,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sampler.csv,25816,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sensor.csv,22257,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sensorhub.csv,31813,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sensorhub.svg,15454,measurement figure,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sensorhub_lumped.csv,3444,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/sensorhub_tt.csv,772,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/shunt.csv,19885,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/slicer.csv,4750,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/families/summary.json,308,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/postlayout/families/tuning.csv,4819,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/gain.svg,24530,measurement figure,preserve,0,25678 38461 97830 98645
+docs/postlayout/mirrored.csv,5748,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/results.csv,41184,measurement or result,preserve,0,25678 38461 97830 98645
+docs/postlayout/summary.json,181,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/release/README.md,10974,guide,delete,0,25678 97830
+docs/release/asap7-extremes.csv,26087,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/asap7-extremes.json,2732,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/freepdk45-extremes.csv,25916,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/freepdk45-extremes.json,2547,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/index.csv,2553017,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/optimized.csv,21000,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/optimized.json,4426,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/previous.csv,4900,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/radio.csv,12750,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/rf-grid.csv,318,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/rf-grid.json,1603,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/sizes.csv,15008,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/sizes.json,1709,measurement or result,preserve,0,25678 38461 97830 98645
+docs/release/summary.json,12392,measurement or result,preserve,0,25678 38461 60707 97830 98645
+docs/scope.md,5838,guide,delete,0,25678 97830
+examples/bandgap.py,3729,example program,preserve,0,18440 25678 38461 60707 64994 71155 97830 98645
+layouts/index.csv,29363,layout inventory,preserve,0,25678 38461 97830 98645
+layouts/summary.json,3206,layout inventory,preserve,0,25678 38461 60707 97830 98645
+licenses/Apache-2.0.txt,11358,license or attribution,preserve,0,25678 38461 97830 98645
+licenses/GPL-3.0.txt,35147,license or attribution,preserve,0,25678 38461 97830 98645
+licenses/NOTICE.txt,4637,license or attribution,preserve,0,25678 38461 97830 98645
+licenses/gLayout-MIT.txt,1071,license or attribution,preserve,0,25678 38461 97830 98645
+pyproject.toml,698,package rules,remove README dependency,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/__init__.py,63,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/__main__.py,79,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/actions.py,11811,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/__init__.py,114,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/__main__.py,934,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/connectivity.py,5293,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/electrical.py,21189,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/evidence.py,10333,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/interface.py,10313,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/jobs.py,9402,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/media.py,42040,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/observations.py,10281,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/policy.py,9089,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/regions.py,4580,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/review.html,14094,viewer template,preserve,0,18440 24596 25678 38461 64994 97830 98645
+src/anakim_layout/agents/review.py,6375,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/search.py,9911,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/session.py,21633,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/store.py,4245,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/agents/worker.py,725,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/build.py,10757,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/circuit.py,14370,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/cli.py,12729,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/config/additional_representatives.json,124,machine configuration,execute,0,18440 24596 25678 38461 64994 97830 98645
+src/anakim_layout/config/floorplans.json,668,machine configuration,execute,0,18440 24596 25678 38461 64994 97830 98645
+src/anakim_layout/config/icsprout55.json,3255,machine configuration,execute,0,18440 24596 25678 38461 64994 97830 98645
+src/anakim_layout/config/optimized.json,456,machine configuration,execute,0,18440 24596 25678 38461 64994 97830 98645
+src/anakim_layout/config/process_representatives.json,1153,machine configuration,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/config/representatives.json,1201,machine configuration,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/config/scope.json,20773,machine configuration,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/devices/__init__.py,82,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/devices/finfet.py,5581,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/devices/geometry.py,2815,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/devices/mos.py,14696,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/devices/passives.py,19956,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/layout.py,4740,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/local_routing.py,12857,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/matching.py,7815,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/maze.py,4006,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/placement.py,30940,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/plans.py,13832,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/reference.py,5814,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/routing.py,10883,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/tech.py,13421,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/__init__.py,56,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/batch.py,4484,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/channel.py,3567,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/controls.py,7421,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/anakim.lvs,6439,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/asap7.drc,30656,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/batch.rb,482,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/freepdk45.drc,4688,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/gf180mcu.drc,264927,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/icsprout55.drc,5088,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/decks/sky130.lydrc,63838,executable check,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/extraction.py,12802,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/families.py,17052,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/ics55.py,13917,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/klayout.py,11200,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/openaccess.py,4902,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/ota.py,4108,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/parameters.py,15009,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/pex.py,10968,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/postlayout.py,19527,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/printing.py,7696,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/rcnet.py,9198,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/spice.py,7860,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/sweep.py,11806,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/verification/tools.py,1179,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+src/anakim_layout/views.py,9491,implementation,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/conftest.py,2517,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_actions.py,7537,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_agent_electrical.py,7855,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_agent_media.py,12034,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_agent_modalities.py,4876,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_agent_session.py,13621,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_align_comparison.py,3238,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_asap7.py,4818,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_bandgap_tutorial.py,2344,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_commercial.py,11460,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_families.py,15019,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_freepdk45.py,5136,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_icsprout55.py,8630,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_interfaces.py,11481,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_layout.py,26174,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_local_routing.py,13631,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_optimized.py,13511,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_parameters.py,14658,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_pex.py,2657,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_plans.py,9638,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_postlayout.py,4793,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_radio.py,7519,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_refine_wires.py,7064,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_release.py,17142,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_symmetry.py,6880,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645
+tests/test_views.py,5154,automated test,execute,0,18440 24596 25678 38461 60707 64994 71155 97830 98645

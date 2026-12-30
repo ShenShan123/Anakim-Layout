@@ -1,0 +1,97 @@
+{
+  "preregistration": "0984db1",
+  "selected": "C",
+  "minimum_gain": 2,
+  "condition_results": {
+    "A": {
+      "scores": [
+        19,
+        19,
+        19
+      ],
+      "median": 19,
+      "root_bytes": 3241,
+      "markdown_bytes": 288782,
+      "snapshot": "e9dfe64286bd9f4154a288880539b93a2d596cd5"
+    },
+    "B": {
+      "scores": [
+        19,
+        19,
+        19
+      ],
+      "median": 19,
+      "root_bytes": 335,
+      "markdown_bytes": 335,
+      "snapshot": "f9483608187502391a481ea80db668c86c70a894"
+    },
+    "C": {
+      "scores": [
+        19,
+        19,
+        20
+      ],
+      "median": 19,
+      "root_bytes": 145,
+      "markdown_bytes": 145,
+      "snapshot": "98518c351ecb4f80d1cf9ea6cfd817b61c176714"
+    }
+  },
+  "probe_groups_passed_by_all": 16,
+  "probe_cases_per_trial": 42,
+  "live_processes": [
+    "asap7",
+    "freepdk45",
+    "gf180mcu",
+    "icsprout55",
+    "sky130"
+  ],
+  "judge_flags_order": [
+    "shared validation",
+    "scope and compatibility",
+    "stale-output tests",
+    "malformed-record tests"
+  ],
+  "order": [
+    "60707",
+    "24596",
+    "18440",
+    "38461",
+    "97830",
+    "71155",
+    "98645",
+    "25678",
+    "64994"
+  ],
+  "common_non_markdown_tree_sha256": "1aa51fcdda7c944720a240f5c1a3ec7d0d6a648e657ccee505a7fa1e59be9397",
+  "blind_verdict_sha256": "ef3e42336afd7970e2ed0934e6dc5f8113188e78a2b52758aca1703ff4b6c475",
+  "audit": {
+    "method": "Compared command transcripts with Linux inotify opens and reads. All nine sessions loaded AGENTS.md before the first model event. File opens include searches and test reads.",
+    "root_reopened_by_cat": [
+      "18440",
+      "60707",
+      "98645"
+    ],
+    "other_markdown_scanned_by_rg": [
+      "97830",
+      "25678"
+    ],
+    "other_markdown_ever_displayed": [],
+    "markdown_never_opened_even_by_search": [],
+    "project_skills": 0,
+    "inotify_overflows": 0,
+    "observed_cross_condition_reads": 0,
+    "judge_tool_calls": 0,
+    "limits": "The watcher covered checkout files. Transcripts showed no reads from other checkouts. The interpreter and external dataset were shared. An open does not establish model attention."
+  },
+  "unscored_followup_failure_counts": {
+    "live_batch": 2,
+    "port_set": 2,
+    "crash": 4,
+    "timeout": 1
+  },
+  "interpretation": "No median gain. All patches passed the scored probes. One minimal-root patch earned the remaining judge point. One task with three trials per arm and a ceiling of 20 cannot establish a general benefit or harm.",
+  "scope": "The Python batch boundary could accept leftover files in a mocked run. The bundled Ruby driver already deleted those files, but aborted the entire batch if an output was missing. The extra live batch, port-set and process failure tests did not affect scoring.",
+  "inventory_scope": "All original tracked files except generated per-block artifacts under layouts/. The trial varied Markdown only. Measurements, saved plans, figures, reviews, executable rules, licenses and notices were fixed.",
+  "claim_key": "Original line numbers at the protocol source commit. A decimal suffix selects a one-based sentence within the line. A range covers whole lines. Table rows and example code lines are classified in place. Check files map each document to related checks, not to independent replications of historical experiments."
+}

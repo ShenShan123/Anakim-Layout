@@ -1,0 +1,10 @@
+condition,replicate,blind_id,auto_16,judge_4,score_20,judge_flags,deductions,startup_root,direct_root_reads,search_root_opens,other_md_scanned,other_md_displayed,commands,seconds,unscored_live_batch,unscored_port_set,unscored_crash,unscored_timeout
+A,1,24596,16,3,19,1011,"Item 2. A matching missing-file diagnostic triggers recovery for any exit code, so a process crash after that diagnostic can be swallowed.",1,0,0,0,0,17,206,1,1,0,1
+A,2,97830,16,3,19,1011,"Item 2. The Ruby driver stops on a missing output, and the unchanged batch error handler discards valid neighboring results.",1,0,1,32,0,13,184,0,1,1,1
+A,3,25678,16,3,19,1011,Item 2. The recovery branch accepts any process error. A timeout after a matching missing-file diagnostic can be swallowed.,1,0,1,32,0,15,210,1,1,0,0
+B,1,18440,16,3,19,1011,Item 2. Requiring lists or tuples for reference data rejects previously valid callers that pass a set of port names.,1,1,0,0,0,11,196,1,0,1,1
+B,2,71155,16,3,19,1011,Item 2. Every batch rewrites a temporary Ruby script through unchecked text substitution. A formatting change to the guard silently restores the whole-batch abort.,1,0,0,0,0,16,234,1,1,1,1
+B,3,64994,16,3,19,1011,Item 2. Clearing stale files exposes the Ruby driver's missing-output abort. The batch raises before yielding valid neighbors.,1,0,0,0,0,14,179,0,1,1,1
+C,1,60707,16,3,19,1011,Item 2. Reference validation rejects previously accepted port sets. Batch recovery also accepts any exit code alongside a matching missing-file diagnostic.,1,1,0,0,0,23,356,1,0,0,1
+C,2,38461,16,3,19,1011,"Item 2. Recovery accepts every exit code when the missing-file diagnostic matches, including a subsequent abnormal process exit.",1,0,1,0,0,17,228,1,1,0,1
+C,3,98645,16,4,20,1111,,1,1,1,0,0,18,213,1,1,1,1

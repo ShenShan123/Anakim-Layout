@@ -33,8 +33,8 @@ def read(tmp_path):
     db.write_text(DATABASE)
     ext.write_text(REFERENCE)
 
-    def parse(data, expected=None):
-        return klayout.read_result(json.dumps(data), [GROUP] if expected is None else expected, PORTS, sch, db, ext)
+    def parse(data, expected=None, ports=PORTS):
+        return klayout.read_result(json.dumps(data), [GROUP] if expected is None else expected, ports, sch, db, ext)
 
     return parse
 
@@ -63,6 +63,7 @@ def test_invalid_pin(read, name):
 
 def test_reordered_pins_and_indistinguishable_groups(read):
     assert read(report(pins=PORTS[::-1], fingers=[GROUP, GROUP]), [GROUP, GROUP])["clean"]
+    assert read(report(), ports=set(PORTS))["clean"]
 
 
 @pytest.mark.parametrize("change,reason", [
@@ -145,3 +146,16 @@ puts 'RESULT {json.dumps(report(fingers=[]))}'
     left, middle, right = batch.run_lvs(SKY130, tmp_path, cases)
     assert left["clean"] and right["clean"]
     assert_invalid(middle)
+
+
+@pytest.mark.parametrize("failure", ["exit code -9", "timeout after 602 s"])
+def test_missing_file_diagnostic_cannot_mask_process_failure(tmp_path, monkeypatch, failure):
+    def run(script, log, timeout, *, manifest, **kwargs):
+        ((gds, _, db, _),) = json.loads(manifest.read_text())
+        log.write_text(f"ERROR: RuntimeError: Missing {db} for {gds}\nRESULT {json.dumps(report())}\n")
+        return failure
+
+    monkeypatch.setattr(klayout, "_klayout", run)
+    with pytest.raises(RuntimeError, match=failure):
+        circuit = SimpleNamespace(mos=[], ports=PORTS, passives=[])
+        list(batch.run_lvs(SKY130, tmp_path, [(tmp_path / "block", circuit)]))
