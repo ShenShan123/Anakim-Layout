@@ -198,7 +198,6 @@ def test_block_preview_evidence():
         assert {r["topology"]: r["source_sha256"] for r in rows} == circuit.source_hashes(blocks, blocks)
 
 
-@pytest.mark.skipif(not (ROOT / "layouts/index.csv").is_file(), reason="saved layouts unavailable")
 def test_all_saved_layouts(tmp_path):
     root = ROOT / "layouts"
     if json.loads((root / "summary.json").read_text())["topologies"] == len(circuit.topologies()):

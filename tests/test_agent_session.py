@@ -41,6 +41,12 @@ def test_policy_prefers_only_functional_comparable_measurements():
              simulation=dict(status="pass", stage="simulation", measurements=rows, inputs=inputs,
                              gds_sha256="hash", design_id="id", extraction=dict(lumped_nets=[])))
     assert policy.qualified(c, settings) and policy.scores(c, settings)["gain"] == 14
+    lumped = deepcopy(c)
+    lumped["simulation"]["extraction"]["lumped_nets"] = ["VSS"]
+    assert not policy.qualified(lumped, settings)
+    assert not policy.comparable(c, lumped, settings)
+    approximation = policy.parse(dict(corners=["TT", "SS"], constraints=dict(allow_lumped=True)))
+    assert policy.qualified(lumped, settings | {"constraints": approximation["constraints"]})
     trial = deepcopy(c)
     ss = trial["simulation"]["measurements"]["SS"]
     ss["post_gain"] = 13.99

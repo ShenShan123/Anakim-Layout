@@ -161,9 +161,7 @@ def main():
         parser.error(f"no released sizing for {args.topology} on {args.pdk}")
     names = {name for name, _ in cells}
     pdks = {pdk for _, pdk in cells}
-    args.out.mkdir(parents=True, exist_ok=True)
-    if any(args.out.iterdir()):
-        parser.error("choose an empty output directory")
+    args.out = cli.output_root(parser, args.out)
     sources = circuit.source_hashes(tree, names)
     checks = {} if args.readback_only else {p: controls.check(TECHS[p]) for p in sorted(pdks)}
     version = None if args.readback_only else subprocess.check_output([klayout.KLAYOUT, "-v"], text=True).strip()

@@ -199,6 +199,13 @@ def compare_result(result, expected_fingers, ports):
     if (type(result["matched"]) is not bool or type(result["unknown_resistors"]) is not int
             or not isinstance(result["pins"], list) or not isinstance(result["fingers"], list)):
         raise ValueError("malformed LVS fields")
+    if any(not isinstance(pin, str) or not pin.strip() for pin in result["pins"]):
+        raise ValueError("invalid LVS pin name")
+    # A JSON boolean or integral float can compare equal to an integer count.
+    for group in result["fingers"]:
+        if (not isinstance(group, list) or len(group) != 4 or group[0] not in ("NMOS", "PMOS")
+                or any(type(n) is not int or n <= 0 for n in group[1:])):
+            raise ValueError("invalid LVS finger group")
     reasons = []
     if result["matched"] is not True:
         reasons.append("netlists differ")

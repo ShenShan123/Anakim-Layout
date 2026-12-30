@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- Isolated layout runs under `build/` and protected previous reports. LVS now rejects malformed pin and finger records and reports missing batch outputs per cell. CI checks the saved layouts, measurements, process data, independent reference and change records.
+
 - Replaced the long README with a [bandgap walkthrough](README.md). The [guided agent example](docs/agents/bandgap.md) saves 2.400 µm of channel wire at fixed area and pin locations. It includes the verified plan, three-corner RC measurements and an offline review.
 
 - Added [local and stage routing](docs/agents/local-routing.md) for fixed exits and blocked tracks. Checked alternating input rows and redundant supply vias separately on SKY130 and GF180MCU. Replayed all 7,760 archived layouts and verified 7,835 layouts with the expanded ICsprout55 inventory.

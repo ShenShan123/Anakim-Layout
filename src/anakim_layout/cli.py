@@ -6,6 +6,7 @@ import csv
 import json
 from pathlib import Path
 import subprocess
+from tempfile import mkdtemp
 
 from anakim_layout import build, circuit, plans
 from anakim_layout.verification import controls, klayout as verify
@@ -51,6 +52,17 @@ def representative_cells(tree, choices, pdks):
             if t == overrides.get(p, {}).get(tree[t], choices[tree[t]])}
 
 
+def output_root(parser, path):
+    """Reserve a new default run or check an explicitly chosen destination."""
+    root = (path or Path("build")).resolve()
+    if root.is_relative_to(ANAKIM):
+        parser.error("--out must be outside the Anakim dataset")
+    if root.exists() and (not root.is_dir() or (path is not None and any(root.iterdir()))):
+        parser.error("--out requires a new or empty directory")
+    root.mkdir(parents=True, exist_ok=True)
+    return root if path is not None else Path(mkdtemp(prefix="layout-", dir=root))
+
+
 def main():
     parser = argparse.ArgumentParser(prog="anakim-layout", description=__doc__)
     scope = parser.add_mutually_exclusive_group()
@@ -70,7 +82,7 @@ def main():
                         help="extend --short-wires with bank, row and port choices at no further area cost")
     parser.add_argument("--mirror-only", action="store_true",
                         help="keep each differential input in one strip for a mirrored comparison")
-    parser.add_argument("--out", type=Path, default=Path("build"), help="output root for this run")
+    parser.add_argument("--out", type=Path, help="new or empty directory (default: a fresh directory under build/)")
     parser.add_argument("--jobs", type=int, default=6, help="concurrent KLayout jobs, default 6")
     parser.add_argument("--batch-size", type=int, default=1,
                         help="maximum layouts per shared DRC array, default 1 (individual reports)")
@@ -79,8 +91,6 @@ def main():
     if args.replay:
         if args.pdk or args.design_id or args.optimized or args.short_wires or args.refine_wires or args.mirror_only:
             parser.error("--replay takes sizing, process and placement options from the saved plan")
-        if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
-            parser.error("--replay requires a fresh --out directory")
         try:
             replay = plans.read(args.replay)
         except (ValueError, OSError) as exc:
@@ -149,12 +159,9 @@ def main():
     sources = circuit.source_hashes(tree, names)
     categories = sorted({tree[t] for t in names})
     decks = {p: verify.deck_info(TECHS[p]) for p in sorted(pdks)}
-    root = args.out.resolve()
-    root.mkdir(parents=True, exist_ok=True)
+    root = output_root(parser, args.out)
     index = root / "index.csv"
     summary = root / "summary.json"
-    for path in (index, summary):
-        path.unlink(missing_ok=True)
     version = subprocess.check_output([verify.KLAYOUT, "-v"], text=True).strip()
     selection = args.topology or f"{len(names)} topologies"
     if preview:

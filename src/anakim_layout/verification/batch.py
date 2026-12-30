@@ -84,6 +84,9 @@ def run_lvs(tech, work, cases, *, library=False):
     manifest = work / "manifest.json"
     manifest.write_text(json.dumps(files, default=str) + "\n")
     log = work / "lvs.log"
+    for _, _, db, ext in files:
+        db.unlink(missing_ok=True)
+        ext.unlink(missing_ok=True)
     error = klayout._klayout(
         klayout.DECKS / "batch.rb", log, 600 + len(cases) * 2,
         manifest=manifest, deck=klayout.LVS_DECK, process_data=klayout._process_data(tech),
