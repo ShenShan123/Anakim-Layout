@@ -5,12 +5,22 @@ from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 
 import pytest
 
 from anakim_layout import cli, reference
 from anakim_layout.tech import TECHS
 from anakim_layout.verification import klayout
+
+
+def test_tutorial_local_links():
+    root = Path(__file__).resolve().parents[1]
+    for name in ("README.md", "CHANGELOG.md"):
+        for link in re.findall(r"\]\(([^)]+)\)", (root / name).read_text()):
+            path = link.partition("#")[0]
+            if path and "://" not in path:
+                assert (root / path).is_file(), f"{name} links to missing {path}"
 
 
 def test_independent_schematic_reference():

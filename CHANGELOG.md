@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- Restored the [new-user tutorial](README.md) in the repository and package. It covers setup, layout generation, replay and a three-corner bandgap simulation.
 - Reduced project guidance after [nine blinded trials](benchmarks/ablation/scores.csv). All three medians were 19/20. Kept measurements, replay files and third-party notices.
 - Gave each default build a fresh directory under `build/`. Explicit output directories must be new or empty.
 - Rejected malformed LVS reports and isolated missing batch outputs per cell. Added CI checks for saved layouts, measurements, process data, the independent schematic and change records.
