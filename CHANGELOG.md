@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31
+
+- Extended `--refine-wires` to reorder transistors within a shared tap bank and replay those orders with matched-pair and body checks. [Rebuilt all 313 original electrical failures](docs/analog/banks/README.md) at fixed sizes. The measured ASAP7 `ag_yan_az` floorplan passed all 21 op-amp limits at three corners.
+
 ## 2026-12-30
 
 - Restored layout generation when a checkout has pending standalone bandgap references. Kept those sources separate from released designs.

@@ -82,14 +82,16 @@ def alternating_recipe(network, tech, selected):
         raise ValueError("start with a straight general floorplan")
     spec = recipe(network, selected)
     pairs = p.match_block(network)
-    for local in (False, True):
-        banks = p._banks(network.mos, tech, pairs, local=local, force_adjacent=True, alternating=True)
-        variants = {g["id"]: g for g in _groups(network.topology, banks)}
-        for row in ("lower", "upper"):
-            for index, old in enumerate(spec[row]):
-                new = variants.get(old["id"])
-                if new and old["members"] == new["members"]:
-                    spec[row][index] = new
+    nested = {b.bank: b for b in p._banks(network.mos, tech, pairs, alternating=True)}
+    devices = {m.name: m for m in network.mos}
+    for side, blocks in (("lower", selected.lower), ("upper", selected.upper)):
+        for i, block in enumerate(blocks):
+            if block.bank:
+                bank = nested[block.bank]
+                names = spec[side][i]["members"][1:]
+                if names != [name for name, *_ in bank.cells[1:]]:
+                    bank = p._ordered_bank(tech, bank, devices, names, alternating=True)
+                spec[side][i], = _groups(network.topology, [bank])
     spec["alternating"] = True
     return spec
 
@@ -110,16 +112,15 @@ def _general_groups(network, tech, spec, common_centroid):
     alternating = spec.get("alternating", False)
     if alternating and not any(pair.common_centroid for pair in pairs):
         raise ValueError("alternating rows require a common-centroid pair")
-    nested = p._banks(network.mos, tech, pairs, alternating=alternating)
-    adjacent = p._banks(network.mos, tech, pairs, local=True, force_adjacent=True, alternating=alternating)
+    devices = {m.name: m for m in network.mos}
     blocks = []
-    for a, b in zip(nested, adjacent, strict=True):
-        if matches(a):
-            blocks.append(a)
-        elif matches(b):
-            blocks.append(b)
-        else:
-            raise ValueError(f"unknown or missing bank for {a.bank}")
+    for bank in p._banks(network.mos, tech, pairs, alternating=alternating):
+        if not matches(bank):
+            group = by_id.get(_group_id(network.topology, bank))
+            if group is None:
+                raise ValueError(f"unknown or missing bank for {bank.bank}")
+            bank = p._ordered_bank(tech, bank, devices, group["members"][1:], alternating=alternating)
+        blocks.append(bank)
     for variants in p._passive_groups(network, tech, pairs):
         # One process-derived variant must serve all copies of this kind and value.
         parts = next((parts for parts in variants if matches(parts[0])), None)

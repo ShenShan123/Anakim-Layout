@@ -469,7 +469,10 @@ def select_plan(circuit: Circuit, tech: Tech, cache=None, *, common_centroid=Tru
         if rule:
             return _characterized(circuit, tech, adjacent[3], best[0], rule)
         seed = _shorten(circuit, tech, best)
-        return _refine(circuit, tech, seed, pairs, banks) if refine_wires else seed
+        if refine_wires:
+            seed = _refine(circuit, tech, seed, pairs, banks)
+            return refine_banks(circuit, tech, seed)
+        return seed
     return RoutedPlan(best[1], best[2], *best[3])
 
 
@@ -528,14 +531,20 @@ def _plate_options(circuit, tech, blocks):
 
 
 def _characterized(circuit, tech, seed, compact, rule):
-    """Replay a measured candidate from the adjacent-pair floorplan search."""
+    """Replay a measured placement at the characterized sizes."""
     lower, upper, dx = seed
     dx += rule.get("shift_slots", 0) * tech.slot
+    orders = rule.get("bank_order", {})
+    if orders.keys() - {b.cells[0][0] for b in lower + upper if b.bank}:
+        raise ValueError(f"unknown transistor bank for {circuit.topology}")
+    devices = {m.name: m for m in circuit.mos}
 
     def order(blocks, names, plates):
         by_name = {b.cells[0][0]: b for b in blocks}
         if len(by_name) != len(blocks) or len(names) != len(blocks) or by_name.keys() != set(names):
             raise ValueError(f"floorplan groups changed for {circuit.topology}")
+        for name in by_name.keys() & orders.keys():
+            by_name[name] = _ordered_bank(tech, by_name[name], devices, orders[name])
         return tuple(plates.get(n, by_name[n]) for n in names)
 
     for plates in _plate_options(circuit, tech, lower + upper):
@@ -586,6 +595,80 @@ def _routed_area(plan, tech):
     high = max(y + max(width // 2, tech.riser_end if plan.channel.pins[net] else 0)
                for net, (_, _, y, width) in plan.channel.trunks.items())
     return _routed_width(plan.rows, plan.channel) * (lower.height + high)
+
+
+def _bank_orders(block):
+    """Move individual transistors or adjacent matched pairs as whole units."""
+    partners = {pair.left: pair.right for pair, _ in block.pairs}
+    mates = set(partners.values())
+    current = tuple(name for name, *_ in block.cells[1:])  # Skip the guard ring.
+    units = tuple((name, partners[name]) if name in partners else (name,)
+                  for name in current if name not in mates)
+    for order in _swaps(units):
+        names = tuple(name for unit in order for name in unit)
+        if names != current:
+            yield names
+
+
+def _ordered_bank(tech, block, devices, names, *, alternating=False):
+    """Rebuild the tap, devices and accesses from a permutation of one body bank."""
+    if sorted(names) != sorted(name for name, *_ in block.cells[1:]):
+        raise ValueError("bank order differs from schematic devices")
+    pairs = tuple(pair for pair, _ in block.pairs)
+    bank = _bank(tech, tuple(devices[name] for name in names), pairs, True, alternating)
+    if tuple(name for name, *_ in bank.cells[1:]) != tuple(names):
+        raise ValueError("bank order splits or reverses a matched pair")
+    return bank
+
+
+def refine_banks(circuit, tech, seed):
+    """Shorten interconnect within tap banks while protecting differential inputs."""
+    if seed.array or seed.route_options or seed.alternating:
+        raise ValueError("bank refinement requires a straight general floorplan")
+    devices = {m.name: m for m in circuit.mos}
+    gates = [(devices[p.left].g, devices[p.right].g) for row in seed.rows for p, _ in row.pairs
+             if p.role == "differential" and devices[p.left].g in circuit.ports
+             and devices[p.right].g in circuit.ports]
+    supplies = {"VDD", "VSS"} & seed.channel.trunks.keys()
+
+    def signals(channel):
+        return channel.length - sum(channel.net_length(n) for n in supplies)
+
+    def skew(channel, a, b):
+        return abs(channel.net_length(a) - channel.net_length(b))
+
+    limits = [(a, b, skew(seed.channel, a, b)) for a, b in gates]
+    area_limit = _routed_area(seed, tech)
+    signal_limit = signals(seed.channel)
+    selected = seed
+    best = seed.channel.length, signal_limit, area_limit
+    split = len(seed.lower)
+
+    def candidates(parent):
+        blocks = parent.lower + parent.upper
+        for i, block in enumerate(blocks):
+            if not block.bank:
+                continue
+            for names in _bank_orders(block):
+                changed = _ordered_bank(tech, block, devices, names)
+                order = blocks[:i] + (changed,) + blocks[i + 1:]
+                yield route_plan(circuit, tech, order[:split], order[split:], parent.offset_nm,
+                                 trunk_multipliers=parent.trunk_multipliers, port_sides=parent.port_sides)
+
+    for _ in range(4):
+        parent = selected
+        for trial in islice(candidates(parent), WIRE_TRIALS // 4):
+            channel = trial.channel
+            if channel.length > best[0]:
+                continue
+            cost = channel.length, signals(channel), _routed_area(trial, tech)
+            if cost >= best or cost[1] > signal_limit or cost[2] > area_limit:
+                continue
+            if all(skew(channel, a, b) <= bound for a, b, bound in limits):
+                selected, best = trial, cost
+        if selected is parent:
+            break
+    return selected
 
 
 def _refine(circuit, tech, seed, pairs, nested):

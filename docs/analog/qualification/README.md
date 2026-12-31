@@ -1,6 +1,8 @@
 # Post-layout verification of 395 analog blocks
 
-**All 395 layouts passed DRC and LVS. Only 82 met every applicable electrical constraint at all three corners.** Of the other 313, 187 failed basic functionality in at least one corner and 126 functioned at all corners but missed a limit or required measurement. There are no unfinished simulations in the selected set.
+**The [fixed-size follow-up](../banks/README.md) adds one qualifying layout, bringing the total to 83 of 395.** The original archive and counts below remain available for comparison.
+
+All 395 original layouts passed DRC and LVS. Of these, 82 met every applicable electrical constraint at all three corners. Of the other 313, 187 failed basic functionality in at least one corner and 126 functioned at all corners but missed a limit or required measurement. There are no unfinished simulations in the selected set.
 
 | Process | Layouts | Functional at all corners | Full pass | Baseline area (µm²) | Selected area (µm²) | Saved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -1,4 +1,17 @@
 {
+  "asap7": {
+    "ag_yan_az": {
+      "sizes": {"inp": 12, "mir": 6, "tail": 4, "drive": 6, "sink": 1, "vb": 0.533305, "ccpf": 0.1},
+      "lower": ["C24", "C23"],
+      "upper": ["R26", "VSS_TAP", "VDD_TAP", "R25", "N12_TAP"],
+      "bank_order": {
+        "VSS_TAP": ["12", "13", "17", "19", "18", "20", "15", "14", "16", "21"],
+        "VDD_TAP": ["1", "5", "6", "4", "2", "3", "10", "9", "11"]
+      },
+      "mim_bottom": {},
+      "trunk_multipliers": {"VSS": 3, "VDD": 3}
+    }
+  },
   "sky130": {
     "ai_pa": {
       "sizes": {"width": 2300, "mir": 3000},

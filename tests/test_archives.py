@@ -1,7 +1,12 @@
 """Cross-check recorded physical and electrical results without a PDK install."""
 
 import csv
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+from math import isfinite
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -71,13 +76,29 @@ def test_pin_movement_and_paired_measurements():
             assert (float(r["extracted_span_mv"]) <= 66) == (r["extracted_functionality"] == "functional")
 
 
-def test_analog_blocks_and_all_numerical_limits():
-    from collections import Counter, defaultdict
-    from hashlib import sha256
-    import json
-    from math import isfinite
-    from zipfile import ZipFile
+def limit_failures(r, rules):
+    bad, missing = [], []
+    for rule in rules:
+        name = rule["metric"]
+        if rule["pvt"] == "nominal" and r["corner"] != "TT":
+            assert not r[name]
+            continue
+        if not r[name]:
+            missing.append(name)
+            continue
+        value = float(r[name])
+        assert isfinite(value)
+        if rule["scale"] == "VDD":
+            value /= float(r["vdd_v"])
+        if rule["value"] == "magnitude":
+            value = abs(value)
+        if (rule["minimum"] and value < float(rule["minimum"])
+                or rule["maximum"] and value > float(rule["maximum"])):
+            bad.append(name)
+    return bad, missing
 
+
+def test_analog_blocks_and_all_numerical_limits():
     root = DATA / "analog/qualification"
     index = rows(root / "index.csv")
     summary = json.loads((root / "summary.json").read_text())
@@ -114,25 +135,10 @@ def test_analog_blocks_and_all_numerical_limits():
                 "TT": 25, "SS": 125, "FF": -40}
             for r, raw in zip(corners, evidence["corners"], strict=True):
                 assert raw["corner"] == r["corner"] and r["gds_sha256"] == entry["gds_sha256"]
-                bad, missing = [], []
+                bad, missing = limit_failures(r, rules[entry["category"]])
                 for rule in rules[entry["category"]]:
                     name = rule["metric"]
-                    if rule["pvt"] == "nominal" and r["corner"] != "TT":
-                        assert not r[name]
-                        continue
-                    if not r[name]:
-                        assert raw[name] is None
-                        missing.append(name)
-                        continue
-                    value = float(r[name])
-                    assert isfinite(value) and value == raw[name]
-                    if rule["scale"] == "VDD":
-                        value /= float(r["vdd_v"])
-                    if rule["value"] == "magnitude":
-                        value = abs(value)
-                    if (rule["minimum"] and value < float(rule["minimum"])
-                            or rule["maximum"] and value > float(rule["maximum"])):
-                        bad.append(name)
+                    assert raw[name] == (float(r[name]) if r[name] else None)
                 assert missing == r["missing"].split() == raw["missing"]
                 assert bad == r["outside"].split() == raw["outside"]
                 success = r["functionality"] == "functional" and not (bad or missing or r["errors"])
@@ -141,3 +147,65 @@ def test_analog_blocks_and_all_numerical_limits():
                 r["corner_pass"] == "True" for r in corners)
     assert summary["full_pass"] == sum(r["full_pass"] == "True" for r in index)
     assert summary["area_um2"] == pytest.approx(sum(float(r["area_um2"]) for r in index))
+
+
+def test_bank_refinement_evidence_at_fixed_sizes():
+    source = DATA / "analog/qualification"
+    study = DATA / "analog/banks"
+
+    def key(r):
+        return r["pdk"], r["category"], r["topology"], r["design_id"]
+
+    original = {key(r): r for r in rows(source / "index.csv") if r["full_pass"] == "False"}
+    hashes = {("archive", k): r["gds_sha256"] for k, r in original.items()}
+    for stage, shorter in (("banks", 285), ("full", 307)):
+        blocks = rows(study / f"{stage}.csv")
+        assert len(blocks) == len(original) == 313 and {key(r) for r in blocks} == original.keys()
+        assert sum(int(r["wire_nm"]) < int(r["original_wire_nm"]) for r in blocks) == shorter
+        for r in blocks:
+            k = key(r)
+            assert r["original_gds_sha256"] == original[k]["gds_sha256"]
+            assert int(r["original_area_nm2"]) / 1e6 == float(original[k]["area_um2"])
+            hashes[stage, k] = r["gds_sha256"]
+            if stage == "banks":
+                for field in ("area_nm2", "wire_nm", "signal_nm", "input_skew_nm"):
+                    if r["original_" + field]:
+                        assert int(r[field]) <= int(r["original_" + field])
+
+    rules = defaultdict(list)
+    for rule in rows(source / "limits.csv"):
+        rules[rule["category"]].append(rule)
+    measured = defaultdict(dict)
+    for r in rows(study / "corners.csv"):
+        stage, k, corner = r["stage"], key(r), r["corner"]
+        assert r["gds_sha256"] == ("" if stage == "schematic" else hashes[stage, k])
+        assert int(r["temperature_c"]) == {"TT": 25, "SS": 125, "FF": -40}[corner]
+        bad, missing = limit_failures(r, rules[r["category"]])
+        assert bad == r["outside"].split() and missing == r["missing"].split()
+        assert (r["corner_pass"] == "True") == (r["functionality"] == "functional" and not (bad or missing))
+        assert corner not in measured[stage, k]
+        measured[stage, k][corner] = r
+    cases = {k for _, k in measured}
+    assert len(cases) == 35 and cases <= original.keys()
+    assert set(measured) == {(s, k) for k in cases for s in ("schematic", "archive", "banks", "full")}
+    assert all(len(group) == 3 for group in measured.values())
+    winners = [k for (s, k), group in measured.items() if s == "full" and all(
+        r["corner_pass"] == "True" for r in group.values())]
+    winner, = winners
+    assert winner[:3] == ("asap7", "opamp", "ag_yan_az")
+    block = study.joinpath(*winner[:3])
+    result = json.loads((block / "result.json").read_text())
+    evidence = json.loads((block / "performance.json").read_text())
+    with ZipFile(source / "blocks.zip") as archive:
+        old = json.loads(archive.read(original[winner]["report"]))
+    assert result["sizes"] == old["sizes"] == evidence["sizes"]
+    assert result["design_id"] == old["design_id"] == evidence["design_id"]
+    assert result["passed"] and result["drc"]["clean"] and result["lvs"]["matched"]
+    assert sha256((block / "plan.json").read_bytes()).hexdigest() == result["plan_sha256"]
+    digest = sha256((block / result["gds"]).read_bytes()).hexdigest()
+    assert digest == result["gds_sha256"] == evidence["gds_sha256"] == hashes["full", winner]
+    assert evidence["passed"] and evidence["extractor"] == "channel_rc"
+    for raw in evidence["corners"]:
+        r = measured["full", winner][raw["corner"]]
+        assert raw["passed"] and not raw["errors"]
+        assert all(raw[rule["metric"]] == float(r[rule["metric"]]) for rule in rules["opamp"])

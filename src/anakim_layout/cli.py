@@ -79,7 +79,7 @@ def main():
     parser.add_argument("--short-wires", action="store_true",
                         help="try shorter routing on the selected sizes, except for specialized array floorplans")
     parser.add_argument("--refine-wires", action="store_true",
-                        help="extend --short-wires with bank, row and port choices at no further area cost")
+                        help="extend --short-wires with row, port and transistor ordering at no further area cost")
     parser.add_argument("--mirror-only", action="store_true",
                         help="keep each differential input in one strip for a mirrored comparison")
     parser.add_argument("--out", type=Path, help="new or empty directory (default: a fresh directory under build/)")

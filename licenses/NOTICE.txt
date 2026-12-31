@@ -116,3 +116,10 @@ Analog verification archive under docs/analog/qualification/
   https://creativecommons.org/licenses/by/4.0/
   See the included notices for AnalogGym, AnalogToBi and the SKY130
   collection. ICsprout55 is a research preview.
+
+Fixed-size follow-up under docs/analog/banks/
+
+  The ag_yan_az block uses Anakim's adaptation of CODA-Team's AnalogGym
+  amplifier. The layout changes placement and routing at the archived
+  sizing. See Anakim.txt and AnalogGym-BSD-3-Clause.txt in this directory.
+  https://github.com/CODA-Team/AnalogGym

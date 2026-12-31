@@ -137,7 +137,9 @@ Browse the [archived index](docs/release/index.csv) for 7,760 layouts across SKY
 
 ## Check the full analog limits
 
-The [analog verification report](docs/analog/qualification/README.md) covers 395 released OTA, op-amp, bandgap and LDO combinations. It includes the GDS files, replay plans, measured corner values and a list of missed limits. Filter the [index](docs/analog/qualification/index.csv) on `full_pass=True` for layouts that met every applicable limit at all three corners. Check the `extractor` column for the scope of the parasitic model.
+**83 of 395 analog blocks now have a layout that meets all applicable limits at TT, SS and FF.** The [original archive](docs/analog/qualification/README.md) contains 82 of them. Filter its [index](docs/analog/qualification/index.csv) on `full_pass=True`. The [fixed-size follow-up](docs/analog/banks/README.md) adds the ASAP7 `ag_yan_az` op-amp and compares two placement searches on all 313 original failures. Check the `extractor` column for the scope of the parasitic model.
+
+Use `--refine-wires` with a design ID to try row, port and transistor ordering on that sizing. The generator keeps matched transistors together and checks the routed area. Pins can move. Verify electrical performance on the resulting GDS before accepting a shorter route.
 
 ## Troubleshooting
 

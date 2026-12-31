@@ -1,0 +1,888 @@
+{
+  "version": 1,
+  "inputs": {
+    "phase": "phase1",
+    "design_id": "ed87688185e1166f9ebf6c419f758a8a1535e1c5d7f92314c4cde8713bb434a4",
+    "topology": "ag_yan_az",
+    "category": "opamp",
+    "pdk": "asap7",
+    "sizes": {
+      "vb": 0.533305,
+      "ccpf": 0.1,
+      "inp": 12.0,
+      "mir": 6.0,
+      "tail": 4.0,
+      "drive": 6.0,
+      "sink": 1.0
+    },
+    "ports": [
+      "IM",
+      "IP",
+      "N8",
+      "OUT",
+      "VDD",
+      "VSS"
+    ],
+    "left_out": {
+      "G22": "behavioral source"
+    },
+    "source_sha256": "71dcf1703aa54ade5fa314856279c89a903bf9e1470531de341d47f5efbe9873",
+    "graph_sha256": "e3d1676ff2997dd6c85c732c30eeb4bf7427af529ade2c659061e39de5281a7e",
+    "model_revision": "58d72c9d291e186a77468586ab0c43d8a21eda6a",
+    "tech_sha256": "c236a1f3fef0d633372b47e09c6b849a0ff9a6e4640b1833458aeaf6333c1a00",
+    "gdstk": "0.9.62",
+    "common_centroid": true,
+    "short_wires": true,
+    "refine_wires": true
+  },
+  "placement": {
+    "array": false,
+    "lower": [
+      {
+        "id": "ebab5e8be8185f4e7dd0a06a7f0ba31c3cc72e29bc399bd1d566cfa8c2c9e42d",
+        "occurrence": 0,
+        "bank": null,
+        "members": [
+          "C24"
+        ],
+        "cells": [
+          "platecap_10739x14361"
+        ],
+        "pairs": []
+      },
+      {
+        "id": "4c22467ef2180c3c03b0df86f120e4b6ee17df60d01bd75960e8960c3f197b81",
+        "occurrence": 0,
+        "bank": null,
+        "members": [
+          "C23"
+        ],
+        "cells": [
+          "platecap_10739x14361"
+        ],
+        "pairs": []
+      }
+    ],
+    "upper": [
+      {
+        "id": "84ce710be4f7c4f4353ab9ef58abcf6f39a8252fd1c22c768817ecd38ee108f3",
+        "occurrence": 0,
+        "bank": null,
+        "members": [
+          "R26",
+          "R27"
+        ],
+        "cells": [
+          "res_rhi_18_80x1875",
+          "res_rhi_18_80x1875"
+        ],
+        "pairs": [
+          {
+            "left": "R26",
+            "right": "R27",
+            "role": "passive",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      },
+      {
+        "id": "306849011706ede2dde5c055d052be2afa4d33659375e36a26fe665746d3a2fd",
+        "occurrence": 0,
+        "bank": [
+          "nmos",
+          "VSS"
+        ],
+        "members": [
+          "VSS_TAP",
+          "12",
+          "13",
+          "17",
+          "19",
+          "18",
+          "20",
+          "15",
+          "14",
+          "16",
+          "21"
+        ],
+        "cells": [
+          "ring_p_3348_567",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin1_nf1",
+          "nmos_nfin4_nf1",
+          "nmos_nfin4_nf1"
+        ],
+        "pairs": [
+          {
+            "left": "12",
+            "right": "13",
+            "role": "matched_branch",
+            "common_centroid": false,
+            "reverse_terminals": false
+          },
+          {
+            "left": "17",
+            "right": "19",
+            "role": "mirror_outputs",
+            "common_centroid": false,
+            "reverse_terminals": false
+          },
+          {
+            "left": "18",
+            "right": "20",
+            "role": "matched_branch",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      },
+      {
+        "id": "753caaddf91a1bed6522e7da91dedc25aaf1dd21da0d50b0b691cd5fe236592e",
+        "occurrence": 0,
+        "bank": [
+          "pmos",
+          "VDD"
+        ],
+        "members": [
+          "VDD_TAP",
+          "1",
+          "5",
+          "6",
+          "4",
+          "2",
+          "3",
+          "10",
+          "9",
+          "11"
+        ],
+        "cells": [
+          "ring_n_3024_621",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1",
+          "pmos_nfin6_nf1"
+        ],
+        "pairs": [
+          {
+            "left": "1",
+            "right": "5",
+            "role": "mirror_outputs",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      },
+      {
+        "id": "26a1a72e52f340e6fff4f6c0ae93e59122fe699c172f607aecf809714f5c2821",
+        "occurrence": 0,
+        "bank": null,
+        "members": [
+          "R25"
+        ],
+        "cells": [
+          "res_rhi_18_80x1875"
+        ],
+        "pairs": []
+      },
+      {
+        "id": "13d5125722b1574c6a4e458b53f7f21d073e4414f9e71f856ab5fa61f754de2f",
+        "occurrence": 0,
+        "bank": [
+          "pmos",
+          "N12"
+        ],
+        "members": [
+          "N12_TAP",
+          "7",
+          "8"
+        ],
+        "cells": [
+          "ring_n_756_783",
+          "pmos_nfin12_nf1",
+          "pmos_nfin12_nf1"
+        ],
+        "pairs": [
+          {
+            "left": "7",
+            "right": "8",
+            "role": "differential",
+            "common_centroid": false,
+            "reverse_terminals": false
+          }
+        ]
+      }
+    ],
+    "offset_nm": 486,
+    "trunk_multipliers": {
+      "VSS": 3,
+      "VDD": 3
+    },
+    "mim_bottom": {}
+  },
+  "routing": {
+    "height_nm": 756,
+    "tracks": 12,
+    "length_nm": 194796,
+    "ports_nm": {
+      "OUT": [
+        22136,
+        45
+      ],
+      "VDD": [
+        22136,
+        531
+      ],
+      "N8": [
+        22136,
+        711
+      ],
+      "VSS": [
+        22136,
+        441
+      ],
+      "IP": [
+        22136,
+        657
+      ],
+      "IM": [
+        22136,
+        207
+      ]
+    },
+    "trunks_nm": {
+      "N11": [
+        147,
+        21615,
+        207,
+        18
+      ],
+      "OUT": [
+        10947,
+        22151,
+        45,
+        18
+      ],
+      "N17": [
+        11271,
+        20967,
+        99,
+        18
+      ],
+      "VSS": [
+        9597,
+        22151,
+        441,
+        54
+      ],
+      "N7": [
+        525,
+        14919,
+        603,
+        18
+      ],
+      "N16": [
+        4845,
+        11463,
+        657,
+        18
+      ],
+      "N15": [
+        5061,
+        11139,
+        711,
+        18
+      ],
+      "N13": [
+        9813,
+        21723,
+        261,
+        18
+      ],
+      "N14": [
+        10461,
+        15567,
+        369,
+        18
+      ],
+      "N6": [
+        11217,
+        14271,
+        711,
+        18
+      ],
+      "N9": [
+        11325,
+        15135,
+        315,
+        18
+      ],
+      "N10": [
+        11865,
+        16647,
+        657,
+        18
+      ],
+      "N5": [
+        12081,
+        13623,
+        153,
+        18
+      ],
+      "VDD": [
+        13269,
+        22151,
+        531,
+        54
+      ],
+      "N8": [
+        14781,
+        22151,
+        711,
+        18
+      ],
+      "N12": [
+        15861,
+        22047,
+        603,
+        18
+      ],
+      "IP": [
+        21477,
+        22151,
+        657,
+        18
+      ],
+      "IM": [
+        21801,
+        22151,
+        207,
+        18
+      ]
+    },
+    "pins_nm": {
+      "N11": [
+        [
+          0,
+          162,
+          -69,
+          true
+        ],
+        [
+          1,
+          10152,
+          -378,
+          true
+        ],
+        [
+          1,
+          10692,
+          -648,
+          true
+        ],
+        [
+          1,
+          11556,
+          -594,
+          true
+        ],
+        [
+          1,
+          21600,
+          -864,
+          true
+        ]
+      ],
+      "OUT": [
+        [
+          0,
+          10962,
+          -69,
+          false
+        ],
+        [
+          1,
+          12204,
+          -648,
+          true
+        ],
+        [
+          1,
+          15228,
+          -702,
+          true
+        ]
+      ],
+      "N17": [
+        [
+          0,
+          11286,
+          -69,
+          true
+        ],
+        [
+          1,
+          11772,
+          -378,
+          true
+        ],
+        [
+          1,
+          20952,
+          -18,
+          true
+        ]
+      ],
+      "VSS": [
+        [
+          0,
+          22086,
+          -69,
+          false
+        ],
+        [
+          1,
+          9612,
+          -135,
+          true
+        ],
+        [
+          1,
+          12960,
+          -135,
+          true
+        ],
+        [
+          1,
+          9720,
+          -594,
+          true
+        ],
+        [
+          1,
+          10260,
+          -594,
+          true
+        ],
+        [
+          1,
+          10368,
+          -594,
+          true
+        ],
+        [
+          1,
+          10908,
+          -594,
+          true
+        ],
+        [
+          1,
+          11664,
+          -594,
+          true
+        ],
+        [
+          1,
+          11988,
+          -594,
+          true
+        ],
+        [
+          1,
+          12312,
+          -594,
+          true
+        ],
+        [
+          1,
+          12636,
+          -594,
+          true
+        ]
+      ],
+      "N7": [
+        [
+          1,
+          540,
+          -18,
+          true
+        ],
+        [
+          1,
+          9396,
+          -18,
+          true
+        ],
+        [
+          1,
+          14904,
+          -702,
+          true
+        ]
+      ],
+      "N16": [
+        [
+          1,
+          4860,
+          -18,
+          true
+        ],
+        [
+          1,
+          10044,
+          -648,
+          true
+        ],
+        [
+          1,
+          11448,
+          -378,
+          true
+        ]
+      ],
+      "N15": [
+        [
+          1,
+          5076,
+          -18,
+          true
+        ],
+        [
+          1,
+          9936,
+          -648,
+          true
+        ],
+        [
+          1,
+          11124,
+          -378,
+          true
+        ]
+      ],
+      "N13": [
+        [
+          1,
+          9828,
+          -378,
+          true
+        ],
+        [
+          1,
+          10584,
+          -648,
+          true
+        ],
+        [
+          1,
+          11016,
+          -594,
+          true
+        ],
+        [
+          1,
+          21708,
+          -864,
+          true
+        ]
+      ],
+      "N14": [
+        [
+          1,
+          10476,
+          -378,
+          true
+        ],
+        [
+          1,
+          10800,
+          -378,
+          true
+        ],
+        [
+          1,
+          12744,
+          -378,
+          true
+        ],
+        [
+          1,
+          12852,
+          -648,
+          true
+        ],
+        [
+          1,
+          15552,
+          -702,
+          true
+        ]
+      ],
+      "N6": [
+        [
+          1,
+          11232,
+          -648,
+          true
+        ],
+        [
+          1,
+          13500,
+          -378,
+          true
+        ],
+        [
+          1,
+          13824,
+          -378,
+          true
+        ],
+        [
+          1,
+          14148,
+          -378,
+          true
+        ],
+        [
+          1,
+          14256,
+          -702,
+          true
+        ]
+      ],
+      "N9": [
+        [
+          1,
+          11340,
+          -648,
+          true
+        ],
+        [
+          1,
+          13716,
+          -702,
+          true
+        ],
+        [
+          1,
+          14472,
+          -378,
+          true
+        ],
+        [
+          1,
+          15120,
+          -378,
+          true
+        ]
+      ],
+      "N10": [
+        [
+          1,
+          11880,
+          -648,
+          true
+        ],
+        [
+          1,
+          12420,
+          -378,
+          true
+        ],
+        [
+          1,
+          14580,
+          -702,
+          true
+        ],
+        [
+          1,
+          16632,
+          -18,
+          true
+        ]
+      ],
+      "N5": [
+        [
+          1,
+          12096,
+          -459,
+          true
+        ],
+        [
+          1,
+          12528,
+          -648,
+          true
+        ],
+        [
+          1,
+          13608,
+          -702,
+          true
+        ]
+      ],
+      "VDD": [
+        [
+          1,
+          13284,
+          -135,
+          true
+        ],
+        [
+          1,
+          16308,
+          -135,
+          true
+        ],
+        [
+          1,
+          13392,
+          -648,
+          true
+        ],
+        [
+          1,
+          13932,
+          -648,
+          true
+        ],
+        [
+          1,
+          14040,
+          -648,
+          true
+        ],
+        [
+          1,
+          14364,
+          -648,
+          true
+        ],
+        [
+          1,
+          14688,
+          -648,
+          true
+        ],
+        [
+          1,
+          15012,
+          -648,
+          true
+        ],
+        [
+          1,
+          15336,
+          -648,
+          true
+        ],
+        [
+          1,
+          15660,
+          -648,
+          true
+        ],
+        [
+          1,
+          15984,
+          -648,
+          true
+        ]
+      ],
+      "N8": [
+        [
+          1,
+          14796,
+          -378,
+          true
+        ],
+        [
+          1,
+          15444,
+          -378,
+          true
+        ],
+        [
+          1,
+          15768,
+          -378,
+          true
+        ],
+        [
+          1,
+          16092,
+          -378,
+          true
+        ],
+        [
+          1,
+          16200,
+          -702,
+          true
+        ]
+      ],
+      "N12": [
+        [
+          1,
+          15876,
+          -702,
+          true
+        ],
+        [
+          1,
+          21276,
+          -135,
+          true
+        ],
+        [
+          1,
+          22032,
+          -135,
+          true
+        ],
+        [
+          1,
+          21384,
+          -810,
+          true
+        ],
+        [
+          1,
+          21924,
+          -810,
+          true
+        ]
+      ],
+      "IP": [
+        [
+          1,
+          21492,
+          -378,
+          true
+        ]
+      ],
+      "IM": [
+        [
+          1,
+          21816,
+          -378,
+          true
+        ]
+      ]
+    }
+  },
+  "gds_sha256": "80a346eb660aeedb6a4c156771b5761430ee25880c3ea9f1389f7bc8f5026598"
+}

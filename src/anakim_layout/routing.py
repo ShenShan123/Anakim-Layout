@@ -17,6 +17,14 @@ class Channel:
     length: int  # Total horizontal and vertical wire length, in nm
     detail: dict = field(default_factory=dict)  # Only nets changed by a local route
 
+    def net_length(self, net):
+        """Drawn channel length in nm, including only risers that need routing."""
+        if net in self.detail:
+            return self.detail[net]["length_nm"]
+        left, right, y, _ = self.trunks[net]
+        return right - left + sum((self.height - y if top else y) - py
+                                  for top, _, py, _ in self.pins[net])
+
     def rectangles(self, net, tech):
         """Yield the actual channel masks in writer order, including local replacements."""
         left, right, y, width = self.trunks[net]

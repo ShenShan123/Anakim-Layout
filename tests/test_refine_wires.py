@@ -2,7 +2,9 @@
 
 from collections import Counter
 from copy import deepcopy
+from hashlib import sha256
 import json
+from pathlib import Path
 import sys
 
 import pytest
@@ -25,10 +27,10 @@ def test_area_includes_ics55_metal_beyond_the_first_plate(tmp_path):
 
 @pytest.mark.parametrize("pdk, name, sizes, wire_nm", [
     ("sky130", "ota_5t", dict(inp=3000, mir=1800, tail=3000, minp=14, mmir=1, mtail=4), 334670),
-    ("gf180mcu", "ag_sau_cfcc", dict(inp=800, mir=2600, tail=1000, drive=1000, sink=1300, ccpf=1), 899515),
-    ("freepdk45", "miller_pass", dict(inp=250, mir=500, tail=650, drive=400, ccpf=.1), 157195),
+    ("gf180mcu", "ag_sau_cfcc", dict(inp=800, mir=2600, tail=1000, drive=1000, sink=1300, ccpf=1), 886975),
+    ("freepdk45", "miller_pass", dict(inp=250, mir=500, tail=650, drive=400, ccpf=.1), 154315),
     ("asap7", "dual_pnp", dict(rbk=120, biasw=3, branch=3), 157767),
-    ("freepdk45", "dual_pnp", dict(rbk=120, biasw=200, branch=320), 577330),
+    ("freepdk45", "dual_pnp", dict(rbk=120, biasw=200, branch=320), 575890),
 ])
 def test_refinement_at_fixed_size(pdk, name, sizes, wire_nm, tmp_path):
     tech = TECHS[pdk]
@@ -67,8 +69,56 @@ def test_refinement_at_fixed_size(pdk, name, sizes, wire_nm, tmp_path):
     elif name == "miller_pass":
         assert refined.offset_nm - seed.offset_nm == tech.slot
     elif pdk == "freepdk45":
-        # A shorter route would grow the single-row outline.
-        assert refined == seed
+        # Only the order inside the PMOS bank changes in this single-row layout.
+        assert not refined.upper and seed.channel.length == 577330
+        assert new["area_um2"] == old["area_um2"]
+
+
+def test_bank_order_preserves_device_groups_and_input_balance(tmp_path):
+    tech = TECHS["gf180mcu"]
+    c = circuit.load("ag_sau_cfcc", tech.name, dict(inp=800, mir=2600, tail=1000, drive=1000, sink=1300, ccpf=1))
+    seed = placement.select_plan(c, tech)
+    before = plans.recipe(c, seed)
+    child = placement.refine_banks(c, tech, seed)
+    after = plans.recipe(c, child)
+    assert before == plans.recipe(c, seed)
+    assert plans.realize(c, tech, after) == child
+    assert child.channel.length == 903095 < seed.channel.length
+    for side in ("lower", "upper"):
+        for a, b in zip(before[side], after[side], strict=True):
+            assert a["id"] == b["id"] and a["pairs"] == b["pairs"]
+            if not a["bank"]:
+                assert a == b
+    for ch in (seed.channel, child.channel):
+        assert sum(ch.net_length(n) for n in ch.trunks) == ch.length
+
+    def signal_length(ch):
+        return sum(ch.net_length(n) for n in ch.trunks if n not in ("VDD", "VSS"))
+
+    def imbalance(ch):
+        return abs(ch.net_length("IM") - ch.net_length("IP"))
+
+    assert signal_length(child.channel) <= signal_length(seed.channel)
+    assert imbalance(child.channel) <= imbalance(seed.channel)
+    for name, plan in (("seed", seed), ("child", child)):
+        path = tmp_path / f"{name}.gds"
+        geometry = layout.emit_gds(c, tech, path, plan)
+        parameters.check_readback(c, tech, path, geometry)
+        assert geometry["width_nm"] * geometry["height_nm"] == placement._routed_area(seed, tech)
+
+    # These devices have the same cell. A matching width cannot authorize a
+    # duplicate, a split pair, a reversal, or a device from another body bank.
+    for a, b in (("2", "4"), ("4", "8"), ("2", "7"), ("5", "1")):
+        bad = deepcopy(after)
+        group, = (g for g in bad["lower"] + bad["upper"] if g["bank"] == ["pmos", "VDD"])
+        names = group["members"]
+        if b in ("7", "1"):
+            names[names.index(a)] = b
+        else:
+            i, j = names.index(a), names.index(b)
+            names[i], names[j] = names[j], names[i]
+        with pytest.raises(ValueError, match="bank order"):
+            plans.realize(c, tech, bad)
 
 
 @pytest.mark.parametrize("pdk, name", [
@@ -80,6 +130,36 @@ def test_refinement_leaves_characterized_and_array_plans_intact(pdk, name):
     c = circuit.load(name, pdk, sizes)
     assert placement.select_plan(c, TECHS[pdk], refine_wires=True) == placement.select_plan(
         c, TECHS[pdk], short_wires=True)
+
+
+def test_characterized_bank_order_replays_only_at_the_measured_sizes(tmp_path, monkeypatch):
+    tech = TECHS["asap7"]
+    folder = Path(__file__).resolve().parents[1] / "docs/analog/banks/asap7/opamp/ag_yan_az"
+    saved = plans.read(folder / "plan.json")
+    sizes = saved["inputs"]["sizes"]
+    c = circuit.load("ag_yan_az", tech.name, sizes)
+    plan = placement.select_plan(c, tech, refine_wires=True)
+    assert plan == plans.restore(c, tech, saved, saved["inputs"])
+    path = tmp_path / "amplifier.gds"
+    layout.emit_gds(c, tech, path, plan)
+    assert path.read_bytes() == (folder / "ag_yan_az.gds").read_bytes()
+    assert plan.trunk_multipliers == {"VDD": 3, "VSS": 3}
+    control = json.loads((folder.parents[2] / "supply-control.json").read_text())
+    narrow = plans.realize(c, tech, dict(saved["placement"], trunk_multipliers={}))
+    layout.emit_gds(c, tech, path, narrow)
+    assert sha256(path.read_bytes()).hexdigest() == control["gds_sha256"]
+    assert control["sizes"] == sizes and not control["passed"]
+    ss, = (r for r in control["corners"] if r["corner"] == "SS")
+    assert ss["phase_margin_deg"] < 45 and ss["gain_margin_db"] < 6
+    rule = placement._floorplan_constraints()[tech.name][c.topology]
+    stale = dict(rule, bank_order={"missing": ["1", "5"]})
+    monkeypatch.setattr(placement, "_floorplan_constraints", lambda: {tech.name: {c.topology: stale}})
+    with pytest.raises(ValueError, match="unknown transistor bank"):
+        placement.select_plan(c, tech, refine_wires=True)
+    # A different fixture bias can produce the very same device cells.
+    other = circuit.load(c.topology, tech.name, dict(sizes, vb=.52))
+    assert other.mos == c.mos and other.passives == c.passives
+    assert not placement.select_plan(other, tech, refine_wires=True).trunk_multipliers
 
 
 @pytest.mark.skipif(not klayout.available(), reason="requires KLayout")
